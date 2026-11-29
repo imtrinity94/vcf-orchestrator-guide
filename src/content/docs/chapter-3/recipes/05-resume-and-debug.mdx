@@ -72,13 +72,12 @@ You practise all three on `List VMs by name` from recipe 3.2. It only reads from
 **Record runs for replay**
 
 17. As an administrator, go to **System Settings** > **Performance and Features**. Under **Run Replay**, switch on **Enable run replay**. Two more switches appear: **Record replay for all runs** (on) and **Record scripting API calls** (off). Click **Save**. Saving restarts the Orchestrator server about a minute later, so don't do it while important runs are in progress.
-18. Run `List VMs by name` normally, with `^vc`.
-19. Go to **Activity** > **Workflow Runs** and open the run. The left side of the run now lists each element that ran. Select `findVmsByName`, then `Describe each VM`. For each one, the **Variables** tab shows what the element changed, and the **Logs** tab shows what it wrote.
+18. Run `List VMs by name` normally, with `^testvm`.
+19. Go to **Activity** > **Workflow Runs** and open the run. On the left, switch on **Show replay** and expand the run's start time: it lists each element that ran, in order. Select `findVmsByName`, then `Describe each VM`. The schema highlights the element, the panel on the right shows its properties, and the **Variables** tab shows the values as they were when that element finished. Runs from before you switched replay on are listed too, but have nothing to replay.
 
 <Figure n="3.17" caption="Replaying a finished run, one element at a time."
-  capture="<b>Activity</b> > <b>Workflow Runs</b>, a run of <b>List VMs by name</b> with run replay on. The left-hand list shows <b>findVmsByName</b> and <b>Describe each VM</b>; <b>findVmsByName</b> is selected and its <b>Variables</b> tab shows the <code>vms</code> array it set." />
-
-<Verify>Confirm on 9.1.1 the path <b>System Settings</b> > <b>Performance and Features</b>, and the layout of a replayed run in <b>Activity</b> > <b>Workflow Runs</b>.</Verify>
+  src="screenshots/ch03/fig-3-17.png"
+  alt="A completed run of List VMs by name with Show replay on. The left list expands the run into start, findVmsByName, Describe each VM and end; Describe each VM is selected and highlighted in the schema. The Variables tab shows namePattern ^testvm, vms Array[3] and vmNames Array[3]." />
 
 </Recipe>
 

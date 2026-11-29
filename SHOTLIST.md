@@ -58,7 +58,7 @@ Lab: VCF 9.1, Orchestrator 9.1.1. Save PNGs at roughly 1400 px wide, crop to the
 | 3.14 | `ch03/fig-3-14.png` | Run of **List VMs by name** in **Waiting** after a failure, **Answer** dialog with **Resume** selected, **Parameters** tab: `namePattern` changed from `[vc` to `^vc` | — |
 | 3.15 | `ch03/fig-3-15.png` | Debug run of **List VMs by name** paused at **Describe each VM** (breakpoint marker, element highlighted), **Variables** tab with `namePattern` and the `vms` array expanded | Java client debugger |
 | 3.16 | `ch03/fig-3-16.png` | Debug run, **Describe each VM** **Scripting** tab with a red breakpoint on `vmNames.push(line);`; **Debugger** tab with watch expressions `i` and `line` | — |
-| 3.17 | `ch03/fig-3-17.png` | **Activity > Workflow Runs**, replayed run of **List VMs by name** (run replay on): left list of elements, **findVmsByName** selected, **Variables** tab with `vms` | Java client workflow token tree |
+| 3.17 | `ch03/fig-3-17.png` | **Activity > Workflow Runs**, replayed run of **List VMs by name** (run replay on): left list of elements, **findVmsByName** selected, **Variables** tab with `vms` | Captured 2026-11-29 |
 | 3.18 | `ch03/fig-3-18.png` | **Input Form** tab of **Report VMs**: palette, form canvas with tabs **What to find** and **Options**, properties pane (**Appearance**, **Values**, **Constraints**) for `vcenterName` | Java client Presentation tab |
 | 3.19 | `ch03/fig-3-19.png` | Properties of `vcenterName`, **Values** tab: **Value options** = **External source**, action `com.vcfguide.chapter3/listVcenterNames` | Presentation property "Predefined list of elements" |
 | 3.20 | `ch03/fig-3-20.png` | Properties of `maxResults`, **Appearance** tab: **Visibility** = **Conditional value**, `limitResults` equals `true`; **Options** tab of the canvas visible | Presentation property "Show parameter input" |
@@ -85,11 +85,11 @@ Lab: VCF 9.1, Orchestrator 9.1.1. Save PNGs at roughly 1400 px wide, crop to the
 | 4.4 | `ch04/fig-4-4.png` | **Version History** tab of `getVmFacts`: versions `1.0.0` and `1.1.0`, compare view with the added `facts.put("host", …)` line highlighted | Java client action version dialog |
 | 4.5 | `ch04/fig-4-5.png` | References or dependencies view of `com.vcfguide.chapter3/findVmsByName`, listing **List VMs by name** and **Report VMs** | Java client "Find elements that use this element" |
 | 4.6 | `ch04/fig-4-6.png` | **Script** tab of action `splitHostName`: **Runtime** = **Python 3.10**, input `fqdn`, return type `Properties`, default **Memory limit** and **Timeout**, `handler` function | — |
-| 4.7 | `ch04/fig-4-7.png` | **System Settings > Performance and Features > Environment Repositories**, **Default Public Repositories** on, **Manage Repositories** visible | — |
-| 4.8 | `ch04/fig-4-8.png` | Environment `vcfguide_python_crypto`, **Download Logs** tab: pip installing `cryptography-43.0.3` and `cffi`, no errors | — |
+| 4.7 | `ch04/fig-4-7.png` | **System Settings > Performance and Features > Environment Repositories**, **Default Public Repositories** on, **Manage Repositories** visible | Captured 2026-11-20 |
+| 4.8 | `ch04/fig-4-8.png` | Environment `vcfguide_python_crypto`, **Download Logs** tab: pip installing `cryptography-43.0.3` and `cffi`, no errors | Captured 2026-11-29 |
 | 4.9 | `ch04/fig-4-9.png` | Run of action `getCertificateExpiry` with `vc01.vmw.lab`, `443`: result `host`, `subject`, `notAfter`, `daysLeft`, and the printed log line | — |
 | 4.10 | `ch04/fig-4-10.png` | Run of action `resolveHostNames` (**Runtime** = **Node.js 22**) with `vc01.vmw.lab`, `vco01.vmw.lab`, `nothing.vmw.lab`: result with two addresses and one `not found`, three `console.log` lines | — |
-| 4.11 | `ch04/fig-4-11.png` | Environment `vcfguide_node_semver`, **Download Logs** tab: npm adding `semver@7.6.3`, no errors | — |
+| 4.11 | `ch04/fig-4-11.png` | Environment `vcfguide_node_semver`, **Download Logs** tab: npm adding `semver@7.6.3`, no errors | Captured 2026-11-29 |
 | 4.12 | `ch04/fig-4-12.png` | Run of action `checkMinimumVersion` (runtime `vcfguide_node_semver`) with `9.0.1.0` and `9.0.0`: result `version`, `minimum`, `ok` = `true`, and the log line | — |
 | 4.13 | `ch04/fig-4-13.png` | **Script** tab of action `formatUptime`: **Runtime** = **PowerShell 7.4**, input `seconds` (`number`), return type `string`, `Handler` function | — |
 | 4.14 | `ch04/fig-4-14.png` | **Script** tab of action `getSnapshotReport`: **Runtime** = **PowerCLI 13 (PowerShell 7.4)**, inputs `vcenter`, `user`, `password` (`SecureString`), `maxAgeDays`, return type `Properties`, **Memory limit** `512`, **Timeout** `300` | — |

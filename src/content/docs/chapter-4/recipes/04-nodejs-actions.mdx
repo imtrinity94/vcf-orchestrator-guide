@@ -94,10 +94,11 @@ exports.handler = function (context, inputs, callback) {
    - **Name**: `semver`
    - **Version**: `7.6.3`
    - **Repository**: the default, or your npm mirror
-9. Click **Create**, then open the **Download Logs** tab and check that npm installed `semver@7.6.3` without errors.
+9. Click **Create**, then open the **Download Logs** tab and check that npm installed `semver@7.6.3`: look for *added 1 package* and *[Completed downloading dependencies]*. Orchestrator runs npm with verbose logging and files everything npm writes to its error stream as **ERROR**, so most of the log is red even when the build worked. The status **Up To Date** and *npm info ok* at the end are what count.
 
 <Figure n="4.11" caption="A Node.js environment with one npm dependency."
-  capture="Environment <code>vcfguide_node_semver</code>, <b>Download Logs</b> tab, showing npm adding <code>semver@7.6.3</code> and finishing without errors; <b>Definitions</b> tab with <b>Runtime</b> = <b>Node.js 24</b> visible behind it if possible." />
+  src="screenshots/ch04/fig-4-11.png"
+  alt="Environment vcfguide_node_semver, status Up To Date, Download Logs tab. npm 11 on Node.js 24 downloads semver 7.6.3 from registry.npmjs.org, reports added 1 package and Completed downloading dependencies, and ends with npm info ok. Most lines are marked ERROR because npm's verbose output goes to its error stream." />
 
 **Use the package in an action**
 

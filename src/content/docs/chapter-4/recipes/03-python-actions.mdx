@@ -67,12 +67,11 @@ def handler(context, inputs):
    - **Name**: `cryptography`
    - **Version**: `43.0.3`
    - **Repository**: the default, or your mirror
-11. Click **Create**. Orchestrator downloads the package and builds the environment. Open the **Download Logs** tab and check that `cryptography` and the packages it needs were installed without errors.
+11. Click **Create**. Orchestrator downloads the package and builds the environment. Open the **Download Logs** tab and check that `cryptography` and the packages it needs were installed. The log ends with *Successfully installed* and *[Completed downloading dependencies]*, and the status next to the name reads **Up To Date**. Expect a few lines marked **ERROR** along the way: the log files everything pip writes to its error stream under that level, including harmless warnings. Judge the build by the last lines and the status, not by the colour.
 
 <Figure n="4.8" caption="An environment with one Python dependency, after a successful build."
-  capture="Environment <code>vcfguide_python_crypto</code>, <b>Download Logs</b> tab, showing pip installing <code>cryptography-43.0.3</code> and its dependency <code>cffi</code>, ending without errors." />
-
-<Verify>Walk steps 8–11 on 9.1.1: the menu path to <b>Environment Repositories</b>, the names <b>Default Public Repositories</b> and <b>Manage Repositories</b>, the <b>General</b>, <b>Definitions</b>, and <b>Download Logs</b> tabs, and that <code>cryptography</code> 43.0.3 installs as a ready-built wheel in the Python 3.14 runtime.</Verify>
+  src="screenshots/ch04/fig-4-8.png"
+  alt="Environment vcfguide_python_crypto, status Up To Date, Download Logs tab. pip collects cryptography 43.0.3, cffi and pycparser as ready-built wheels, installs them, and ends with Completed downloading dependencies. Three lines in between are marked ERROR but are only pip warnings." />
 
 **Use the environment from an action**
 
