@@ -64,12 +64,13 @@ exports.handler = function (context, inputs, callback) {
 };
 ```
 
-4. Click **Run** and enter three values for `hostNames`: `vc01.vmw.lab`, `vco01.vmw.lab`, and `nothing.vmw.lab`. The result has one key per name. The first two show an address, the third shows `not found`, and the log has one line per lookup, in the order the answers came back.
+4. Click **Run** and enter three values for `hostNames`: `vc01.vmw.lab`, `vco01.vmw.lab`, and `nothing.vmw.lab`. Each value has its own row; the **+** button beside a row adds another below it. The result has one key per name. The first two show an address, the third shows `not found`, and the log has one line per lookup, in the order the answers came back.
 
 <Figure n="4.10" caption="A Node.js action that resolves three names in parallel."
-  capture="Run of action <code>com.vcfguide.chapter4/resolveHostNames</code> with <code>hostNames</code> = <code>vc01.vmw.lab</code>, <code>vco01.vmw.lab</code>, <code>nothing.vmw.lab</code>: <b>Runtime</b> = <b>Node.js 24</b> visible, result with two addresses and one <code>not found</code>, and the three <code>console.log</code> lines in the log." />
+  src="screenshots/ch04/fig-4-10.png"
+  alt="Action resolveHostNames after a run with three host names. Action Result: vco01.vmw.lab 10.0.0.20, nothing.vmw.lab not found, vc01.vmw.lab 10.0.0.10. Below it, the Logs tab with three console.log lines: two addresses and nothing.vmw.lab: ENOTFOUND." />
 
-<Verify>On 9.1.1, confirm that the runtime is listed as <b>Node.js 24</b>, the sample handler the editor fills in, that <code>console.log</code> lines appear on the run's log, and that the container resolves lab names through the appliance's DNS servers.</Verify>
+<Verify>On 9.1.1, check the sample handler the editor fills in for a new Node.js action.</Verify>
 
 **Report a failure through the callback**
 
@@ -132,7 +133,8 @@ exports.handler = function (context, inputs, callback) {
 12. Run it with `version` = `9.0.1.0` and `minimum` = `9.0.0`. The result shows `version` = `9.0.1`, `minimum` = `9.0.0`, and `ok` = `true`.
 
 <Figure n="4.12" caption="The npm package at work: a version check returned as Properties."
-  capture="Run of action <code>checkMinimumVersion</code> with <code>version</code> = <code>9.0.1.0</code> and <code>minimum</code> = <code>9.0.0</code>: <b>Runtime</b> = <code>vcfguide_node_semver</code>, result <code>version</code>, <code>minimum</code>, <code>ok</code> = <code>true</code>, and the log line." />
+  src="screenshots/ch04/fig-4-12.png"
+  alt="Action checkMinimumVersion after a run with version 9.0.1.0 and minimum 9.0.0. Action Result: ok true, version 9.0.1, minimum 9.0.0. Below it, the Logs tab with the line 9.0.1 meets 9.0.0." />
 
 **Call it from JavaScript**
 

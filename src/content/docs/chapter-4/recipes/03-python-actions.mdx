@@ -114,7 +114,8 @@ def handler(context, inputs):
 14. Run it with `hostName` = `vc01.vmw.lab` and `port` = `443`. The result shows the certificate's subject, its expiry date, and the days left.
 
 <Figure n="4.9" caption="The Python action's result: the certificate of vc01.vmw.lab and the days it has left."
-  capture="Run of action <code>getCertificateExpiry</code> with <code>hostName</code> = <code>vc01.vmw.lab</code> and <code>port</code> = <code>443</code>: result with <code>host</code>, <code>subject</code>, <code>notAfter</code>, and <code>daysLeft</code>, and the log line printed by the handler." />
+  src="screenshots/ch04/fig-4-9.png"
+  alt="Action getCertificateExpiry after a run with hostName vc01.vmw.lab and port 443. Action Result: notAfter 2028-09-06T07:04:20+00:00, subject C=US,CN=vc01.vmw.lab, host vc01.vmw.lab, daysLeft 646. Below it, the Logs tab with the line vc01.vmw.lab:443 certificate expires 2028-09-06 (646 days)." />
 
 **Call it from JavaScript**
 

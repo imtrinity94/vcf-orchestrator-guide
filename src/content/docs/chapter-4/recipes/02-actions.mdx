@@ -43,10 +43,11 @@ facts.put("guestOs", vm.summary.config.guestFullName);
 return facts;
 ```
 
-4. Click **Run**, choose a VM, and run it. The result shows the five keys and their values.
+4. Click **Run**. Click in the `vm` field to open the **Select VC:VirtualMachine** dialog, open **vSphere vCenter Server** > your vCenter > **Datacenters** > your datacenter > **vm** down to the folder that holds the VM, tick the VM, and click **Select**. Click **Run**. The **Last Run Details** panel opens under the editor: on **Result / Inputs**, expand **Action Result** to see the five keys and their values, and **Logs** shows anything the action wrote. Drag the bar above the panel upward if the rows are cut off.
 
 <Figure n="4.3" caption="A test run of getVmFacts, with its Properties result."
-  capture="Run dialog of action <code>com.vcfguide.chapter4/getVmFacts</code> after a run: input <code>vm</code> set to a lab VM, result showing <code>name</code>, <code>powerState</code>, <code>cpus</code>, <code>memoryMb</code>, and <code>guestOs</code>." />
+  src="screenshots/ch04/fig-4-3.png"
+  alt="Action getVmFacts after a completed run. The Result / Inputs tab shows the input vm and the expanded Action Result: memoryMb 2048, guestOs Rocky Linux (64-bit), powerState poweredOn, cpus 1, name rockylinux9." />
 
 **An action that formats them**
 
