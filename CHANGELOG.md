@@ -4,7 +4,7 @@ Newest first.
 
 ## 0.4.0 — 2026-11-29
 
-- Seventeen more real lab screenshots: figures 3.13, 3.14, 3.15, 3.16, 3.17, 3.29, 4.3, 4.7, 4.8, 4.9, 4.10, 4.11 and 4.12. Figures 4.9, 4.10 and 4.12 combine the run's result and its log.
+- Thirteen more real lab screenshots: figures 3.13, 3.14, 3.15, 3.16, 3.17, 3.29, 4.3, 4.7, 4.8, 4.9, 4.10, 4.11 and 4.12. Figures 4.9, 4.10 and 4.12 combine the run's result and its log.
 - Recipe 3.5: the failing example is now `(testvm`. Rhino accepts an unclosed `[` without an error. The resume steps now name the real banner and the **Input Request** dialog, and the Parameters tab also shows variables. The debugger steps match 9.1.1: where the element breakpoint button is, the Debugging and Suspended states, Step into stopping on line 1, **Item Variables**, and adding watch expressions. Clicking a script breakpoint removes it.
 - Recipe 3.5: the run replay steps use the **Show replay** switch and the run's start time.
 - Recipe 3.6: the validation example uses `(vc`.
