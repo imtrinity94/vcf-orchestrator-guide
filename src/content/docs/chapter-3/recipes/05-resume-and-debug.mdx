@@ -30,44 +30,44 @@ You practise all three on `List VMs by name` from recipe 3.2. It only reads from
 2. Set **Resume workflow from failed behavior** to **Enabled**, then click **Save**.
 
 <Figure n="3.13" caption="Resume from failed, switched on for one workflow."
-  capture="Workflow editor for <b>List VMs by name</b>, <b>Summary</b> tab, with <b>Resume workflow from failed behavior</b> set to <b>Enabled</b> and its drop-down open, showing <b>System default</b>, <b>Enabled</b>, and <b>Disabled</b>." />
+  src="screenshots/ch03/fig-3-13.png"
+  alt="Workflow editor for List VMs by name, Summary tab. Below Server restart behavior (Resume workflow run), the drop-down Resume workflow from failed behavior is set to Enabled. Its other choices are System default and Disabled." />
 
 **Make it fail, then resume it**
 
-3. Click **Run** and enter `[vc` as `namePattern`. The opening bracket is never closed, so this isn't a valid regular expression, and `new RegExp` in the action throws an error.
-4. Watch the run. Instead of ending as **Failed**, it stops in the **Waiting** state at the action element.
-5. Click **Answer** at the top right of the run. In the dialog, choose **Resume**.
-6. Open the **Parameters** tab of the dialog and change `namePattern` to `^vc`. Click **Answer**.
+3. Click **Run** and enter `(testvm` as `namePattern`. The parenthesis is never closed, so this isn't a valid regular expression, and `new RegExp` in the action throws *SyntaxError: Unterminated parenthetical*. (Don't test with an unclosed `[`: Rhino accepts `[testvm` without complaint and quietly matches almost every VM.)
+4. Watch the run. Instead of ending as **Failed**, it stops in the **Waiting** state, and a banner reads *Waiting for input: "List VMs by name : Workflow Error System Handler"*.
+5. Click **Answer** in the banner. The **Input Request** dialog opens on its **Error in workflow** tab. Set **Choose action to continue** to **Resume**.
+6. Open the **Parameters** tab, headed *Modify the parameters for resume*. It lists the input `namePattern` and the variables `vms` and `vmNames`, so you can correct either. Change `namePattern` to `^testvm` and click **Answer**.
 7. The run carries on from the action element and ends as **Completed**. Its **Logs** tab shows the error from the first attempt, then the match count and the VM lines from the second.
 
 <Figure n="3.14" caption="Resuming a failed run with a corrected input."
-  capture="Run of <b>List VMs by name</b> in the <b>Waiting</b> state after a failure. The <b>Answer</b> dialog is open with <b>Resume</b> selected, and its <b>Parameters</b> tab shows <code>namePattern</code> changed from <code>[vc</code> to <code>^vc</code>." />
+  src="screenshots/ch03/fig-3-14.png"
+  alt="A run of List VMs by name in the Waiting state, with the banner Waiting for input. The Input Request dialog is open on its Parameters tab, headed Modify the parameters for resume: an empty vms array, namePattern corrected to ^testvm, and vmNames. Behind it, the log shows SyntaxError: Unterminated parenthetical." />
 
-8. To give up on a waiting run instead, click **Answer** and choose **Cancel**. The run then ends as **Canceled**.
-
-<Verify>Walk steps 2–8 on 9.1.1. Confirm the label <b>Resume workflow from failed behavior</b> and its three options, that the run's state reads <b>Waiting</b> after the failure, the <b>Answer</b> button, the <b>Resume</b> and <b>Cancel</b> choices, and that the <b>Parameters</b> tab lets you edit the workflow input (and whether it also shows variables).</Verify>
+8. To give up on a waiting run instead, click **Answer** and choose **Cancel**, or click **Cancel Run** at the top. The run then ends as **Canceled**.
 
 **Pause the workflow at a breakpoint**
 
-9. Open the **Schema** tab of `List VMs by name`. Select the scriptable task `Describe each VM` and click the breakpoint button at its top-left corner. A marker shows that the element has a breakpoint.
-10. Click **Debug** instead of **Run**, enter `^vc` as `namePattern`, and click **Run**.
-11. The run executes the action element, then pauses before `Describe each VM`. The element is highlighted on the canvas.
-12. Open the **Variables** tab of the debugger. It shows `namePattern`, the `vms` array the action returned, and `vmNames`, still empty. You can change a value here before the run carries on, for example to try the scriptable task on a shorter array.
+9. Open the **Schema** tab of `List VMs by name`. Select the scriptable task `Describe each VM` and, in the element's properties pane, click the breakpoint button beside the close button (its tooltip reads **Enable breakpoint on element**). A red square appears at the element's top-left corner.
+10. Click **Debug** instead of **Run**, enter `^testvm` as `namePattern`, and click **Run**.
+11. The run executes the action element, then pauses before `Describe each VM`. The run's status reads **Debugging** and **Suspended**, a pause sign appears on the element, and the run details gain the controls **Continue**, **Step into**, **Step over**, and **Step return**.
+12. Open the **Variables** tab. It shows the `vms` array the action returned, `namePattern`, and `vmNames`, still **Not set**.
 
 <Figure n="3.15" caption="A debug run paused at a schema breakpoint."
-  capture="Debug run of <b>List VMs by name</b> paused at <b>Describe each VM</b>, element highlighted on the canvas with its breakpoint marker, <b>Variables</b> tab showing <code>namePattern</code> = <code>^vc</code> and the <code>vms</code> array expanded." />
+  src="screenshots/ch03/fig-3-15.png"
+  alt="Debug run of List VMs by name, status Debugging and Suspended. Describe each VM carries a red breakpoint square and a green pause sign; its script is open on the right. The Variables tab shows vms Array[3], namePattern ^testvm and vmNames Not set, beside the Continue, Step into, Step over and Step return controls." />
 
 **Step through the script**
 
-13. Still in the debug run, select `Describe each VM` and open its **Scripting** tab. Click to the left of the line number of `vmNames.push(line);` to add a script breakpoint. A red circle marks it.
-14. Click **Step into**. The debugger enters the script and stops at the breakpoint, in the first pass of the loop.
-15. Open the **Debugger** tab and add the watch expressions `i` and `line`. Click **Step over** a few times, or **Continue** to run to the breakpoint again on the next pass. The watched values change each time.
-16. Click on the red circle to make the run skip that breakpoint. It turns into a green triangle. Click **Continue**, and the run goes on to the end.
+13. Still in the debug run, select `Describe each VM` and open its **Scripting** tab. Click the line number of `vmNames.push(line);` to add a script breakpoint. A red circle marks it.
+14. Click **Step into**. The debugger enters the script and stops on its first line, marked with a green triangle. The **Debugger** tab is now available.
+15. Click **Continue**. The run stops at your breakpoint, in the first pass of the loop. Open the **Debugger** tab: **Item Variables** on the right lists every variable the script can see (`i`, `line`, `vms`, `vmNames`, and the run's `workflow` token) with its current value. On the left, click **Click to add an expression** and enter an expression of your own, such as `vms.length - i`; its value is worked out at each stop. Click **Step over** a few times, or **Continue** to reach the breakpoint again on the next pass, and watch the values change.
+16. Click the red circle again to remove the breakpoint, then click **Continue**. The run goes on to the end and completes.
 
 <Figure n="3.16" caption="A script breakpoint, with watch expressions in the Debugger tab."
-  capture="Debug run of <b>List VMs by name</b>, <b>Describe each VM</b> selected, <b>Scripting</b> tab with a red breakpoint circle on the <code>vmNames.push(line);</code> line and the current line highlighted; <b>Debugger</b> tab with the watch expressions <code>i</code> and <code>line</code> and their values." />
-
-<Verify>Walk steps 9–16 on 9.1.1. Confirm where the element breakpoint button sits, that <b>Debug</b> asks for inputs and then <b>Run</b>, the controls <b>Continue</b>, <b>Step into</b>, <b>Step over</b>, and <b>Step return</b>, how watch expressions are added on the <b>Debugger</b> tab, and that clicking a breakpoint turns it into a green triangle that the run ignores.</Verify>
+  src="screenshots/ch03/fig-3-16.png"
+  alt="The same debug run stopped inside the script of Describe each VM: line 4, vmNames.push(line), is highlighted with the breakpoint marker. The Debugger tab shows the watch expression vms.length - i with value 3, and Item Variables i 0, line testvm03 (poweredOff), vms Array[3], vmNames Array[0] and workflow [object WorkflowToken]." />
 
 **Record runs for replay**
 

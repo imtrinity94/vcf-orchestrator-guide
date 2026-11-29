@@ -102,7 +102,8 @@ System.log(summaries.join("\n"));
   capture="Workflow editor for <b>Describe VMs in parallel</b>, <b>Variables</b> tab: <code>describeWorkflow</code> (<code>Workflow</code>) = <b>Describe a VM</b>, <code>timeoutSeconds</code> (<code>number</code>) = <code>300</code>, and <code>tokens</code> (<code>Array/WorkflowToken</code>)." />
 
 <Figure n="3.29" caption="Three child runs started together by one parent."
-  capture="<b>Activity</b> > <b>Workflow Runs</b>: one run of <b>Describe VMs in parallel</b> and three runs of <b>Describe a VM</b> with start times within a second of each other." />
+  src="screenshots/ch03/fig-3-29.png"
+  alt="Activity, Workflow Runs, filtered on Describe. One run of Describe VMs in parallel started at 11:38:56 PM and ended at 11:38:59 PM; three runs of Describe a VM all started and ended at 11:38:57 PM." />
 
 <Verify>Run steps 7–12 on 9.1.1. Confirm that a <code>Workflow</code> variable's value can be picked from the library on the <b>Variables</b> tab, that <code>Workflow.execute</code> accepts a <code>Properties</code> object of inputs, the token state strings <code>completed</code>, <code>failed</code>, and <code>canceled</code>, and that <code>getOutputParameters().get("summary")</code> returns the child's output.</Verify>
 
