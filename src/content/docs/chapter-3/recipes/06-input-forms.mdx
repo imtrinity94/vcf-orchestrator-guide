@@ -132,7 +132,7 @@ System.log(vmNames.length + " VMs in " + vcenterName + " match");
 **Show a field only when it's needed**
 
 15. Select `limitResults`. Set **Label** to `Limit the results`, and check that **Display type** is **Checkbox**, the usual display for a `boolean`.
-16. Select `maxResults`. Set **Label** to `Maximum number of VMs`. On the **Appearance** tab, open **Visibility** and set **Value source** to **Conditional value**. An expression appears: set **Set value** to **Yes**, and in the **If** row pick `limitResults`, the comparison **equals**, and enter `true`. **Add expression** adds more rules; the first one that matches wins.
+16. Select `maxResults`. Set **Label** to `Maximum number of VMs`. On the **Appearance** tab, open **Visibility** and set **Value source** to **Conditional value**. An expression appears: set **Set value** to **Yes**, and in the **If** row pick `limitResults`, choose the comparison for "equals", and enter `true`. **Add expression** adds another rule.
 17. On the **Values** tab, set **Default value** to `50` and **Step** to `10`. On the **Constraints** tab, set **Minimum value** to `1` and **Maximum value** to `500`.
 
    Hiding a field doesn't empty it, so `maxResults` may still arrive with its default when the box isn't ticked. That's why the script in step 4 checks `limitResults` before it uses `maxResults`.
