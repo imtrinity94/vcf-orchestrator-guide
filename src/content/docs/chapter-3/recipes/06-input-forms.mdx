@@ -4,6 +4,7 @@ description: Recipe 3.6 — design a workflow's run form on the Input Form tab, 
 sidebar:
   label: 3.6 Input forms
   order: 6
+updated: 2026-11-30
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -29,11 +30,12 @@ This recipe builds `Report VMs`, a read-only report with five inputs, and shapes
 1. In **Library** > **Actions**, create the action `listVcenterNames` in the module `com.vcfguide.chapter3`. Give it no inputs and the return type `Array/string`:
 
 ```javascript title="com.vcfguide.chapter3/listVcenterNames"
-// Returns the name of every vCenter registered in the vSphere plug-in, sorted.
+// Returns the host name of every vCenter registered in the vSphere plug-in, sorted.
+// id is the host name, such as vc01.vmw.lab; name is the full SDK URL.
 var connections = VcPlugin.allSdkConnections;
 var names = [];
 for (var i = 0; i < connections.length; i++) {
-    names.push(connections[i].name);
+    names.push(connections[i].id);
 }
 names.sort();
 return names;
@@ -55,7 +57,7 @@ try {
 return null;
 ```
 
-<Verify>Confirm that <code>VcSdkConnection.name</code> on 9.1.1 returns the vCenter's host name (for example <code>vc01.vmw.lab</code>), and that it's the same value as <code>vm.sdkConnection.name</code> used in step 4.</Verify>
+Use `id`, not `name`. On 9.1.1, a vCenter connection's `name` is the full SDK address, such as `https://vc01.vmw.lab:443/sdk`, while its `id` is the host name, `vc01.vmw.lab`, which is what people expect to pick. The same goes for `vm.sdkConnection` in step 4.
 
 **Create the workflow**
 
@@ -77,7 +79,7 @@ var candidates = System.getModule("com.vcfguide.chapter3").findVmsByName(namePat
 vmNames = [];
 for (var i = 0; i < candidates.length; i++) {
     var vm = candidates[i];
-    if (vm.sdkConnection.name !== vcenterName) {
+    if (vm.sdkConnection.id !== vcenterName) {
         continue;
     }
     var state = vm.runtime.powerState.value;
@@ -98,24 +100,26 @@ System.log(vmNames.length + " VMs in " + vcenterName + " match");
 
 **Lay out the form**
 
-6. Open the **Input Form** tab. The designer has three parts: the elements and inputs on the left, the form canvas in the middle, and the properties of the selected field on the right.
-7. Rename the first tab of the form `What to find`. Add a second tab and call it `Options`. Drag `limitResults` and then `maxResults` onto the `Options` tab. Leave the other three on `What to find`, in the order `vcenterName`, `namePattern`, `powerState`.
+6. Open the **Input Form** tab. It has two sub-tabs, **Request** and **Validations**. On **Request**, the designer has three parts: **Workflow Inputs** and **Generic Elements** on the left, the form canvas in the middle, and the **Properties** of the selected field on the right. The first form tab is called **General**, and every input sits on it, labelled with its description.
+7. Rename the first tab of the form `What to find`. Click **Add tab** and call the new one `Options`. Drag `limitResults` and then `maxResults` onto the `Options` tab. Leave the other three on `What to find`, in the order `vcenterName`, `namePattern`, `powerState`.
 
-<Figure n="3.18" caption="The Input Form tab, with the form split over two tabs."
-  capture="<b>Input Form</b> tab of <b>Report VMs</b>: element palette on the left, the form canvas with the tabs <b>What to find</b> and <b>Options</b>, and the properties pane on the right showing the <b>Appearance</b>, <b>Values</b>, and <b>Constraints</b> tabs for <code>vcenterName</code>." />
+<Figure n="3.18" added="2026-11-30" caption="The Input Form tab, with the form split over two tabs."
+  src="screenshots/ch03/fig-3-18.png"
+  alt="Input Form tab of Report VMs, Request sub-tab: Workflow Inputs on the left, each marked Added, and Generic Elements below; the canvas with the form tabs What to find (selected) and Options and an Add tab link, holding vCenter (drop-down), VM name pattern and Power state (drop-down); Properties of vCenter on the right: Appearance tab, Label vCenter, Data type String, Display type DropDown, Visibility Yes, Read-only No, Custom help." />
 
 **Fill a drop-down from an action**
 
-8. Select `vcenterName`. On the **Appearance** tab, set **Label** to `vCenter` and **Display type** to **Dropdown**.
-9. On the **Values** tab, open **Value options** and set its source to **External source**. Choose the action `listVcenterNames`.
+8. Select `vcenterName`. On the **Appearance** tab, under **Label and type**, set **Label** to `vCenter` and **Display type** to **DropDown**.
+9. On the **Values** tab, open **Value options**, set **Value source** to **Orchestrator action**, and under **Select action** choose `com.vcfguide.chapter3/listVcenterNames`.
 10. On the **Constraints** tab, turn on **Required**.
 
-<Figure n="3.19" caption="A drop-down whose choices come from an action."
-  capture="Properties of <code>vcenterName</code>, <b>Values</b> tab: <b>Value options</b> set to <b>External source</b> with the action <code>com.vcfguide.chapter3/listVcenterNames</code> selected." />
+<Figure n="3.19" added="2026-11-30" caption="A drop-down whose choices come from an action."
+  src="screenshots/ch03/fig-3-19.png"
+  alt="Properties of vCenter, Values tab: Default value Constant (collapsed); Value options expanded with Value source Orchestrator action and Select action com.vcfguide.chapter3/listVcenterNames." />
 
 **Offer a fixed list of choices**
 
-11. Select `powerState`. Set **Label** to `Power state` and **Display type** to **Dropdown**.
+11. Select `powerState`. Set **Label** to `Power state` and **Display type** to **DropDown**.
 12. On the **Values** tab, leave **Value options** on **Constant** and enter four values: `any`, `poweredOn`, `poweredOff`, and `suspended`. Set **Default value** to `any`.
 
 <Verify>Check how constant value options are entered on 9.1.1: one per line, comma-separated, or with a separate label for each value.</Verify>
@@ -140,11 +144,12 @@ System.log(vmNames.length + " VMs in " + vcenterName + " match");
 
 **Check the whole form before the run starts**
 
-18. Open the **Validations** tab of the input form. Drag an **Orchestrator validation** onto it, enter the label `Name pattern is a valid regular expression`, and choose the action `validateNamePattern`.
+18. Open the **Validations** sub-tab of the input form. Drag an **Orchestrator validation** from **Validation Types** onto it, enter the label `Name pattern is a valid regular expression`, and choose the action `validateNamePattern`.
 19. Click **Save**.
 
-<Figure n="3.21" caption="A validation action that checks the form before it's submitted."
-  capture="<b>Input Form</b> tab of <b>Report VMs</b>, <b>Validations</b> tab, with one <b>Orchestrator validation</b> labelled <i>Name pattern is a valid regular expression</i> and the action <code>com.vcfguide.chapter3/validateNamePattern</code> selected." />
+<Figure n="3.21" added="2026-11-30" caption="A validation action that checks the form before it's submitted."
+  src="screenshots/ch03/fig-3-21.png"
+  alt="Validations sub-tab of the Report VMs input form: Validation Types on the left with Orchestrator validation; on the canvas the card Name pattern is a valid regular expression, Type Orchestrator validation, Action com.vcfguide.chapter3/validateNamePattern, Highlight VM name pattern." />
 
 **Try it**
 
@@ -154,7 +159,7 @@ System.log(vmNames.length + " VMs in " + vcenterName + " match");
 <Figure n="3.22" caption="The finished form, refusing an invalid pattern."
   capture="Run form of <b>Report VMs</b>, <b>What to find</b> tab: <b>vCenter</b> drop-down with <code>vc01.vmw.lab</code>, <b>VM name pattern</b> = <code>(vc</code>, <b>Power state</b> = <code>any</code>, and the validation message from <code>validateNamePattern</code> shown on the form." />
 
-<Verify>Walk steps 6–21 on 9.1.1 and note the exact labels: the default name of the first form tab and how tabs are added, the <b>Display type</b> value <b>Dropdown</b>, the value source names <b>Constant</b> and <b>External source</b>, <b>Custom help</b>, <b>Step</b>, <b>Minimum value</b> and <b>Maximum value</b>, the <b>Validations</b> tab and <b>Orchestrator validation</b>, and where the validation message appears on the run form.</Verify>
+<Verify>Checked on 9.1.1: the sub-tabs <b>Request</b> and <b>Validations</b>, the default tab <b>General</b>, <b>Add tab</b>, <b>DropDown</b>, the value sources <b>Constant</b>, <b>Conditional value</b>, <b>Orchestrator action</b> and <b>Bind field</b>, <b>Custom help</b>, and <b>Orchestrator validation</b>. Still to check: the condition editor for <b>Conditional value</b> (step 16), <b>Step</b>, <b>Minimum value</b> and <b>Maximum value</b>, and where the validation message appears on the run form.</Verify>
 
 </Recipe>
 
@@ -168,7 +173,7 @@ Each input's properties are split over three tabs:
 - **Values**: what it holds before the person touches it, and what they can choose from. **Default value**, **Value options**, and **Step**.
 - **Constraints**: what counts as a valid value. **Required**, **Regular expression**, **Minimum value** and **Maximum value** (a number's value, or a string's length), and **Match text box**, which makes a field equal another, as for a password typed twice.
 
-Most properties can take their value from more than one source. **Constant** is a fixed value. **External source** calls an action, and the designer only offers actions whose return type fits the field. **Bind field** copies another field. **Conditional value** picks a value from rules on other fields, as `maxResults` does for its visibility. **Computed value** builds a value with simple operators. Computed values aren't available for plug-in types such as `AD:UserGroup`.
+Most properties can take their value from more than one source. **Constant** is a fixed value. **Orchestrator action** calls an action, and the designer only offers actions whose return type fits the field. **Bind field** copies another field. **Conditional value** picks a value from rules on other fields, as `maxResults` does for its visibility. **Computed value** builds a value with simple operators. Computed values aren't available for plug-in types such as `AD:UserGroup`.
 
 An action called by the form runs on the Orchestrator server, while the form is open. When its inputs are bound to other fields, it runs again whenever one of them changes, but only once all the fields it depends on hold valid values. That's how cascading drop-downs work: choose a vCenter, and a second drop-down bound to `vcenterName` refreshes with that vCenter's clusters.
 
@@ -194,7 +199,7 @@ A validation on the **Validations** tab is different. It runs when the person su
 
 **Regular expressions must suit Java and JavaScript.** A **Regular expression** constraint must be valid in both syntaxes. A pattern that only one accepts makes the form show "Some data cannot be retrieved" (Broadcom KB 314888).
 
-**Forms in VCF Automation.** When you publish a workflow to the VCF Automation catalog, its form comes along, and you can refine it there with VCF Automation's custom form designer. In VCF Automation 9.0.x, Broadcom KB 450158 reports that a **Multi value picker** fed by an action fails in the catalog with "Error getting external data 403". Use a **Dropdown** or **Dual list** until it's fixed. Chapter 8 covers publishing.
+**Forms in VCF Automation.** When you publish a workflow to the VCF Automation catalog, its form comes along, and you can refine it there with VCF Automation's custom form designer. In VCF Automation 9.0.x, Broadcom KB 450158 reports that a **Multi value picker** fed by an action fails in the catalog with "Error getting external data 403". Use a **DropDown** or **Dual List** until it's fixed. Chapter 8 covers publishing.
 
 <Verify>Confirm in VCF Automation 9.1 that a catalog item made from <code>Report VMs</code> starts with this form, and whether KB 450158 still applies.</Verify>
 
