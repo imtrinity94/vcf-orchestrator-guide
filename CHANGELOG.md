@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 0.7.0 — 2026-11-30
+
+- **New recipe 3.10, Validating workflows and finding references:** **Validate**, **Find usages** and **Find dependencies**, with figures 3.33–3.35. Find usages also lists calls from scripts (`System.getModule(...)`), with the line number.
+- **New recipe 8.7, Calling VCF Automation from a workflow:** the **Default** host of the VCF Automation for VM Apps plug-in, the `vcfaGet` action, per-user sessions and the 403 they return, and the All Apps plug-in. Figure 8.18.
+- Chapter 3: every schema element is a checkpoint (3.1); XPath filters, Validate on save and Business status (3.2); the switch and decision labels, with *Wait for VMware Tools* built and run (3.3); the foreach stops at the first failure (3.3); the time zone of scripts is GMT and Wait for custom event holds its thread (3.7); the names and behaviour of the asynchronous and parallel library workflows (3.8).
+- Recipe 3.6: *Report VMs* and its input form built on 9.1.1. **Fix:** a vCenter connection's `name` is its SDK URL, so the code now uses `id` (the host name). The designer's real labels: **Request** and **Validations**, **DropDown**, **Orchestrator action**, **Add tab**.
+- Recipe 1.7: the dashboard panels, **Policy Runs**, the full navigation and the **Performance view** of Workflow Runs.
+- Recipe 4.1: the API Explorer tree (System, Plugins, Actions), its bookmarkable address, and the **API Explorer** panel in the script editor (there is no **Search API** link). Recipe 4.2: Find usages and the Version History timeline. Recipe 4.3: the 9.1.1 runtimes and the memory and timeout limits.
+- Recipe 5.2: the **Add a REST host** form, the inputs and outputs of **Invoke a REST operation** and **Generate a new workflow from a REST operation**, transient hosts tested, and the **SSL Trust Manager** workflows for certificates.
+- Schema element reference: which arrows each element can have, plus the waiting event entry.
+- 30 more lab screenshots: 3.1, 3.2, 3.5, 3.7, 3.8, 3.10, 3.12, 3.18, 3.19, 3.21, 3.23, 3.25–3.28, 3.30–3.35, 4.2, 4.5, 4.6, 5.4, 8.18 and four in the reference.
+- Lab: new 1.0.0 workflows *Wait for VMware Tools* (now 1.0.1), *Report VMs* (now 1.0.2), *Snapshot a VM and wait*, *Describe a VM with mistakes*, and actions `listVcenterNames`, `validateNamePattern` and `vcfaGet`. `getVmFacts` is now 1.2.0 and returns the host.
+
 ## 0.6.0 — 2026-11-30
 
 - **New badges.** Pages carry an `added:` date. The sidebar, its group and the page title show a **New** pill while the page is less than 10 days old and no newer page has been published since. `<New since="…" />` does the same for a new section inside an older page. The site now rebuilds daily so the pills expire on time.
