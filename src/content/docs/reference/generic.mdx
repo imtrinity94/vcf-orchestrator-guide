@@ -1,6 +1,6 @@
 ---
 title: Generic elements
-description: The 17 Generic elements of the workflow editor's palette, one short entry each, with a lab example.
+description: The 17 Generic elements of the workflow editor's palette, one short entry each, shown in small lab workflows.
 sidebar:
   label: Generic
   order: 1
@@ -8,57 +8,57 @@ sidebar:
 import El from '../../../components/El.astro';
 import Figure from '../../../components/Figure.astro';
 
-These are the elements you'll use in almost every workflow. To add one, drag it from the **Generic** group of the palette onto the canvas, or onto an arrow to drop it between two elements. Select it to edit it in the properties pane on the right.
+These are the elements you'll use in almost every workflow. To add one, drag it from the **Generic** group onto the canvas, or onto an arrow to drop it between two elements. Select it to edit it in the properties pane on the right. Most elements have a **Business status** box on their **Details** section: a short label the run shows while it is on that element.
+
+The examples come from small lab workflows in **VCF Orchestrator Guide/Reference** and **VCF Orchestrator Guide/Chapter 3**. The first one, **Describe a running VM**, uses four of them at once:
+
+<Figure n="R.1" src="screenshots/reference/fig-r-12.png" caption="Describe a running VM: an action element, a scriptable task, a switch, and a workflow element." alt="Canvas of Describe a running VM: Start, Get the VM facts (action element, a gear with a play symbol), Read the power state (scriptable task), Which state? (switch), then Describe a VM (workflow element) to End, and a second path from the switch down to Explain the skip and back to End." />
+
+Run it on a powered-on VM and it returns *rockylinux9: poweredOn, 1 vCPU, 2048 MB*. Run it on a powered-off VM and it returns *testvm01 is poweredOff, so it was skipped*.
 
 <El icon="scriptable-task" name="Scriptable task" />
 
-Runs a piece of JavaScript. Its **Inputs/Outputs** tab says which workflow variables the script reads and writes; everything else in the script is local. Use it for the small glue logic between steps. Once the same code appears in two workflows, move it into an action.
-
-<Figure n="R.1" caption="A scriptable task and its Inputs/Outputs tab." capture="Scriptable task selected, Inputs/Outputs tab" />
+Runs a piece of script, in JavaScript by default. Its **Inputs/Outputs** section says which workflow variables the script reads and writes; anything else in the script is local. Use it for the small glue between steps, like **Read the power state** in figure R.1. Once the same code appears in two workflows, move it into an action.
 
 Used in [3.2 Scriptable tasks and the schema canvas](../../chapter-3/recipes/02-scriptable-tasks/).
 
 <El icon="decision" name="Decision" />
 
-Splits the path in two. The decision returns `true` or `false`, and the run follows the green arrow or the red dashed one. Keep the condition short; if it needs more than a few lines, work it out in a scriptable task first and test the result.
+Splits the path in two: the run follows the green arrow when the decision is true, and the red dashed arrow when it is false. The **Decision type** switch picks how you write the test. In **Simple** mode you pick a variable, a comparison, and a value. Turn it off and you write a script that returns `true` or `false`, in JavaScript or any other runtime the server offers.
 
-<Figure n="R.2" caption="A decision, with its true and false paths." capture="Decision selected, its condition" />
+<Figure n="R.2" src="screenshots/reference/fig-r-6.png" caption="Try again?, a decision with a one-line script, in Wait for a web page." alt="Try again? selected on the canvas of Wait for a web page. Properties: Decision type switch labelled Simple, turned off; input attemptsLeft bound to attemptsLeft; Decision section with Runtime Environment JavaScript and the script return attemptsLeft > 0;" />
+
+Older guides call the scripted version a *custom decision*. In 9.1 it is the same Decision element with **Simple** turned off.
 
 Used in [3.3 Decisions, switches, and loops](../../chapter-3/recipes/03-decisions-switches-loops/).
 
 <El icon="decision-activity" name="Decision activity" />
 
-A decision whose answer comes from another workflow. It runs that workflow, reads its boolean output, and branches on it. Use it when the same yes-or-no check is shared by several workflows.
-
-<Figure n="R.3" caption="A decision activity calling a workflow." capture="Decision activity selected, its workflow" />
+A decision whose answer comes from another workflow. It runs that workflow, reads one of its boolean outputs, and branches on it. Use it when the same yes-or-no check is shared by several workflows.
 
 <El icon="switch" name="Switch" />
 
-Picks one of several paths. Each case compares a variable with a value, and the first match wins; a default path catches everything else. Use it instead of a chain of decisions.
+Picks one of several paths. On the **Cases** tab, each case compares a variable with a value; the first match wins, and **By default go to** catches everything else. Use it instead of a chain of decisions.
 
-<Figure n="R.4" caption="A switch with three cases." capture="Switch selected, Cases tab" />
+<Figure n="R.3" src="screenshots/reference/fig-r-10.png" caption="Which state?, a switch with one case and a default path." alt="Which state? selected. Cases tab: If powerState equals poweredOn then go to item4: Describe a VM; By default go to item5: Explain the skip; an Add new switch case button above." />
 
 Used in [3.3 Decisions, switches, and loops](../../chapter-3/recipes/03-decisions-switches-loops/).
 
 <El icon="action-element" name="Action element" />
 
-Calls an action. Its inputs and return value show up as the element's inputs and outputs, ready to bind. This is how one action is shared by many workflows.
-
-<Figure n="R.5" caption="An action element calling findVmsByName." capture="Action element selected, Inputs/Outputs tab" />
+Calls an action. The action's inputs and return value show up as the element's inputs and outputs, ready to bind. In figure R.1, **Get the VM facts** calls `com.vcfguide.chapter4/getVmFacts` and stores the result in the variable `facts`. This is how one action is shared by many workflows.
 
 Used in [4.2 Writing and reusing actions](../../chapter-4/recipes/02-actions/).
 
 <El icon="workflow-element" name="Workflow element" />
 
-Runs another workflow and waits for it to finish. Its inputs and outputs map onto the caller's variables. Use it to build big workflows from small, tested ones.
-
-<Figure n="R.6" caption="A workflow element running Describe a VM." capture="Workflow element selected, Inputs/Outputs tab" />
+Runs another workflow and waits for it to finish. Its inputs and outputs map onto the caller's variables. In figure R.1, **Describe a VM** runs the chapter 3 workflow of the same name. Use it to build big workflows from small, tested ones.
 
 <El icon="foreach-element" name="Foreach element" />
 
-Runs a workflow once for every item in an array, one after another. You pick which array input it loops over, and each run's output can be collected into an array.
+Runs a workflow once for every item in an array, one after another. **For each item in array** picks the array; inputs bound with a `*` in front, like `*vm`, take one item per run, and outputs bound the same way collect one result per run. Turn on **Iteration error handler** to carry on when one run fails.
 
-<Figure n="R.7" caption="A foreach element looping over a list of VMs." capture="Foreach element selected, its iterated array" />
+<Figure n="R.4" src="screenshots/reference/fig-r-8.png" caption="The foreach element of Describe several VMs, running Describe a VM once per VM." alt="Describe a VM selected on the canvas of Describe several VMs; item1: Foreach element. For each item in array: vm. Workflow: Describe a VM. Input vm (VC:VirtualMachine) bound to *vm; output summary (Array/string) bound to summary; Iteration error handler switched off." />
 
 Used in [3.3 Decisions, switches, and loops](../../chapter-3/recipes/03-decisions-switches-loops/).
 
@@ -66,47 +66,37 @@ Used in [3.3 Decisions, switches, and loops](../../chapter-3/recipes/03-decision
 
 Starts a workflow and carries on without waiting. It returns a `WorkflowToken`, which you can use later to check the run or wait for it.
 
-<Figure n="R.8" caption="An asynchronous element and its token output." capture="Asynchronous element selected" />
-
 Used in [3.8 Asynchronous and nested workflows](../../chapter-3/recipes/08-async-and-nested/).
 
 <El icon="nested-workflows" name="Nested workflows" />
 
 Starts several workflows at the same time and waits until all of them have finished. Use it when the steps don't depend on each other, such as preparing three VMs at once.
 
-<Figure n="R.9" caption="Nested workflows running two workflows side by side." capture="Nested workflows selected" />
-
 Used in [3.8 Asynchronous and nested workflows](../../chapter-3/recipes/08-async-and-nested/).
 
 <El icon="schedule-workflow" name="Schedule workflow" />
 
-Creates a scheduled task that runs a workflow later, at a date you pass in. The current run doesn't wait. The scheduled run shows up under **Activity** > **Scheduled**.
-
-<Figure n="R.10" caption="A schedule workflow element." capture="Schedule workflow selected" />
+Creates a scheduled task that runs a workflow later, at a date you pass in. The current run doesn't wait. The scheduled run shows up under **Activity** > **Scheduled**, and runs once; for a repeating schedule, see the recipe below.
 
 Related: [7.7 Scheduling workflows](../../chapter-7/recipes/07-scheduling/).
 
 <El icon="user-interaction" name="User interaction" />
 
-Pauses the run and asks a person for input, such as an approval. The question appears under **Activity** > **Waiting for Input**. Set who may answer and a timeout, or the run can wait forever.
-
-<Figure n="R.11" caption="A user interaction with its form inputs." capture="User interaction selected" />
+Pauses the run and asks a person for input, such as an approval. The question appears under **Activity** > **Waiting for Input**. Set who may answer and a timeout date, or the run can wait forever. When the timeout passes, the element fails, so give it an exception path.
 
 Used in [3.9 User interactions and approvals](../../chapter-3/recipes/09-user-interactions/).
 
 <El icon="waiting-timer" name="Waiting timer" />
 
-Pauses the run until a date and time. While it waits, the run is stored in the database and uses no thread, so it can safely wait days.
+Pauses the run until the date in its `timer.date` input. While it waits, the run is stored in the database and uses no thread, so it can safely wait for days.
 
-<Figure n="R.12" caption="A waiting timer bound to a date." capture="Waiting timer selected" />
+<Figure n="R.5" src="screenshots/reference/fig-r-9.png" caption="The waiting timer of Pause until an hour, with timer.date bound to wakeDate." alt="Waiting timer selected between Work out the wake-up time and Carry on. Inputs: timer.date of type Date bound to wakeDate." />
 
 Used in [3.7 Waiting tasks and custom events](../../chapter-3/recipes/07-waiting-and-events/).
 
 <El icon="waiting-event" name="Waiting event" />
 
-Pauses the run until a custom event with a given name arrives, sent by another workflow or by a REST call. Like the timer, it waits without using a thread.
-
-<Figure n="R.13" caption="A waiting event and its event name." capture="Waiting event selected" />
+Pauses the run, without a thread, until a trigger fires: for example the end of a vCenter task, made with `task.createEndOfTaskTrigger(timeout)` in a scriptable task just before it. Always give the trigger a timeout.
 
 Used in [3.7 Waiting tasks and custom events](../../chapter-3/recipes/07-waiting-and-events/).
 
@@ -116,17 +106,17 @@ Ends the run successfully. A workflow can have several, one at the end of each p
 
 <El icon="throw-exception" name="Throw exception" />
 
-Ends the run as failed, with an error message taken from a variable. Use it at the end of an error path so callers can see what went wrong.
+Ends the run as failed. It is the end element with **End mode** set to **Error, throw an exception**; the message comes from the variable under **Exception handling**. Put it at the end of an error path so callers can see what went wrong.
 
-<Figure n="R.14" caption="An error path ending in Throw exception." capture="Throw exception selected" />
+<Figure n="R.6" src="screenshots/reference/fig-r-7.png" caption="The Throw exception element of Wait for a web page." alt="Throw exception element selected after Try again?. Details: End mode Error, throw an exception; Exception handling: Output exception binding errorMessage." />
 
 Used in [3.4 Handling errors and exceptions](../../chapter-3/recipes/04-handling-errors/).
 
 <El icon="default-error-handler" name="Default error handler" />
 
-Catches any error that no element handles itself. It sits apart from the main path, with its own steps, such as logging or cleaning up, and then ends the run. A workflow can have one.
+Catches any error that no element handles itself. It sits apart from the main path, starts its own short path, such as logging or cleaning up, and then ends the run. A workflow can have one.
 
-<Figure n="R.15" caption="A default error handler beside the main path." capture="Default error handler and its path" />
+<Figure n="R.7" src="screenshots/reference/fig-r-11.png" caption="Find a VM by name: an exception path for one element, and a default error handler for the rest." alt="Canvas of Find a VM by name: Find the VM to End along the top; a red dashed arrow from Find the VM down to Explain the failure and a Throw exception element; at the bottom, a default error handler (a diamond with a red X) leading to Log unexpected error and a second Throw exception element." />
 
 Used in [3.4 Handling errors and exceptions](../../chapter-3/recipes/04-handling-errors/).
 

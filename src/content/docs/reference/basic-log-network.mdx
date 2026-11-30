@@ -12,7 +12,7 @@ Every element on this page is a scriptable task with a script already written fo
 
 You'll rarely use them on their own. The lab workflow **Wait for a web page**, in **VCF Orchestrator Guide/Reference**, uses five of them together in a small, realistic retry loop: it fetches a page with **HTTP get**; if that fails, **Decrease counter** uses up one attempt, a decision asks whether any are left, **Sleep** pauses, and it tries again. When the page arrives, **System log** writes a one-line summary. When the attempts run out, it ends with **Throw exception**.
 
-<Figure n="R.16" src="screenshots/reference/fig-r-2.png" caption="The Basic, Log, and Network groups, and the Wait for a web page workflow built from them." alt="Workflow editor, Schema tab of Wait for a web page. The palette shows the Basic group (Sleep, Change credential, Wait until date, Wait for custom event, Send custom event, Increase counter, Decrease counter) and the Log group (nine log elements). The canvas shows Fetch the page, Summarise, Log the summary and End along the top, and a retry path below: a red dashed exception arrow from Fetch the page to One attempt used, then Try again?, with a green arrow up to Pause and back to Fetch the page, and a red dashed arrow to a Throw exception element." />
+<Figure n="R.8" src="screenshots/reference/fig-r-2.png" caption="The Basic, Log, and Network groups, and the Wait for a web page workflow built from them." alt="Workflow editor, Schema tab of Wait for a web page. The palette shows the Basic group (Sleep, Change credential, Wait until date, Wait for custom event, Send custom event, Increase counter, Decrease counter) and the Log group (nine log elements). The canvas shows Fetch the page, Summarise, Log the summary and End along the top, and a retry path below: a red dashed exception arrow from Fetch the page to One attempt used, then Try again?, with a green arrow up to Pause and back to Fetch the page, and a red dashed arrow to a Throw exception element." />
 
 Run it with `https://www.broadcom.com/robots.txt` and it completes in under a second with *Got 1342 characters from …*. Give it an address that answers with an error, and the run makes three attempts, ten seconds apart, before it fails.
 
@@ -28,7 +28,7 @@ System.sleep(sleepTime * 1000);
 
 The run keeps its thread while it sleeps. For waits longer than a few minutes, use a [Waiting timer](../generic/#waiting-timer) instead, which frees the thread.
 
-<Figure n="R.17" src="screenshots/reference/fig-r-3.png" caption="Pause, a Sleep element, with its sleepTime input bound to the waitSeconds variable." alt="Pause selected on the canvas of Wait for a web page. General tab, Inputs/Outputs: input sleepTime of type number bound to waitSeconds; there are no outputs." />
+<Figure n="R.9" src="screenshots/reference/fig-r-3.png" caption="Pause, a Sleep element, with its sleepTime input bound to the waitSeconds variable." alt="Pause selected on the canvas of Wait for a web page. General tab, Inputs/Outputs: input sleepTime of type number bound to waitSeconds; there are no outputs." />
 
 <El icon="change-credential" name="Change credential" />
 
@@ -76,7 +76,7 @@ Nine elements, one for each combination of **where** the message goes and **how 
 
 The System elements take one input, `text`, and call `System.log(text)`, `System.warn(text)`, or `System.error(text)`. The Server elements take `text` and an extra `object` (`Any`) for detail, and call `Server.log(text, object)` and its siblings. The combined elements do both.
 
-<Figure n="R.18" src="screenshots/reference/fig-r-4.png" caption="Log the summary, a System log element, with its text input bound to summary." alt="Log the summary selected on the canvas of Wait for a web page. General tab, Inputs/Outputs: input text of type string bound to summary; there are no outputs." />
+<Figure n="R.10" src="screenshots/reference/fig-r-4.png" caption="Log the summary, a System log element, with its text input bound to summary." alt="Log the summary selected on the canvas of Wait for a web page. General tab, Inputs/Outputs: input text of type string bound to summary; there are no outputs." />
 
 Most of the time **System log** is what you want. Use the Server variants only for events someone must find later, because the server log grows the database. More in [4.6 Logging from scripts](../../chapter-4/recipes/06-logging/).
 
@@ -100,7 +100,7 @@ var urlObject = new URL(url);
 result = urlObject.postContent(content);
 ```
 
-<Figure n="R.19" src="screenshots/reference/fig-r-5.png" caption="Fetch the page, an HTTP get element. Its code is read-only: typing in it shows Cannot edit in read-only editor." alt="Fetch the page selected. Scripting tab: Runtime Environment JavaScript, greyed out; three lines of generated code creating a URL object and calling getContent; a tooltip reads Cannot edit in read-only editor." />
+<Figure n="R.11" src="screenshots/reference/fig-r-5.png" caption="Fetch the page, an HTTP get element. Its code is read-only: typing in it shows Cannot edit in read-only editor." alt="Fetch the page selected. Scripting tab: Runtime Environment JavaScript, greyed out; three lines of generated code creating a URL object and calling getContent; a tooltip reads Cannot edit in read-only editor." />
 
 The script is read-only, as the figure shows. To change it, use a plain scriptable task and copy the line you need.
 

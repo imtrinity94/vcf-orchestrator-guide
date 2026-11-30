@@ -10,7 +10,7 @@ import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
 
-Every JavaScript script you write in Orchestrator runs in **Rhino**, a JavaScript engine written in Java by the Mozilla project. That includes scriptable tasks, actions, custom decisions, and the actions behind input forms. Rhino runs inside the Orchestrator server's Java process, so your scripts can call Java objects as if they were JavaScript, and plug-ins can hand you objects such as a vCenter VM without any translation layer.
+Every JavaScript script you write in Orchestrator runs in **Rhino**, a JavaScript engine written in Java by the Mozilla project. That includes scriptable tasks, actions, scripted decisions, and the actions behind input forms. Rhino runs inside the Orchestrator server's Java process, so your scripts can call Java objects as if they were JavaScript, and plug-ins can hand you objects such as a vCenter VM without any translation layer.
 
 It also means the JavaScript you know from browsers and Node.js only partly applies. There's no `window`, no `setTimeout`, no `require`, and no `fetch`, and some newer syntax may or may not be accepted. In this recipe you write a small action that asks the engine which features it supports, then you learn to look things up in the scripting API instead of guessing.
 

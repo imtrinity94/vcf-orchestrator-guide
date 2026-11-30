@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 0.5.0 — 2026-11-30
+
+- New **Learning path** page: from a Hello World action to an end-to-end VCF Automation subscription, with the integration use cases (resource and deployment actions, subscriptions, dynamic values, form extensibility, custom resources, XaaS) for VCF Automation 9.
+- New **Schema element reference**: an overview with every palette icon, a Generic page and a Basic, Log and Network page. Entries are short and shown in small, realistic lab workflows (*Wait for a web page*, *Describe a running VM*) with 12 screenshots. The code of the 18 Basic, Log and Network elements is the exact code Orchestrator 9.1.1 generates, and it is read-only.
+- Recipe 3.3 and chapter 4: 9.1 has no separate custom decision; it's the Decision element with **Simple** turned off.
+- Figures drawn or captured: 1.1, 1.3, 1.9, 1.10, 1.11, 2.6, 5.2, 6.13; recipe 1.1, 1.9 and chapter 1 text updated for VM Apps integrations (up to one embedded and any number of standalone Orchestrators).
+
 ## 0.4.0 — 2026-11-29
 
 - Thirteen more real lab screenshots: figures 3.13, 3.14, 3.15, 3.16, 3.17, 3.29, 4.3, 4.7, 4.8, 4.9, 4.10, 4.11 and 4.12. Figures 4.9, 4.10 and 4.12 combine the run's result and its log.

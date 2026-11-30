@@ -10,7 +10,7 @@ import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
 
-A straight line of steps only gets you so far. Real processes ask questions: is the VM on, did the guest come up, are there more items to handle? Orchestrator answers them on the canvas with four elements: the **decision**, the **custom decision**, the **switch**, and the **foreach**. A loop is simply an arrow that points back to an earlier element.
+A straight line of steps only gets you so far. Real processes ask questions: is the VM on, did the guest come up, are there more items to handle? Orchestrator answers them on the canvas with three elements: the **decision**, the **switch**, and the **foreach**. A loop is simply an arrow that points back to an earlier element.
 
 This recipe builds `Wait for VMware Tools`, which checks a VM's power state, then polls until VMware Tools is running or it runs out of attempts. A second, short workflow then runs recipe 3.1's `Describe a VM` once for each VM in a list.
 
@@ -81,17 +81,17 @@ if (!toolsRunning && attempt < maxAttempts) {
 
 **Loop back if not**
 
-11. Drag a **Custom decision** onto the canvas and link the decision's **false** path to it. Name it `Try again?`, bind `attempt` and `maxAttempts` as inputs, and enter this script. A custom decision must return `true` or `false`:
+11. Drag another **Decision** onto the canvas and link the first decision's **false** path to it. Name it `Try again?` and turn off the **Decision type** switch (**Simple**), so you can write a script. Bind `attempt` and `maxAttempts` as inputs, and enter this script, which must return `true` or `false`:
 
 ```javascript title="Wait for VMware Tools — Try again?"
 return attempt < maxAttempts;
 ```
 
-12. Link the custom decision's **true** path back to `Check VMware Tools`. That arrow is the loop.
+12. Link the scripted decision's **true** path back to `Check VMware Tools`. That arrow is the loop.
 13. Link its **false** path to an end element. The workflow ends there when it runs out of attempts, with `result` saying what VMware Tools last reported. Recipe 3.4 shows how to make this case fail the run instead.
 14. Click **Save**.
 
-<Figure n="3.8" caption="The finished schema: a switch, a decision, and a custom decision that loops back."
+<Figure n="3.8" caption="The finished schema: a switch, a simple decision, and a scripted decision that loops back."
   capture="<b>Schema</b> tab of <b>Wait for VMware Tools</b>: Start → <b>Read power state</b> → switch; default → <b>Not powered on</b> → End; case → <b>Check VMware Tools</b> → <b>Tools running?</b>; true → End; false → <b>Try again?</b>; true arrow back to <b>Check VMware Tools</b>, false → End." />
 
 15. Run it against a powered-on VM. The log shows one line per check until VMware Tools reports `guestToolsRunning`. Run it against a powered-off VM. The run goes straight down the default path.
@@ -117,8 +117,8 @@ return attempt < maxAttempts;
 
 The three branching elements work the same way underneath: they read slots and pick which arrow to follow next. They don't change data, so there's nothing to bind as an output. The foreach element is different: it runs a whole sub-workflow and can collect its outputs.
 
-- A **decision** compares one input, a parameter or variable, with a value, and follows its true or false path. You fill in a form, not a script, so it's the easiest to read.
-- A **custom decision** runs a script with as many bound inputs as you like and follows the path that matches its return value. Use it when the condition needs more than one slot or any arithmetic.
+- A **decision** in **Simple** mode compares one input, a parameter or variable, with a value, and follows its true or false path. You fill in a form, not a script, so it's the easiest to read.
+- A **decision** with **Simple** turned off runs a script with as many bound inputs as you like and follows the path that matches its return value. Use it when the condition needs more than one slot or any arithmetic.
 - A **switch** checks its cases in order and follows the first one that matches. If none does, it follows the default path. It's a tidier way to write three or more decisions in a row.
 - A **foreach** element runs a sub-workflow once for each item of the arrays you give it. A parameter that isn't an array gets the same value on every run. When the sub-workflow has outputs, the foreach element collects one value per run into an array.
 
@@ -129,7 +129,7 @@ A **loop** isn't a separate element. Orchestrator simply follows the arrow back 
 <Verify>Check whether the 9.1.1 vSphere plug-in caches <code>vm.guest.toolsRunningStatus</code> between loop iterations. If it does, the loop needs a refresh call before each read.</Verify>
 
 <ThenNow
-  then="Loop over an array with a hand-built pattern: a counter variable, a custom decision, and a scriptable task that picks the next item. Later versions added a foreach element, configured in a dialog of the Java client."
+  then="Loop over an array with a hand-built pattern: a counter variable, a scripted decision, and a scriptable task that picks the next item. Later versions added a foreach element, configured in a dialog of the Java client."
   now="Drop a foreach element on the canvas and promote the sub-workflow's parameters. The arrays and the collected outputs are created for you." />
 
 </Recipe>
