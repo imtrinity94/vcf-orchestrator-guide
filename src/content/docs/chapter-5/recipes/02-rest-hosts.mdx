@@ -4,6 +4,7 @@ description: Recipe 5.2 — register a REST API with the HTTP-REST plug-in, defi
 sidebar:
   label: 5.2 REST hosts and operations
   order: 2
+updated: 2026-11-30
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -34,18 +35,17 @@ The example API in this recipe is vCenter's own REST API on `vc01.vmw.lab`, beca
 |---|---|
 | **Name** | `vc01-rest` |
 | **URL** | `https://vc01.vmw.lab` |
-| **Connection timeout** | `30` |
-| **Operation timeout** | `60` |
+| **Connection timeout (seconds)** | `30`, the default |
+| **Operation timeout (seconds)** | `60`, the default |
 
-3. Choose to accept the host's certificate and add it to the trust store. Leave parallel requests off, and **Redirect strategy** at `defaultRedirect`.
-4. On the **Host Authentication** tab, choose **Basic**. On the **User credentials** tab, choose **Shared Session** and enter the user `svc-vcfguide-ro@vsphere.local` and its password.
+3. Select the check box **If set to true, the certificate is accepted silently and the certificate is added to the trusted store.** Leave **Support for parallel request executions** cleared, and **Redirect strategy** at `defaultRedirect` (the other choices are `alwaysRedirect` and `neverRedirect`).
+4. On the **Host Authentication** tab, set **Host's authentication type** to **Basic**. The list also offers **NONE**, **OAuth 1.0**, **OAuth 2.0**, **Digest**, **NTLM** and **Kerberos**. A **User credentials** tab appears: leave **Session mode** at **Shared Session** and fill in **Authentication user name** (`svc-vcfguide-ro@vsphere.local`) and **Authentication password**.
 5. Leave the **Proxy Settings** tab and the **SSL** tab as they are, and click **Run**.
-6. Go to **Administration** > **Inventory** > **HTTP-REST**. The host `vc01-rest` is listed.
+6. Go to **Administration** > **Inventory** > **HTTP REST**. The host `vc01-rest` is listed.
 
-<Figure n="5.4" caption="The Host Properties page of the Add a REST host workflow."
-  capture="Run dialog of <b>Add a REST host</b>, <b>Host Properties</b> tab: <b>Name</b> <code>vc01-rest</code>, <b>URL</b> <code>https://vc01.vmw.lab</code>, timeouts <code>30</code> and <code>60</code>, certificate acceptance set to yes, <b>Redirect strategy</b> <code>defaultRedirect</code>." />
-
-<Verify>On 9.1.1, record the exact labels of the certificate and parallel-request choices on the <b>Host Properties</b> tab, the default timeouts, and the name of the inventory entry for REST hosts (<b>HTTP-REST</b> or <b>REST</b>).</Verify>
+<Figure n="5.4" added="2026-11-30" caption="The Host Properties page of the Add a REST host workflow, filled in."
+  src="screenshots/ch05/fig-5-4.png"
+  alt="Run page of Add a REST host with the tabs Host Properties, Host Authentication, Proxy Settings and SSL. Host Properties: Name vc01-rest, URL https://vc01.example.com, Connection timeout (seconds) 30, Operation timeout (seconds) 60, the certificate check box selected, Support for parallel request executions cleared, Redirect strategy defaultRedirect." />
 
 **Add two operations**
 
@@ -71,7 +71,7 @@ The Template URL holds only the path, after the host's URL. Anything in braces, 
 <Figure n="5.5" caption="A REST operation run without code, and the session token it returned."
   capture="Run of <b>Invoke a REST operation</b> for <code>vc01-rest</code> / <code>Create session</code>, <b>Variables</b> tab: <code>statusCode</code> = <code>201</code>, <code>contentAsString</code> with the token (blur most of it)." />
 
-<Verify>On 9.1.1, check the inputs of <b>Invoke a REST operation</b> (operation, parameters, content, and any headers) and the names of its outputs, such as <code>statusCode</code>, <code>contentAsString</code>, and <code>headers</code>.</Verify>
+On 9.1.1, **Invoke a REST operation** (version 1.0.6) takes the operation (`restOperation`), up to 15 placeholder values (`param_0` to `param_14`), `content` and `defaultContentType` for the request body, up to six extra headers (`headerParam_0` to `headerParam_5`) and `acceptHeaders`. It returns `statusCode` and `contentLength` (both numbers), `headers` (`Properties`) and `contentAsString`.
 
 **Call the API from an action**
 
@@ -123,7 +123,7 @@ return lines;
 <Figure n="5.6" caption="The action that logs in, lists the VMs, and logs out."
   capture="Run of action <code>com.vcfguide.chapter5/listVcenterVms</code> with <code>restHost</code> = <code>vc01-rest</code>: result array with VM names, power states and IDs, and the <b>Logs</b> tab with the count line." />
 
-<Verify>Run step 12 on 9.1.1 against vCenter 9.1 and confirm: that <code>createRequest</code> accepts <code>null</code> content for <code>GET</code> and <code>DELETE</code>; that <code>statusCode</code> compares as a number with <code>!==</code>; that the host's Basic header on the <code>GET</code> and <code>DELETE</code> calls doesn't stop vCenter using the session token; and the exact result of step 14 (401 or another code).</Verify>
+<Verify>Checked on 9.1.1 with a transient host: <code>createRequest</code> takes <code>null</code> content for <code>GET</code>, and <code>statusCode</code> is a number, so <code>!==</code> works. Still to run against vCenter 9.1 with a service account: the full action, the <code>DELETE</code> call, and whether the Basic header on later calls gets in the way of the session token.</Verify>
 
 </Recipe>
 
@@ -139,7 +139,7 @@ When a workflow or script runs a request, the plug-in builds the full URL from t
 
 **Shared or per-user session.** With **Shared Session**, every request uses the account you entered, whoever runs the workflow. With **Per User Session**, the plug-in uses the credentials of the Orchestrator user running it, which only works when that user is also known to the API, for example through the same SSO. A workflow started by VCF Automation runs as a service user, not as the person who asked, so per-user hosts often fail there. Shared sessions with a least-privilege account are the safer default.
 
-**Certificates.** Accepting the certificate in step 3 adds it to Orchestrator's trust store, so every later call to that host is checked against it. When the API's certificate is replaced, calls fail with a certificate error until you import the new one with **Import a certificate from URL**, which is in the Configuration plug-in's workflows.
+**Certificates.** Accepting the certificate in step 3 adds it to Orchestrator's trust store, so every later call to that host is checked against it. When the API's certificate is replaced, calls fail with a certificate error until you import the new one with **Import a certificate from URL**. It's in the library folder **SSL Trust Manager**, with **Import a trusted certificate from a file** for hosts the server can't reach directly, **Import a certificate from URL with certificate alias** when you want to find the entry again by name, the two proxy variants, and **Delete a trusted certificate** to clean up after a host is retired.
 
 <ThenNow
   then="Import the REST host's certificate in the Configurator or Control Center, then run <b>Add a REST host</b> in the Java client and pick objects in its inventory tree."
@@ -163,9 +163,11 @@ System.log("Login returned HTTP " + response.statusCode);
 
 Read `user` and `password` from a configuration element (recipe 4.7), never from the script. Transient hosts can't check the host name against the certificate or use a client certificate, and they don't follow redirects for `POST`. Keep them for quick jobs inside one script: passing a transient host from one workflow element to another isn't supported.
 
-<Verify>The transient host calls come from the built-in <b>Invoke a dynamic REST operation</b> workflow's script and Broadcom's 8.18 page on persistent and transient hosts. Confirm on 9.1.1 that this script works, that the certificate of a transient host is checked against the trust store, and what happens if it isn't trusted.</Verify>
+On 9.1.1, the first three lines of this script work as written. Leave out the authentication, and vCenter answers every call with `401` with a JSON body whose `error_type` is `UNAUTHENTICATED`, which is a quick way to check that Orchestrator can reach an API and trusts its certificate before you set up any account.
 
-**Generate a workflow from an operation.** Run **Generate a new workflow from a REST operation**, pick `Get VM`, give the workflow a name such as **Get a vCenter VM**, and pick the folder **VCF Orchestrator Guide/Chapter 5**. You get a workflow with an input for `vm` and outputs for the status and the content, ready to drop into other workflows.
+<Verify>Still to check on 9.1.1: what a transient host does with a certificate that isn't in the trust store.</Verify>
+
+**Generate a workflow from an operation.** Run **Generate a new workflow from a REST operation**, pick `Get VM`, give the workflow a name such as **Get a vCenter VM**, and pick the folder **VCF Orchestrator Guide/Chapter 5**. You get a workflow with an input for `vm` and outputs for the status and the content, ready to drop into other workflows. The workflow's own inputs are `operation`, `workflowName` and `category` (the folder); `namespace`, `element` and `use_xsd` only matter for XML APIs with a schema. Its output, `generatedWorkflow`, points at the new workflow.
 
 **Calls without code that change each time.** **Invoke a dynamic REST operation** takes a base URL, a method, and a path and stores nothing. **Invoke a REST host with dynamic params** and **Invoke a REST operation with dynamic params** reuse a stored host or operation and override some of its settings for one run.
 
