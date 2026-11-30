@@ -4,10 +4,12 @@ description: Recipe 1.7 — a guided tour of the browser-based Orchestrator Clie
 sidebar:
   label: 1.7 Client tour
   order: 7
+updated: 2026-11-30
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import Verify from '../../../../components/Verify.astro';
+import New from '../../../../components/New.astro';
 
 Everything you build in Orchestrator, you build in the **Orchestrator Client**. It's the same client whether you open it through VCF Automation or straight from a standalone appliance. This recipe walks the menu once, so later chapters can just say "go to **Library** > **Actions**".
 
@@ -20,7 +22,7 @@ A working login from recipe 1.1 (embedded) or recipes 1.3–1.6 (standalone).
 <Recipe type="how">
 
 1. Open the client: the **Orchestrate** or **Orchestrator** tab in VCF Automation, or `https://vco01.vmw.lab` for a standalone appliance.
-2. Start on the **Dashboard**. It summarises recent workflow runs, how many are waiting for input or failed, and the workflows you use most.
+2. Start on the **Dashboard** <New since="2026-11-30" />. It has five panels: **Workflow Runs** (a ring per state: waiting, running, failed, completed), **Favorite Workflows** (workflows you've tagged as favourites), **Waiting for Input**, **Recent Workflow Runs**, and **Requiring Attention**. The last one has tabs that rank runs by **Failed**, **Slowest**, **Largest Token**, **Most Transitions** and CPU time, which is the quickest way to spot a run that's heavier than it should be.
 3. Open **Library**. This is where you build things:
    - **Workflows**: the visual, multi-step processes. Chapter 3.
    - **Actions**: reusable functions, in JavaScript, Python, Node.js, or PowerShell. Chapter 4.
@@ -29,21 +31,24 @@ A working login from recipe 1.1 (embedded) or recipes 1.3–1.6 (standalone).
    - **Workflow Runs**: every run, with its logs, variables, and debug view.
    - **Scheduled**: workflows set to run later or on a schedule.
    - **Waiting for Input**: runs paused on a user interaction.
+   - **Policy Runs**: what your policies did (chapter 7).
 5. Open **Assets**. This is the content your workflows depend on:
+   - **Packages**: bundles of content to move between Orchestrator instances. Chapter 6.
    - **Configurations**: shared settings, the modern home of configuration elements.
    - **Resources**: files stored inside Orchestrator, such as templates and scripts.
-   - **Packages**: bundles of content to move between Orchestrator instances. Chapter 6.
    - **Environments**: the runtime images for Python, Node.js, and PowerShell actions.
 6. Open **Administration**. This is where the instance is managed:
+   - **Groups**: who may see and change which content.
    - **Inventory**: the objects each plug-in exposes, such as vCenters, VMs, and REST hosts.
-   - **Audit Logs**, **Git Repositories**, **Groups**, and **Roles**. Which of these you see depends on your authentication provider and role.
-7. Use the search box at the top of any list. Most lists filter by name and by **tag**, which is the quickest way to find content in a busy instance.
+   - **Audit Logs**, **Git Repositories** and **Git History**. Which of these you see depends on your authentication provider and role.
+7. Below the groups are **Deleted Items** (restore deleted workflows and actions), **API Explorer** (the scripting API, recipe 4.1) and **System Settings**.
+8. Use the filter box at the top of any list. Most lists filter by name and by **tag**, which is the quickest way to find content in a busy instance. Lists such as **Workflows** and **Waiting for Input** switch between cards and a table with the two icons at the right of the filter box, and **Workflow Runs** has a **Performance view** switch that shows each run's **Duration**, **Size (bytes)** of its saved state and **Total CPU Time**, sortable, which finds slow or bloated runs fast <New since="2026-11-30" />.
 
 <Figure n="1.9" caption="The Orchestrator Client, with the navigation pane expanded."
   src="screenshots/ch01/fig-1-9.png"
   alt="The Orchestrator Client dashboard inside VCF Automation. The left navigation is fully expanded: Dashboard; Library with Workflows, Actions and Policies; Activity with Workflow Runs, Scheduled, Waiting for Input and Policy Runs; Assets with Packages, Configurations, Resources and Environments; Administration with Groups, Inventory, Audit Logs, Git Repositories and Git History; then Deleted Items, API Explorer and System Settings. The dashboard shows run statistics, recent runs and runs requiring attention." />
 
-<Verify>Walk the 9.1 navigation and confirm the exact menu names and the order of items under Assets and Administration.</Verify>
+The menu names and their order in figure 1.9 are as Orchestrator 9.1.1 shows them.
 
 </Recipe>
 

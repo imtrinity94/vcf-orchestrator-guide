@@ -1,0 +1,95 @@
+---
+title: Validating workflows and finding references
+description: Recipe 3.10 — let the editor check a workflow for mistakes, and see what uses a workflow or action before you change or delete it, with Validate, Find usages and Find dependencies on Orchestrator 9.1.
+sidebar:
+  label: 3.10 Validate and find references
+  order: 10
+added: 2026-11-30
+---
+import Recipe from '../../../../components/Recipe.astro';
+import Figure from '../../../../components/Figure.astro';
+import ThenNow from '../../../../components/ThenNow.astro';
+
+Workflows call actions, other workflows and configuration elements. Change one, and something else can break without telling you. Three buttons at the top of the workflow editor help: **Validate** looks for mistakes inside one workflow, **Find usages** lists everything that calls it, and **Find dependencies** lists everything it calls. Use the first before every run, and the other two before every change or delete.
+
+<Recipe type="ready">
+
+- The workflows from recipes 3.1 to 3.9, in **VCF Orchestrator Guide/Chapter 3**. The more of them you built, the more the usage lists show.
+- A minute to build a workflow with three mistakes in it.
+
+</Recipe>
+
+<Recipe type="how">
+
+**Let the editor find the mistakes**
+
+1. Create a workflow called `Describe a VM with mistakes` in **VCF Orchestrator Guide/Chapter 3**, with an input `vm` (`VC:VirtualMachine`) and an output `summary` (`string`).
+2. Add a variable `oldTimeout` (`number`) and don't use it anywhere. That's mistake one.
+3. Add a scriptable task `Describe it` that reads `vm` and writes `summary`:
+
+```javascript title="Describe a VM with mistakes — Describe it"
+summary = vm.name + ": " + vm.summary.config.numCpu + " vCPU";
+```
+
+4. Drag a second scriptable task, `Log the summary`, onto an empty part of the canvas, give it an input `summary` but don't bind it (mistake two), and draw an arrow from it to the end element. Nothing leads to it (mistake three).
+5. Click **Validate** at the top of the editor. A table opens below the canvas with one row per issue: **Severity**, **Object**, **Message** and **Details**. A warning icon also appears on the element at fault.
+
+<Figure n="3.33" added="2026-11-30" caption="Validate lists three issues: an unbound input, an unreachable element and an unused variable."
+  src="screenshots/ch03/fig-3-33.png"
+  alt="Schema tab of Describe a VM with mistakes: Describe it leads to End; Log the summary, with a warning icon, also leads to End but nothing leads to it. Below the canvas, the validation table: Log the summary, Input parameter 'summary' not set, Input binding parameter not set; Log the summary, Item 'Log the summary' unreachable, This item will never be called; oldTimeout, Workflow parameter 'oldTimeout' is never used, Workflow parameter is never used in any tasks nor decisions. 1 - 3 of 3 issues." />
+
+6. Fix them: delete `oldTimeout`, delete `Log the summary` or connect it after `Describe it` and bind its input. Click **Validate** again until the table is empty.
+7. Click **Save**. If anything is still wrong, the editor asks *Validation is not successful. Are you sure you want to continue?* **View details** shows the same table; **Continue anyway** saves regardless.
+
+**See what calls a workflow**
+
+8. Open `Describe a VM`, the workflow from recipe 3.1 that later recipes reuse, and click **Find usages**.
+
+<Figure n="3.34" added="2026-11-30" caption="Find usages of Describe a VM: every workflow, variable and scheduled task that refers to it."
+  src="screenshots/ch03/fig-3-34.png"
+  alt="Dialog Usages of Describe a VM with columns Name, Type and Location: Describe VMs in parallel, Workflow, Attribute: describeWorkflow; Describe a running VM, Workflow, Workflow Schema: item4; Describe several VMs, Workflow Schema: item1; Start a VM description, Workflow Schema: item2; Describe two VMs at once, Workflow, Multiple references (expandable); Describe a VM, Task, Attribute; Describe a VM later, Workflow Schema: item2; Approve a VM description, Workflow Schema: item6. 1 - 8 of 8." />
+
+The **Location** column says where the reference is: an element of the schema (`Workflow Schema : item4`), a variable (`Attribute : describeWorkflow`), or several places at once (**Multiple references**, expand the row to see them). Scheduled tasks count too: the row of type **Task** is the run that *Describe a VM later* scheduled in the schema element reference.
+
+**See what a workflow calls**
+
+9. Open `Describe a running VM` (from the schema element reference) and click **Find dependencies**. It lists the action `getVmFacts` and the workflow `Describe a VM`, each with the element that uses it.
+
+<Figure n="3.35" added="2026-11-30" caption="Find dependencies of Describe a running VM: one action and one workflow."
+  src="screenshots/ch03/fig-3-35.png"
+  alt="Dialog Dependencies of Describe a running VM with columns Name, Type and Location: getVmFacts, Action, Workflow Schema: item1; Describe a VM, Workflow, Workflow Schema: item4. 1 - 2 of 2." />
+
+</Recipe>
+
+<Recipe type="works">
+
+**Validate** reads the workflow's schema without running it. It reports elements that no path reaches, element inputs left unbound, variables and parameters nobody uses, and similar wiring problems. It can't see inside scripts: a typo in a variable name or a call to a method that doesn't exist only shows up when the script runs. For those, run the workflow, or check the script against the API reference before you save it.
+
+The 9.1.1 validator marks most problems as warnings, not errors, which is why **Continue anyway** is offered. Treat every warning as a bug until you've read it.
+
+**Find usages** and **Find dependencies** search the server's content for references by ID: in schema elements, in variables of type `Workflow` or `Action`, and in scheduled tasks. A workflow started from a script with `Server.getWorkflowWithId("…")`, or an action called with `System.getModule(...)` inside a script, can be missed. So before you delete something, also search your scripts for its ID and name, for example in a package export (chapter 6).
+
+<ThenNow
+  then="Right-click an object in the Java client and choose <b>Find Elements that Use this Element</b> or <b>References</b>; validation ran from the <b>Validate</b> button in the workflow editor."
+  now="The same checks are buttons at the top of the workflow editor: <b>Validate</b>, <b>Find usages</b> and <b>Find dependencies</b>. Saving also validates." />
+
+</Recipe>
+
+<Recipe type="more">
+
+**Actions have two of the three.** An action's editor has **Find usages** and **Find dependencies**, but no **Validate**. **Find usages** is the quickest way to see which workflows break when you change an action's inputs.
+
+**Before you delete.** Run **Find usages**, fix or remove each caller, then delete. A deleted workflow goes to **Deleted Items**, where you can restore it if you were wrong.
+
+**Keep the example.** `Describe a VM with mistakes` is useful for showing a colleague what validation looks like. Don't run it; its description says so.
+
+</Recipe>
+
+<Recipe type="see">
+
+- [3.1 Workflow basics](../01-workflow-basics/)
+- [3.2 Scriptable tasks and the schema canvas](../02-scriptable-tasks/)
+- [4.2 Writing and reusing actions](../../../chapter-4/recipes/02-actions/)
+- [6.2 Packages](../../../chapter-6/recipes/02-packages/)
+
+</Recipe>
