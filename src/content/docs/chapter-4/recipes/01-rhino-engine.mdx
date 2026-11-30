@@ -4,6 +4,7 @@ description: Recipe 4.1 — find out which JavaScript your Orchestrator accepts,
 sidebar:
   label: 4.1 The Rhino engine
   order: 1
+updated: 2026-11-30
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -82,16 +83,15 @@ The **Run** button runs an action with no inputs straight away, without a dialog
 
 **Look things up in the API Explorer**
 
-5. Open the **API Explorer** from the navigation pane. It lists every scripting object that Orchestrator and its installed plug-ins offer.
-6. Search for `System` and open it. You'll find the methods used throughout this book, such as `log`, `warn`, `error`, `getModule`, `sleep`, and `nextUUID`, each with its parameters and return type.
-7. Search for `VcVirtualMachine`, the scripting object behind the `VC:VirtualMachine` type. Its properties include `name`, `runtime`, and `summary`, which recipe 3.1 used to build a VM summary.
+5. Open **API Explorer**, near the bottom of the navigation pane, below **Deleted Items**. Its tree has three branches: **System** (the built-in **Objects**, **Enums** and **Types**), **Plugins** (one entry per installed plug-in, such as **VC** or **REST**) and **Actions** (one entry per action module).
+6. Type `System` in the **Filter objects** box, expand **System > Objects** and click **System**. The right side lists its methods, such as `log`, `warn`, `error`, `getModule`, `sleep` and `nextUUID`, each with a one-line description, its parameters and its return type. The browser address now ends in `explorer?section=s&type=o&name=System`, so you can bookmark the page.
+7. Filter for `VcVirtualMachine`, the scripting object behind the `VC:VirtualMachine` type. It sits under **Plugins > VC**. Its properties include `name`, `runtime`, and `summary`, which recipe 3.1 used to build a VM summary.
 
-<Figure n="4.2" caption="The API Explorer, showing the System object."
-  capture="<b>API Explorer</b>, search box with <code>System</code>, the <b>System</b> object expanded with its methods listed, and <code>getModule</code> selected to show its parameter and return type." />
+<Figure n="4.2" added="2026-11-30" caption="The API Explorer, filtered for System, with the System object open."
+  src="screenshots/ch04/fig-4-2.png"
+  alt="API Explorer page: the filter box reads System; the tree shows System, Objects with AtomicSystem, LockingSystem, System (selected) and TimeZone, then Plugins VAPI, VC and VCO, then Actions modules. The right side lists methods of System: nextUUID returns string; sleep with parameter ms (number) returns boolean; getModule, Return an action module with the given name, parameter name (string), returns Module; getContext returns ExecutionContext; getAllModules." />
 
-8. Back in the editor of `probeLanguage`, start a new line, type `System.`, and wait. Autocomplete lists the same methods. From a script editor you can also jump to the API Explorer with **Search API**.
-
-<Verify>On 9.1.1, confirm the navigation label <b>API Explorer</b> and where it sits in the navigation pane, the scripting class name <code>VcVirtualMachine</code> as the API Explorer shows it, and the <b>Search API</b> link in the script editor.</Verify>
+8. Back in the editor of `probeLanguage`, start a new line, type `System.`, and wait. Autocomplete lists the same methods. You don't have to leave the editor to look something up: the **Script** tab has its own **API Explorer** panel beside the code, with the same tree and filter. The schema editor has one too, as the **API Explorer** tab of a scriptable task.
 
 </Recipe>
 

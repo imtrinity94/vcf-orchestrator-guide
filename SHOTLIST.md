@@ -80,7 +80,7 @@ Lab: VCF 9.1, Orchestrator 9.1.1. Save PNGs at roughly 1400 px wide, crop to the
 | Figure | File | What to capture | Replaces (old cookbook) |
 |---|---|---|---|
 | 4.1 | `ch04/fig-4-1.png` | Run of action `com.vcfguide.chapter4/probeLanguage`, **Logs** tab: *yes* info lines and *no* warning lines, one per feature | Captured 2026-11-20 |
-| 4.2 | `ch04/fig-4-2.png` | **API Explorer**, search `System`, **System** object expanded, `getModule` selected with its parameter and return type | Java client API Explorer |
+| 4.2 | `ch04/fig-4-2.png` | **API Explorer**, search `System`, **System** object expanded, `getModule` selected with its parameter and return type | Captured 2026-11-30 |
 | 4.3 | `ch04/fig-4-3.png` | Run dialog of action `getVmFacts` after a run: `vm` = a lab VM, result with `name`, `powerState`, `cpus`, `memoryMb`, `guestOs` | Captured 2026-11-29 |
 | 4.4 | `ch04/fig-4-4.png` | **Version History** tab of `getVmFacts`: versions `1.0.0` and `1.1.0`, compare view with the added `facts.put("host", …)` line highlighted | Java client action version dialog |
 | 4.5 | `ch04/fig-4-5.png` | References or dependencies view of `com.vcfguide.chapter3/findVmsByName`, listing **List VMs by name** and **Report VMs** | Captured 2026-11-30 |
