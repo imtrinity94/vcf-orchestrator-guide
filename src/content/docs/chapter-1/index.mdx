@@ -47,8 +47,11 @@ In VCF 9 you meet Orchestrator in one of two forms:
 
 Broadcom recommends using the embedded instance mainly for the Provider Consumption organization, and integrating VM Apps and All Apps organizations with standalone instances. The embedded instance isn't supported for All Apps organizations at all.
 
+A VM Apps organization isn't limited to one Orchestrator. It can hold several Orchestrator integrations at once: up to one embedded instance and any number of standalone ones. Capability tags decide which one a workflow call goes to. An All Apps organization works with exactly one standalone instance.
+
 <Figure n="1.1" caption="A VCF 9 environment with the embedded Orchestrator in VCF Automation and a standalone appliance authenticated against vSphere."
-  capture="Diagram, to be drawn: VCF Automation (Provider Consumption org with embedded Orchestrator, a VM Apps org, an All Apps org) beside a standalone Orchestrator appliance, with arrows to the three authentication providers and out through plug-ins to vCenter, NSX and REST hosts." />
+  src="screenshots/ch01/fig-1-1.svg"
+  alt="Diagram. On the left, VCF Automation holds the Provider Consumption organization with the embedded Orchestrator, a VM Apps organization and an All Apps organization. The VM Apps organization integrates with up to one embedded and up to n standalone Orchestrators; the All Apps organization with exactly one standalone. In the middle, the standalone Orchestrator connects to one of three authentication providers on the right: vSphere (configured here), a VCF Automation organization, or VCF SSO. Both Orchestrators reach vCenter, NSX and REST hosts through plug-ins." />
 
 ## What changed since vRO 7
 

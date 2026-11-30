@@ -6,7 +6,7 @@ Lab: VCF 9.1, Orchestrator 9.1.1. Save PNGs at roughly 1400 px wide, crop to the
 
 | Figure | File | What to capture | Replaces (old cookbook) |
 |---|---|---|---|
-| 1.1 | `ch01/fig-1-1.png` | Diagram (to be drawn): embedded and standalone Orchestrator, auth providers, plug-in targets | Orchestrator architecture figure |
+| 1.1 | `ch01/fig-1-1.svg` | Diagram (to be drawn): embedded and standalone Orchestrator, auth providers, plug-in targets | Drawn 2026-11-30 |
 | 1.2 | `ch01/fig-1-2.png` | Provider Consumption org portal, **Orchestrate** tab showing the client dashboard | vCenter Orchestrator Client login |
 | 1.3 | `ch01/fig-1-3.png` | VM Apps org, Integrations > Add Integration > Orchestration, **Embedded** selected | — |
 | 1.4 | `ch01/fig-1-4.png` | vSphere Client, Deploy OVF Template, **Customize template** for the 9.1 appliance | OVF Customize template (vCO 5.5) |

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="t d">
+  <title id="t">Orchestrator in a VCF 9 environment</title>
+  <desc id="d">VCF Automation with its Provider Consumption organization and embedded Orchestrator, a VM Apps organization and an All Apps organization, beside a standalone Orchestrator appliance. The standalone appliance authenticates against one of three providers and reaches vCenter, NSX and REST hosts through plug-ins.</desc>
+  <defs>
+    <style>
+      text { font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; fill: #24292f; }
+      .h { font-size: 22px; font-weight: 600; }
+      .h2 { font-size: 19px; font-weight: 600; }
+      .s { font-size: 15px; fill: #57606a; }
+      .lbl { font-size: 14px; fill: #57606a; }
+      .lblA { font-size: 14px; fill: #b84a12; font-weight: 600; }
+      .sec { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; fill: #6e7781; }
+      .mono { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 14px; fill: #57606a; }
+      .line { stroke: #6e7781; stroke-width: 2; fill: none; }
+      .dash { stroke: #6e7781; stroke-width: 2; fill: none; stroke-dasharray: 7 6; }
+      .acc { stroke: #b84a12; stroke-width: 2.5; fill: none; }
+      .accd { stroke: #b84a12; stroke-width: 2; fill: none; stroke-dasharray: 7 6; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/></marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b84a12"/></marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="#fbfaf8"/>
+
+  <!-- Authentication providers -->
+  <text class="sec" x="1336" y="40">AUTHENTICATION PROVIDERS</text>
+  <rect x="1336" y="56" width="224" height="80" rx="10" fill="#fdf6e7" stroke="#94600f" stroke-width="2"/>
+  <text class="h2" x="1448" y="91" text-anchor="middle">vSphere</text>
+  <text class="s" x="1448" y="116" text-anchor="middle">vCenter Single Sign-On</text>
+  <rect x="1336" y="160" width="224" height="80" rx="10" fill="#fdf6e7" stroke="#94600f" stroke-width="2"/>
+  <text class="h2" x="1448" y="195" text-anchor="middle">VCF Automation</text>
+  <text class="s" x="1448" y="220" text-anchor="middle">an organization</text>
+  <rect x="1336" y="264" width="224" height="80" rx="10" fill="#fdf6e7" stroke="#94600f" stroke-width="2"/>
+  <text class="h2" x="1448" y="299" text-anchor="middle">VCF SSO</text>
+  <text class="s" x="1448" y="324" text-anchor="middle">VCF Identity Broker</text>
+
+  <!-- VCF Automation -->
+  <rect x="40" y="176" width="660" height="684" rx="14" fill="#ffffff" stroke="#3d434b" stroke-width="2"/>
+  <text class="h" x="68" y="214">VCF Automation</text>
+  <text class="mono" x="68" y="238">auto.vmw.lab</text>
+
+  <!-- Provider Consumption org -->
+  <rect x="68" y="260" width="604" height="250" rx="10" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="h2" x="90" y="292">Provider Consumption organization</text>
+  <rect x="90" y="312" width="560" height="176" rx="10" fill="#fff4ee" stroke="#b84a12" stroke-width="2.5"/>
+  <text class="h2" x="114" y="346" style="fill:#b84a12">Embedded Orchestrator</text>
+  <text class="s" x="114" y="372">Preinstalled. Opened from the Orchestrate tab.</text>
+  <text class="s" x="114" y="396">Login handled by VCF Automation.</text>
+  <rect x="114" y="420" width="512" height="44" rx="6" fill="#ffffff" stroke="#b84a12" stroke-width="1.5"/>
+  <text class="lblA" x="370" y="447" text-anchor="middle">Plug-ins: vCenter · NSX · HTTP-REST · SSH · …</text>
+
+  <!-- VM Apps org -->
+  <rect x="68" y="540" width="604" height="134" rx="10" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="h2" x="90" y="574">VM Apps organization</text>
+  <text class="s" x="90" y="600">Several Orchestrator integrations: up to one embedded</text>
+  <text class="s" x="90" y="624">and any number of standalone. Capability tags pick one.</text>
+
+  <!-- All Apps org -->
+  <rect x="68" y="700" width="604" height="134" rx="10" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="h2" x="90" y="734">All Apps organization</text>
+  <text class="s" x="90" y="760">One standalone Orchestrator only.</text>
+  <text class="s" x="90" y="784">The embedded instance isn't supported.</text>
+
+  <!-- Standalone appliance -->
+  <rect x="800" y="400" width="380" height="260" rx="14" fill="#fff4ee" stroke="#b84a12" stroke-width="2.5"/>
+  <text class="h" x="826" y="440" style="fill:#b84a12">Standalone Orchestrator</text>
+  <text class="mono" x="826" y="466">vco01.vmw.lab · Photon OS</text>
+  <text class="s" x="826" y="496">Deployed from an OVA. One or three nodes.</text>
+  <text class="s" x="826" y="520">Login through one provider, set with vracli.</text>
+  <rect x="826" y="590" width="328" height="44" rx="6" fill="#ffffff" stroke="#b84a12" stroke-width="1.5"/>
+  <text class="lblA" x="990" y="617" text-anchor="middle">Plug-ins: vCenter · NSX · HTTP-REST · …</text>
+
+  <!-- Managed systems -->
+  <text class="sec" x="1336" y="484">MANAGED SYSTEMS</text>
+  <rect x="1336" y="500" width="224" height="80" rx="10" fill="#eef7f1" stroke="#23804f" stroke-width="2"/>
+  <text class="h2" x="1448" y="535" text-anchor="middle">vCenter</text>
+  <text class="mono" x="1448" y="560" text-anchor="middle">vc01.vmw.lab</text>
+  <rect x="1336" y="620" width="224" height="80" rx="10" fill="#eef7f1" stroke="#23804f" stroke-width="2"/>
+  <text class="h2" x="1448" y="655" text-anchor="middle">NSX</text>
+  <text class="mono" x="1448" y="680" text-anchor="middle">nsx01.vmw.lab</text>
+  <rect x="1336" y="740" width="224" height="80" rx="10" fill="#eef7f1" stroke="#23804f" stroke-width="2"/>
+  <text class="h2" x="1448" y="775" text-anchor="middle">REST hosts</text>
+  <text class="s" x="1448" y="800" text-anchor="middle">any HTTP API</text>
+
+  <!-- Authentication: standalone uses one -->
+  <path class="acc" d="M900 400 L900 96 L1328 96" marker-end="url(#aa)"/>
+  <text class="lblA" x="1110" y="86">configured here</text>
+  <path class="dash" d="M1000 400 L1000 200 L1328 200" marker-end="url(#a)"/>
+  <text class="lbl" x="1110" y="190">or</text>
+  <path class="dash" d="M1100 400 L1100 304 L1328 304" marker-end="url(#a)"/>
+  <text class="lbl" x="1180" y="294">or</text>
+
+  <!-- Plug-ins out to managed systems -->
+  <path class="line" d="M626 442 L740 442 L740 870 L1260 870 L1260 540"/>
+  <path class="line" d="M1154 612 L1260 612"/>
+  <path class="line" d="M1260 540 L1328 540" marker-end="url(#a)"/>
+  <path class="line" d="M1260 660 L1328 660" marker-end="url(#a)"/>
+  <path class="line" d="M1260 780 L1328 780" marker-end="url(#a)"/>
+  <circle cx="1260" cy="612" r="4" fill="#6e7781"/>
+  <circle cx="1260" cy="660" r="4" fill="#6e7781"/>
+  <circle cx="1260" cy="780" r="4" fill="#6e7781"/>
+  <text class="lbl" x="1000" y="860" text-anchor="middle">both reach managed systems through plug-ins</text>
+
+  <!-- Organization integrations (drawn over the plug-in line with a gap) -->
+  <path d="M672 607 L792 607" stroke="#fbfaf8" stroke-width="10" fill="none"/>
+  <path class="dash" d="M672 607 L792 607" marker-end="url(#a)"/>
+  <path d="M672 767 L770 767 L770 640 L792 640" stroke="#fbfaf8" stroke-width="10" fill="none"/>
+  <path class="line" d="M672 767 L770 767 L770 640 L792 640" marker-end="url(#a)"/>
+  <text class="lbl" x="750" y="596">up to n</text>
+  <text class="lbl" x="750" y="756">1</text>
+
+  <!-- VM Apps to the embedded instance -->
+  <path class="dash" d="M560 540 L560 496" marker-end="url(#a)"/>
+  <text class="lbl" x="572" y="526">up to 1</text>
+</svg>
