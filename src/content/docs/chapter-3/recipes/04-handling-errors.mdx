@@ -4,6 +4,7 @@ description: Recipe 3.4 — catch errors on the schema with exception paths and 
 sidebar:
   label: 3.4 Handling errors
   order: 4
+updated: 2026-11-30
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -60,8 +61,9 @@ errorMessage = "Could not find the VM '" + vmName + "'. " + errorMessage +
 
 7. Drag a **Thrown exception** element from the **Generic** group onto the arrow after `Explain the failure`. Bind its input to `errorMessage`.
 
-<Figure n="3.10" caption="An exception path from Find the VM to a thrown exception."
-  capture="<b>Schema</b> tab of <b>Find a VM by name</b>: <b>Find the VM</b> → End on the normal path; red dashed exception arrow from <b>Find the VM</b> to <b>Explain the failure</b> → <b>Thrown exception</b>. <b>Find the VM</b> selected, <b>General</b> tab showing <b>Exception handling</b> bound to <code>errorMessage</code>." />
+<Figure n="3.10" added="2026-11-30" caption="An exception path from Find the VM to a thrown exception."
+  src="screenshots/ch03/fig-3-10.png"
+  alt="Schema tab of Find a VM by name: Find the VM leads to End; a red dashed exception arrow leads from Find the VM to Explain the failure and on to a Throw exception element. Find the VM is selected and its Exception handling section shows Output exception binding errorMessage." />
 
 8. Save and run it again with the missing name. The run still fails, which is what you want, but its error now says what went wrong and what to do about it, and the log has an error-level line from `Explain the failure`.
 
@@ -82,8 +84,9 @@ System.error("Unexpected failure in Find a VM by name: " + errorMessage);
 
 11. Save. To test it, add `var broken = vmName.noSuchFunction();` as the first line of a new scriptable task in front of `Find the VM`, run the workflow, and check that the run goes to `Log unexpected error`. Then remove the test task.
 
-<Figure n="3.12" caption="The default error handler, catching errors that no exception path does."
-  capture="<b>Schema</b> tab of <b>Find a VM by name</b> with a <b>Default error handler</b> standing on its own, linked to <b>Log unexpected error</b> → <b>Thrown exception</b>, beside the main path from figure 3.10." />
+<Figure n="3.12" added="2026-11-30" caption="The default error handler, catching errors that no exception path does."
+  src="screenshots/ch03/fig-3-12.png"
+  alt="Schema tab of Find a VM by name at 95 percent zoom: the main path and exception path from figure 3.10, and below them a Default error handler linked to Log unexpected error and a Throw exception element. Log unexpected error is selected, with Next element item6: Exception." />
 
 <Verify>Walk steps 5–11 on 9.1.1. Confirm that dropping a scriptable task onto an element creates the exception path (as the 8.x documentation describes for user interactions), the exact palette names <b>Thrown exception</b> and <b>Default error handler</b>, which variable the default error handler fills with the error message, and the text shown in the run header of a failed run.</Verify>
 

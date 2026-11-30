@@ -49,8 +49,9 @@ In this recipe you build a two-step workflow that takes a virtual machine, works
 
 6. Open the **Variables** tab, click **New**, and add a variable called `powerState` of type `string`. Leave its value empty. The first step fills it in.
 
-<Figure n="3.1" caption="The input and output of the Describe a VM workflow."
-  capture="Workflow editor for <b>Describe a VM</b>, <b>Inputs/Outputs</b> tab, showing the input <code>vm</code> (<code>VC:VirtualMachine</code>) and the output <code>summary</code> (<code>string</code>)." />
+<Figure n="3.1" added="2026-11-30" caption="The input and output of the Describe a VM workflow."
+  src="screenshots/ch03/fig-3-1.png"
+  alt="Inputs/Outputs tab of Describe a VM: input vm of type VC:VirtualMachine, The VM to describe, used by Read power state and Build summary; output summary of type string, One line: name, power state, vCPUs and memory, used by Build summary." />
 
 **Add the first step**
 
@@ -80,8 +81,9 @@ System.log(summary);
 
 11. Click **Save**.
 
-<Figure n="3.2" caption="The finished schema, with the bindings of the second step."
-  capture="<b>Schema</b> tab of <b>Describe a VM</b>: Start, <b>Read power state</b>, <b>Build summary</b>, End. <b>Build summary</b> selected, <b>Inputs/Outputs</b> tab of the properties pane showing <code>vm</code> and <code>powerState</code> in, <code>summary</code> out." />
+<Figure n="3.2" added="2026-11-30" caption="The finished schema, with the bindings of the second step."
+  src="screenshots/ch03/fig-3-2.png"
+  alt="Schema tab of Describe a VM: Start, Read power state, Build summary, End. Build summary (item2, Scriptable task) is selected; its Inputs/Outputs section shows inputs vm (VC:VirtualMachine) and powerState (string) and output summary (string), each bound to the variable of the same name." />
 
 **Run it**
 

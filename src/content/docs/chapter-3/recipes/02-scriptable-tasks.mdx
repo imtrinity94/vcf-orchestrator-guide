@@ -89,8 +89,9 @@ if (vmNames.length === 0) {
 11. Use the zoom and **fit** controls at the bottom of the canvas to see the whole schema, then click **Save**.
 12. Run the workflow with `namePattern` set to a pattern that matches some VMs in your lab. Our lab has three VMs called `testvm01` to `testvm03`, so figure 3.6 uses `^testvm`. The **Logs** tab shows the count from the action, then one line per VM. The **Variables** tab shows `vms` and `vmNames`.
 
-<Figure n="3.5" caption="The finished schema, with an action element, a scriptable task, and a note."
-  capture="<b>Schema</b> tab of <b>List VMs by name</b>: Start, <b>findVmsByName</b> action element, <b>Describe each VM</b> scriptable task, End, all inside a workflow note reading <i>Find and describe VMs by name pattern</i>." />
+<Figure n="3.5" added="2026-11-30" caption="The finished schema, with an action element and a scriptable task. Add the note from step 10 around both."
+  src="screenshots/ch03/fig-3-5.png"
+  alt="Schema tab of List VMs by name: Start, the findVmsByName action element, the Describe each VM scriptable task, End." />
 
 <Figure n="3.6" caption="The run's log, with the count from the action and a line per VM."
   src="screenshots/ch03/fig-3-6.png"
