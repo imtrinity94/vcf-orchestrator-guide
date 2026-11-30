@@ -1,0 +1,16 @@
+---
+// At-a-glance grid of palette elements, each linking to its entry.
+interface Props { items: { icon: string; name: string; href?: string }[] }
+const { items } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<ul class="ob-elgrid not-content">
+  {items.map((it) => (
+    <li>
+      <a href={it.href ?? `#${it.icon}`}>
+        <img src={`${base}/icons/schema/${it.icon}.png`} alt="" width="40" height="40" loading="lazy" />
+        <span>{it.name}</span>
+      </a>
+    </li>
+  ))}
+</ul>

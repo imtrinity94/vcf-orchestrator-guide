@@ -1,0 +1,11 @@
+---
+// Heading for one schema element: its palette icon, then its name.
+interface Props { icon: string; name: string; id?: string }
+const { icon, name, id } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const slug = id ?? icon;
+---
+<h3 id={slug} class="ob-el">
+  <img src={`${base}/icons/schema/${icon}.png`} alt="" width="34" height="34" />
+  <span>{name}</span>
+</h3>

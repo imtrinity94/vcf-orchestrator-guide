@@ -1,0 +1,53 @@
+---
+title: Schema element reference
+description: Every element in the workflow editor's palette, with its icon, what it does, and a working example from the lab.
+sidebar:
+  label: Overview
+  order: 0
+---
+import ElGrid from '../../../components/ElGrid.astro';
+
+The workflow editor's palette, on the left of the **Schema** tab, holds 35 elements in four groups. This reference gives each one a short entry: its icon, what it does, a screenshot of it in a lab workflow, and the recipe that uses it for real.
+
+You don't need to learn them all at once. Six cover most workflows: **Scriptable task**, **Decision**, **Action element**, **Workflow element**, **Foreach element**, and **End workflow**. Start with those.
+
+## Generic
+
+The building blocks: tasks, branches, calls to other workflows, waits, and error handling.
+
+<ElGrid items={[
+  { icon: 'scriptable-task', name: 'Scriptable task', href: 'generic/#scriptable-task' },
+  { icon: 'decision', name: 'Decision', href: 'generic/#decision' },
+  { icon: 'decision-activity', name: 'Decision activity', href: 'generic/#decision-activity' },
+  { icon: 'switch', name: 'Switch', href: 'generic/#switch' },
+  { icon: 'action-element', name: 'Action element', href: 'generic/#action-element' },
+  { icon: 'workflow-element', name: 'Workflow element', href: 'generic/#workflow-element' },
+  { icon: 'foreach-element', name: 'Foreach element', href: 'generic/#foreach-element' },
+  { icon: 'asynchronous-element', name: 'Asynchronous element', href: 'generic/#asynchronous-element' },
+  { icon: 'nested-workflows', name: 'Nested workflows', href: 'generic/#nested-workflows' },
+  { icon: 'schedule-workflow', name: 'Schedule workflow', href: 'generic/#schedule-workflow' },
+  { icon: 'user-interaction', name: 'User interaction', href: 'generic/#user-interaction' },
+  { icon: 'waiting-timer', name: 'Waiting timer', href: 'generic/#waiting-timer' },
+  { icon: 'waiting-event', name: 'Waiting event', href: 'generic/#waiting-event' },
+  { icon: 'end-workflow', name: 'End workflow', href: 'generic/#end-workflow' },
+  { icon: 'throw-exception', name: 'Throw exception', href: 'generic/#throw-exception' },
+  { icon: 'default-error-handler', name: 'Default error handler', href: 'generic/#default-error-handler' },
+  { icon: 'workflow-note', name: 'Workflow note', href: 'generic/#workflow-note' },
+]} />
+
+## Basic, Log, and Network
+
+Ready-made scriptable tasks for the small jobs every workflow needs: pausing, counting, writing to the logs, and simple HTTP calls. They save typing, and each one is a normal scriptable task you can open and change.
+
+<ElGrid items={[
+  { icon: 'sleep', name: 'Sleep', href: 'basic-log-network/#sleep' },
+  { icon: 'wait-until-date', name: 'Wait until date', href: 'basic-log-network/#wait-until-date' },
+  { icon: 'wait-for-custom-event', name: 'Wait for custom event', href: 'basic-log-network/#wait-for-custom-event' },
+  { icon: 'send-custom-event', name: 'Send custom event', href: 'basic-log-network/#send-custom-event' },
+  { icon: 'increase-counter', name: 'Increase counter', href: 'basic-log-network/#increase-counter' },
+  { icon: 'decrease-counter', name: 'Decrease counter', href: 'basic-log-network/#decrease-counter' },
+  { icon: 'change-credential', name: 'Change credential', href: 'basic-log-network/#change-credential' },
+  { icon: 'system-log', name: 'Log elements (9)', href: 'basic-log-network/#log' },
+  { icon: 'http-get', name: 'HTTP get', href: 'basic-log-network/#http-get' },
+  { icon: 'http-post', name: 'HTTP post', href: 'basic-log-network/#http-post' },
+]} />
