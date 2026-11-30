@@ -70,19 +70,20 @@ if (!toolsRunning && attempt < maxAttempts) {
 }
 ```
 
-8. Select the switch. On its **Cases** tab, add one case: when `powerState` **equals** `poweredOn`, go to `Check VMware Tools`. Set the **default** element to `Not powered on`.
+8. Select the switch and name it `Powered on?`. On its **Cases** tab, click **Add new switch case**: **If** `powerState` **equals** `poweredOn`, **then go to** `Check VMware Tools`. Under **By default go to**, pick `Not powered on`. The arrows on the canvas follow what you pick here.
 
-<Figure n="3.7" caption="A switch with one case and a default path."
-  capture="<b>Schema</b> tab of <b>Wait for VMware Tools</b>, switch selected, <b>Cases</b> tab showing <code>powerState</code> equals <code>poweredOn</code> → <b>Check VMware Tools</b>, default → <b>Not powered on</b>." />
+<Figure n="3.7" added="2026-11-30" caption="A switch with one case and a default path."
+  src="screenshots/ch03/fig-3-7.png"
+  alt="Schema tab of Wait for VMware Tools with the switch Powered on? selected (item2: Switch). Its Cases tab: Add new switch case; If powerState equals poweredOn then go to item4: Check VMware Tools; By default go to item3: Not powered on. On the canvas, Read power state leads to the switch, which leads right to Check VMware Tools and down to Not powered on and an end element." />
 
 **Decide whether you're done**
 
-9. Drag a **Decision** onto the arrow after `Check VMware Tools`. Name it `Tools running?`. In its properties, choose the variable `toolsRunning` and the condition **is true**.
+9. Drag a **Decision** onto the arrow after `Check VMware Tools`. Name it `Tools running?`. Leave **Decision type** on **Simple**, and in the **Decision** section set **If** to `toolsRunning` **is true**. A decision has two arrows: the solid green one is the true path, the dashed red one the false path.
 10. Link the decision's **true** path to an end element.
 
 **Loop back if not**
 
-11. Drag another **Decision** onto the canvas and link the first decision's **false** path to it. Name it `Try again?` and turn off the **Decision type** switch (**Simple**), so you can write a script. Bind `attempt` and `maxAttempts` as inputs, and enter this script, which must return `true` or `false`:
+11. Drag another **Decision** onto the canvas and link the first decision's **false** path to it. Name it `Try again?` and turn off the **Decision type** switch (**Simple**), so you can write a script. The section text says it plainly: *Create custom condition and write yourself javascript function or turn on simple mode.* Bind `attempt` and `maxAttempts` as inputs, and enter this script, which must return `true` or `false`:
 
 ```javascript title="Wait for VMware Tools — Try again?"
 return attempt < maxAttempts;
@@ -92,12 +93,13 @@ return attempt < maxAttempts;
 13. Link its **false** path to an end element. The workflow ends there when it runs out of attempts, with `result` saying what VMware Tools last reported. Recipe 3.4 shows how to make this case fail the run instead.
 14. Click **Save**.
 
-<Figure n="3.8" caption="The finished schema: a switch, a simple decision, and a scripted decision that loops back."
-  capture="<b>Schema</b> tab of <b>Wait for VMware Tools</b>: Start → <b>Read power state</b> → switch; default → <b>Not powered on</b> → End; case → <b>Check VMware Tools</b> → <b>Tools running?</b>; true → End; false → <b>Try again?</b>; true arrow back to <b>Check VMware Tools</b>, false → End." />
+<Figure n="3.8" added="2026-11-30" caption="The finished schema: a switch, a simple decision, and a scripted decision that loops back."
+  src="screenshots/ch03/fig-3-8.png"
+  alt="Schema of Wait for VMware Tools at 96 percent: Start, Read power state, Powered on? (switch); down to Not powered on and an end; right to Check VMware Tools, Tools running? and an end on the green true arrow; a red dashed false arrow down to Try again?, whose green arrow goes back up to Check VMware Tools and whose red dashed arrow goes to a second end." />
 
 15. Run it against a powered-on VM. The log shows one line per check until VMware Tools reports `guestToolsRunning`. Run it against a powered-off VM. The run goes straight down the default path.
 
-<Verify>On 9.1.1, check the labels used in steps 8–12: the switch's <b>Cases</b> tab and default element, the decision's condition list for a <code>boolean</code> (for example <b>is true</b> or <b>equals</b> <code>true</code>), how the true and false paths of a decision are drawn and linked, and that a switch follows the first matching case. Check which comparisons a switch case offers for a <code>number</code>.</Verify>
+On 9.1.1 the two runs took a fraction of a second each: against a powered-on VM the result was `rockylinux9: VMware Tools is guestToolsRunning after 1 check(s)`, and against a powered-off VM `testvm01 is poweredOff, so there is nothing to wait for`.
 
 **Run a workflow for each VM in a list**
 
