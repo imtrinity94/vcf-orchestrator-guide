@@ -11,6 +11,13 @@ import Figure from '../../../components/Figure.astro';
 
 These are the elements you'll use in almost every workflow. To add one, drag it from the **Generic** group onto the canvas, or onto an arrow to drop it between two elements. Select it to edit it in the properties pane on the right. Most elements have a **Business status** box on their **Details** section: a short label the run shows while it is on that element.
 
+**Which arrows an element can have.** Most elements have one outgoing arrow, to the next element, and an optional red dashed exception arrow for when they fail. A few are different:
+
+- **Decision**: a true arrow and a false arrow, nothing else.
+- **Switch**: one arrow per case plus the default. When you select it, there's no exception handle next to it, unlike a scriptable task.
+- **End workflow** and **Throw exception**: no outgoing arrow at all. **Throw exception** fails the run with the one string you bind under **Exception handling**.
+- **Default error handler**: no incoming arrow. It catches failures from every element that has no exception arrow of its own.
+
 The examples come from small lab workflows in **VCF Orchestrator Guide/Reference** and **VCF Orchestrator Guide/Chapter 3**. The first one, **Describe a running VM**, uses four of them at once:
 
 <Figure n="R.1" src="screenshots/reference/fig-r-12.png" caption="Describe a running VM: an action element, a scriptable task, a switch, and a workflow element." alt="Canvas of Describe a running VM: Start, Get the VM facts (action element, a gear with a play symbol), Read the power state (scriptable task), Which state? (switch), then Describe a VM (workflow element) to End, and a second path from the switch down to Explain the skip and back to End." />

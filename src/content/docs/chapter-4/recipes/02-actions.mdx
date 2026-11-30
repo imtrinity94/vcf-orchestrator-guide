@@ -87,12 +87,12 @@ facts.put("host", vm.runtime.host ? vm.runtime.host.name : "");
 ```
 
 9. On the **General** tab, change the **Version** to `1.1.0` and click **Save**. Callers that only read the first five keys, such as `formatVmFacts`, carry on unchanged.
-10. Open the **Version History** tab. Each save is listed. Select version `1.0.0` and compare it with the current one to see the added line. From the same tab you can restore an older version, which saves it again as a new version.
+10. Open the **Version History** tab. A timeline on the left lists each saved version with its date, a short commit ID and the user who saved it, newest first, and a **Restore** link under every version except the current one. On the right, **Selected Version** is the current version and **Diff against** picks the one to compare it with. Choose `1.0.0` to see the added line.
 
 <Figure n="4.4" caption="Comparing two versions of an action."
   capture="<b>Version History</b> tab of <code>getVmFacts</code>, versions <code>1.0.0</code> and <code>1.1.0</code> listed, the compare view open with the added <code>facts.put(&quot;host&quot;, …)</code> line highlighted." />
 
-<Verify>On 9.1.1, check the <b>General</b> tab fields (<b>Version</b>, <b>Description</b>), whether saving without changing the version number bumps it automatically, and the compare and restore controls on the <b>Version History</b> tab.</Verify>
+<Verify>On 9.1.1, the <b>General</b> tab shows <b>Version</b> as three number boxes. Still to check: whether saving without changing the number bumps it automatically, and whether <b>Restore</b> saves the old content as a new version. In the lab, the diff sometimes showed <i>// Nothing to show.</i> for a version saved through the REST API.</Verify>
 
 **Find out who uses an action**
 
