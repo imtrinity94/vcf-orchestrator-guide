@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 0.7.1 — 2026-12-01
+
+- Recipe 3.5: the **Performance and Features** page (concurrency limits and their defaults, run replay, workflow profiling), fig 3.36.
+- Recipe 3.6: figs 3.20 (the **Conditional value** editor: **Set value**, **If**, **Add expression**) and 3.22 (the form refusing `(vc`, with the message under the field and a *1 error found* banner).
+- Recipe 4.6: **Log Configuration** verified on 9.1.1 (server and scripting log levels, scripting log rotation), fig 4.18.
+- Recipe 5.1: the four **System Settings** cards.
+
 ## 0.7.0 — 2026-11-30
 
 - **New recipe 3.10, Validating workflows and finding references:** **Validate**, **Find usages** and **Find dependencies**, with figures 3.33–3.35. Find usages also lists calls from scripts (`System.getModule(...)`), with the line number.
