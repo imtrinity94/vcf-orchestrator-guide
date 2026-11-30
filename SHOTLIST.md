@@ -202,3 +202,4 @@ Lab: VCF 9.1, Orchestrator 9.1.1. Save PNGs at roughly 1400 px wide, crop to the
 ## Deferred: needs standalone vco01
 
 These shots need SSH or a terminal on a standalone appliance, which the lab won't have until January 2027 (reminder set for 7 January): 2.1–2.3, 2.7–2.14, 6.14, 6.17–6.19, 7.2, 7.4, 7.6. The other vco01 shots in chapters 2, 6 and 7 can be taken on the embedded Orchestrator.
+| 3.36 | `ch03/fig-3-36.png` | **System Settings > Performance and Features**: concurrency limits, **Run Replay**, **Workflow Profiling**, **Environment Repositories** | Captured 2026-11-30 |

@@ -120,6 +120,11 @@ The **debugger** runs the same workflow engine as a normal run, but stops before
 
 **Profiling and the other switches on the same page.** **System Settings** > **Performance and Features** holds every server-wide switch from this recipe. On 9.1.1 it has four sections: **Concurrency and Queueing**, **Run Replay** (**Enable run replay**), **Workflow Profiling** (**Enable profiling**) and **Environment Repositories** (chapter 4). In the lab, profiling and run replay were both off by default. Broadcom describes profiling as recording how long each element of a run takes and what it costs, which feeds the **Performance view** of **Workflow Runs** and the CPU-time lists under **Requiring Attention** on the dashboard (recipe 1.7). Like run replay, it adds a little work to every run on the server, so switch it on while you hunt for a slow workflow and off again afterwards.
 
+<Figure n="3.36" added="2026-11-30" caption="System Settings > Performance and Features: concurrency limits, run replay and profiling in one place."
+  src="screenshots/ch03/fig-3-36.png"
+  alt="Performance and Features page. Concurrency and Queueing: Number of concurrent running workflows 300, Maximum number of preserved runs per workflow 100, Maximum amount of running workflows in the queue 1000. Run Replay: Enable run replay, off. Workflow Profiling: Enable profiling, off. Environment Repositories: Enable Default Public Repository for Environments, on, and Suppress the warning, on." />
+
+
 <Verify>Switch on <b>Enable profiling</b> in the lab, run <i>List VMs by name</i>, and record what the run shows with and without profiling: the per-element timings, and whether the Performance view columns change.</Verify>
 
 **Concurrency limits.** **Concurrency and Queueing** sets three limits. On 9.1.1 the defaults are `300` for **Number of concurrent running workflows**, `100` for **Maximum number of preserved runs per workflow** (older runs of a workflow are deleted beyond that) and `1000` for **Maximum amount of running workflows in the queue**. Leave a field empty and the default applies. Raise them only after checking the server's memory and CPU, because each running workflow uses memory and a thread while it runs.
