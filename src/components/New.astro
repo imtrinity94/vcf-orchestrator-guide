@@ -1,0 +1,8 @@
+---
+// Inline "New" pill for a new section inside an older page.
+// Usage: <New since="2026-11-30" />  It hides itself by the rule in src/lib/new-content.ts.
+import { isNew } from '../lib/new-content';
+interface Props { since: string }
+const show = await isNew(Astro.props.since);
+---
+{show && <span class="ob-new" title={`Added ${Astro.props.since}`}>New</span>}

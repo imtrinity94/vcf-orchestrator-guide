@@ -27,21 +27,22 @@ In this recipe you start `Describe a VM` without waiting for it, then build `Des
 **Start a workflow and carry on**
 
 1. Create a workflow called `Start a VM description` in **VCF Orchestrator Guide/Chapter 3**, with an input `vm` of type `VC:VirtualMachine`.
-2. On the **Schema** tab, drag an **Asynchronous workflow** element from the **Generic** group onto the arrow between start and end. Under **Workflow**, choose `Describe a VM`.
+2. On the **Schema** tab, drag an **Asynchronous element** from the **Generic** group onto the arrow between start and end. Under **Workflow**, choose `Describe a VM`. The element takes the name of the workflow it calls.
 3. When asked, promote the input `vm` to the existing workflow input.
-4. Under **Output Options**, choose to bind the workflow token, and create a variable `describeToken` of type `WorkflowToken`.
+4. Open **Options**. Under **Output Options**, the element has one output, `wfToken` of type `WorkflowToken`. Bind it to a new variable `describeToken`.
 5. Add a scriptable task after the element, called `Report the token`, with `describeToken` in:
 
 ```javascript title="Start a VM description — Report the token"
 System.log("Started " + describeToken.name + ", state " + describeToken.state);
 ```
 
-<Figure n="3.27" caption="An asynchronous workflow element, binding the child's token."
-  capture="<b>Schema</b> tab of <b>Start a VM description</b>: Start, <b>Asynchronous workflow</b> element calling <b>Describe a VM</b>, <b>Report the token</b>, End. The asynchronous element is selected, with <b>Workflow</b> = <b>Describe a VM</b>, <code>vm</code> bound under <b>Inputs</b>, and <code>describeToken</code> bound under <b>Output Options</b>." />
+<Figure n="3.27" caption="An asynchronous element, binding the child's token to describeToken."
+  src="screenshots/ch03/fig-3-27.png"
+  alt="Schema tab of Start a VM description: Start, Describe a VM (asynchronous element), Report the token, End. The element is selected. Options, Output Options: wfToken of type WorkflowToken bound to describeToken. Workflow: Select workflow. Inputs: vm of type VC:VirtualMachine bound to vm." />
+
+After you save and reopen the workflow, the **Workflow** box can show *Select workflow* again, as in the figure. The element still calls `Describe a VM`: its inputs, and the run in step 6, show it.
 
 6. Save and run it. The parent completes almost at once, and its log shows the child in the `running` state. Open **Activity** > **Workflow Runs**: the run of `Describe a VM` finishes on its own a moment later, with its own logs and its own `summary`.
-
-<Verify>Walk steps 2–6 on 9.1.1. Confirm the palette name <b>Asynchronous workflow</b>, the <b>Output Options</b> section and its choice between the called workflow and the workflow token, and whether the element offers a default name for the token output.</Verify>
 
 **Run several workflows at once and collect the results**
 
@@ -114,7 +115,7 @@ System.log(summaries.join("\n"));
 Every run of a workflow, parent or child, is a **workflow token**: its own record in the database, with its own slots, logs, and state. What the calling elements differ in is whether the parent waits for the child's token to finish.
 
 - A **workflow element** calls the child **synchronously**. The child runs in the same memory space as the parent. The parent waits, then gets the child's outputs through ordinary bindings. If the child fails, the element fails, and the parent's exception path or default error handler takes over (recipe 3.4).
-- An **asynchronous workflow** element starts the child and moves on to the next element at once. It can hand back either the child workflow or the child's token. The child's outputs aren't bound, because they don't exist yet, and if the child fails, the parent doesn't notice unless it looks.
+- An **asynchronous element** starts the child and moves on to the next element at once. It hands back the child's token, `wfToken`. The child's outputs aren't bound, because they don't exist yet, and if the child fails, the parent doesn't notice unless it looks.
 - A **schedule workflow** element creates a task that runs the child once, at a date you bind, and hands back the task. The parent carries on straight away.
 - A **nested workflows** element starts several workflows at the same moment, and waits for all of them to finish before the parent carries on.
 
@@ -146,9 +147,9 @@ The workflow engine runs a limited number of workflows at once on each node, and
 
 **Several different workflows at once.** When the children are different workflows, a **nested workflows** element does the starting and waiting for you. Drag it onto the canvas, click **Add Workflow** for each child, and bind each one's inputs and outputs. The parent carries on when every child has finished. The element can also start workflows on another Orchestrator server, or with different credentials. For that, every input of the remote workflow must make sense on the remote server, and both servers need the same plug-ins and content.
 
-<Verify>Confirm that the <b>Nested workflows</b> element is on the 9.1.1 palette and how it reports a child that fails.</Verify>
+The schema element reference has a working example: [Nested workflows](../../../reference/generic/#nested-workflows).
 
-**Run it later.** A **schedule workflow** element takes a date input, called `workflowScheduleDate` in earlier versions, and returns a `Task` for the scheduled run. In a script, `describeWorkflow.schedule(props, startDate)` does the same. A run scheduled this way runs once. Chapter 7 covers recurring schedules.
+**Run it later.** A **schedule workflow** element takes a date input, `workflowScheduleDate`, and returns a `Task`, `scheduledTask`, for the scheduled run. See [Schedule workflow](../../../reference/generic/#schedule-workflow) in the reference. In a script, `describeWorkflow.schedule(props, startDate)` does the same. A run scheduled this way runs once. Chapter 7 covers recurring schedules.
 
 **Don't start a child and forget it.** An asynchronous child that fails fails silently, as far as the parent is concerned. Either check its token later, as step 10 does, or make sure the child reports its own failures, for example by sending a mail or failing loudly enough for monitoring to see.
 

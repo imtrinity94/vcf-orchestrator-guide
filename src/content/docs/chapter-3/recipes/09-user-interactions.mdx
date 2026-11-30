@@ -52,14 +52,15 @@ System.log("Waiting for approval until " + approvalDeadline);
 **Add the user interaction**
 
 5. From the **Generic** group of the palette, drag a **User interaction** onto the arrow after `Set the deadline`. Name it `Ask for approval`.
-6. Select it. On its inputs, bind `timeout.date` to `approvalDeadline`. Leave `security.group`, `security.assignees`, and `security.assignee.groups` unbound for now. **There's more** shows what they do.
-7. Add the two answers the approver gives. In the element's form inputs, add the variables `approved` and `approverComment`. These are the fields the approver sees, and their answers are written back to these variables.
-8. Click **Edit input form** on the element. Give `approved` the label `Approve this request` and `approverComment` the label `Reason`, and make `approverComment` required. The editor is the same one you used on the **Input Form** tab in recipe 3.6.
+6. Select it and open **Options**. Bind `timeout.date` to `approvalDeadline`. Leave `security.group`, `security.assignees`, and `security.assignee.groups` unbound for now. **There's more** shows what they do.
+7. Add the two answers the approver gives. Under **Form Inputs**, click **+** and pick `approved`, then **+** again and pick `approverComment`. These are the fields the approver sees, and their answers are written back to these variables. Adding them here also lays out a default answer form.
+8. The workflow now has an extra tab, named after the element: **Ask for approval**. Open it (or click **Edit input form** on the element). Select each field and, on **Appearance**, set the **Label**: `Approve this request` for `approved` and `Reason` for `approverComment`. On the **Constraints** tab of `Reason`, set **Required** to **Yes**. The editor is the same one you used on the **Input Form** tab in recipe 3.6.
 
 <Figure n="3.30" caption="A user interaction with its deadline bound and two answer fields."
-  capture="<b>Schema</b> tab of <b>Approve a VM description</b>, <b>Ask for approval</b> selected. Properties pane showing <code>timeout.date</code> bound to <code>approvalDeadline</code>, the <code>security.*</code> inputs unbound, and <code>approved</code> and <code>approverComment</code> listed as the element's form inputs." />
+  src="screenshots/ch03/fig-3-30.png"
+  alt="Schema tab of Approve a VM description, Ask for approval selected. Options: security.group (LdapGroup), security.assignees (Array/LdapUser) and security.assignee.groups (Array/LdapGroup) unbound; timeout.date (Date) bound to approvalDeadline. Form Inputs: Edit Input Form button; approved (boolean) and approverComment (string)." />
 
-<Verify>Walk steps 5–8 on 9.1.1 and note the exact names of the user interaction's property tabs (the 8.x docs mention <b>Options</b> for the <code>security.*</code> and <code>timeout.date</code> inputs, and <b>Form Inputs</b> > <b>Edit Input Form</b> for the answer fields), and the type the client shows for each <code>security.*</code> input.</Verify>
+Fill in the form inputs with **+** in the editor, not only in an imported or hand-edited workflow file: a user interaction without a laid-out form shows the approver an empty dialog.
 
 **Act on the answer**
 
@@ -85,21 +86,21 @@ System.warn(summary + " (" + approvalError + ")");
 14. Click **Save**.
 
 <Figure n="3.31" caption="The finished approval workflow, with a decision on the answer and an exception path for the timeout."
-  capture="Full schema of <b>Approve a VM description</b>: Start, <b>Set the deadline</b>, <b>Ask for approval</b>, <b>Approved?</b> decision with <b>Describe a VM</b> on the true path and <b>Log the rejection</b> on the false path, and a red dashed exception arrow from <b>Ask for approval</b> to <b>Log the timeout</b>." />
+  src="screenshots/ch03/fig-3-31.png"
+  alt="Full schema of Approve a VM description: Start, Set the deadline, Ask for approval, Approved?, Describe a VM, End along the top. A red dashed exception arrow from Ask for approval down to Log the timeout and its End; a red dashed arrow from Approved? down to Log the rejection and its End." />
 
 **Answer it**
 
 15. Run the workflow with any VM and `approvalHours` = `1`. The run logs its deadline, then stops in the **Waiting** state.
-16. As the approver, open **Activity** > **Waiting for Input**. The run appears there, and in the notifications list at the top right of the client. Open it to see the form from step 8.
+16. As the approver, open **Activity** > **Waiting for Input**. The run appears there as a card, and on the **Dashboard** under **Waiting for Input**. Click **Answer** on the card to open the form from step 8.
 17. Select **Approve this request**, type a reason, and click **Answer**. The run carries on, runs `Describe a VM`, and completes with the VM's summary in its `summary` output.
 
 <Figure n="3.32" caption="The approver's view of a waiting user interaction."
-  capture="<b>Activity</b> > <b>Waiting for Input</b> with one entry for <b>Approve a VM description</b>, and the answer form open beside it: <b>Approve this request</b> selected, <b>Reason</b> = <code>Lab test</code>, <b>Answer</b> button visible." />
+  src="screenshots/ch03/fig-3-32.png"
+  alt="Activity, Waiting for Input (1): a card for Approve a VM description : Ask for approval. The dialog Input Request: Approve a VM description : Ask for approval is open, with Approve this request ticked, Reason (required) = Lab test, and Cancel and Answer buttons." />
 
 18. Run it again and answer with **Approve this request** cleared. The run follows the false path and logs the rejection with your reason.
-19. Run it a third time with `approvalHours` = `0.05` and don't answer. After about three minutes, the run follows the exception path to `Log the timeout` and completes.
-
-<Verify>On 9.1.1, confirm the menu name <b>Activity</b> > <b>Waiting for Input</b>, the label of the button that submits the answer, the state shown for a run waiting on a user interaction, and that a timed-out user interaction follows the element's exception path with the run ending <b>Completed</b> rather than <b>Failed</b>.</Verify>
+19. Run it a third time with `approvalHours` = `0.05` and don't answer. After about three minutes, the run follows the exception path to `Log the timeout` and ends **Completed**. In the lab the timeout fired ten seconds after the deadline, and `approvalError` held *Timeout on signal*.
 
 </Recipe>
 
@@ -124,9 +125,9 @@ Answering is just another call to the Orchestrator REST API. The client calls it
 
 <Recipe type="more">
 
-**Choose who answers.** Bind one of the `security` inputs to restrict the approvers. `security.group` takes one group, and only its members can answer. `security.assignees` takes a list of users, and `security.assignee.groups` a list of groups. Which users and groups you can pick depends on the authentication provider from Chapter 1. With vSphere authentication, they come from vCenter Single Sign-On. With a VCF Automation organization, they come from that organization.
+**Choose who answers.** Bind one of the `security` inputs to restrict the approvers. `security.group` (`LdapGroup`) takes one group, and only its members can answer. `security.assignees` (`Array/LdapUser`) takes a list of users, and `security.assignee.groups` (`Array/LdapGroup`) a list of groups. Which users and groups you can pick depends on the authentication provider from Chapter 1. With vSphere authentication, they come from vCenter Single Sign-On. With a VCF Automation organization, they come from that organization.
 
-<Verify>On 9.1.1 with vSphere authentication, bind <code>security.assignees</code> to one user and confirm that another non-administrator can't answer, and that an Orchestrator administrator can. Record the type the client uses for each <code>security.*</code> input (in 8.x exports they were <code>LdapGroup</code>, <code>Array/LdapUser</code>, and <code>Array/LdapGroup</code>), and how a user or group value is picked in the form.</Verify>
+<Verify>On 9.1.1 with vSphere authentication, bind <code>security.assignees</code> to one user and confirm that another non-administrator can't answer, that an Orchestrator administrator can, and how a user or group value is picked in the form.</Verify>
 
 **Answer from a script or another system.** The REST API has one call to read a waiting interaction and one to answer it, both under the run that's waiting. To find the waiting runs, list `GET /vco/api/interactions`. To read the form of one, call `GET` on the run's `interaction`, and to answer, `POST` the values to the same address:
 
@@ -142,9 +143,7 @@ curl -k -X POST \
       ]}'
 ```
 
-The call returns `204 No Content` when the answer is accepted. A `DELETE` on the same address cancels the interaction. Chapter 7 shows how to get a token and find workflow and run IDs.
-
-<Verify>Run the <code>curl</code> call above against <code>vco01</code> on 9.1.1 with a bearer token, and confirm the <code>204</code> response and that the run carries on. Check whether <code>/vco/api</code> is still the base path on 9.1 (the 9.1 API reference lists the paths relative to it).</Verify>
+The call returns `204 No Content` when the answer is accepted, and the run carries on at once: tested on 9.1.1, both with an approval and with a rejection. A `DELETE` on the same address cancels the interaction. Chapter 7 shows how to get a token and find workflow and run IDs.
 
 **Approvals in VCF Automation.** VCF Automation has its own approval policies for catalog requests. They're separate from user interactions and answered in VCF Automation, not in the Orchestrator Client. Use an approval policy when the question is "may this person order this item?", and a user interaction when a step in the middle of a workflow needs a decision. Chapter 8 covers the VCF Automation side.
 

@@ -68,12 +68,12 @@ Lab: VCF 9.1, Orchestrator 9.1.1. Save PNGs at roughly 1400 px wide, crop to the
 | 3.24 | `ch03/fig-3-24.png` | **Activity > Workflow Runs** filtered on **Pause until an hour**: one run **Waiting**, **Logs** tab with *Waiting until …* | Captured 2026-11-20 |
 | 3.25 | `ch03/fig-3-25.png` | **Schema** tab of **Wait for a signal**: **Set the deadline**, **Wait for custom event** selected, inputs `eventName`, `endDate`, `isExternalEvent`, output `success` → `signalled` | — |
 | 3.26 | `ch03/fig-3-26.png` | **Activity > Workflow Runs**: completed **Send a signal** run and the **Wait for a signal** run it released; **Variables** tab with `eventName` = `vcfguide-signal-test`, `signalled` = `true` | — |
-| 3.27 | `ch03/fig-3-27.png` | **Schema** tab of **Start a VM description**: **Asynchronous workflow** element calling **Describe a VM** selected, `vm` under **Inputs**, `describeToken` under **Output Options**; **Report the token** | Asynchronous workflow element |
+| 3.27 | `ch03/fig-3-27.png` | **Schema** tab of **Start a VM description**: **Asynchronous element** calling **Describe a VM** selected, `vm` under **Inputs**, `describeToken` under **Output Options**; **Report the token** | Captured 2026-11-30 |
 | 3.28 | `ch03/fig-3-28.png` | **Variables** tab of **Describe VMs in parallel**: `describeWorkflow` = **Describe a VM**, `timeoutSeconds` = `300`, `tokens` (`Array/WorkflowToken`) | — |
 | 3.29 | `ch03/fig-3-29.png` | **Activity > Workflow Runs**: one **Describe VMs in parallel** run and three **Describe a VM** runs started within a second of each other | Captured 2026-11-29 |
-| 3.30 | `ch03/fig-3-30.png` | **Schema** tab of **Approve a VM description**, **Ask for approval** selected: `timeout.date` bound to `approvalDeadline`, `security.*` inputs unbound, `approved` and `approverComment` as form inputs | Java client User Interaction External inputs tab |
-| 3.31 | `ch03/fig-3-31.png` | Full schema of **Approve a VM description**: **Set the deadline**, **Ask for approval**, **Approved?** with **Describe a VM** (true) and **Log the rejection** (false), red dashed exception arrow to **Log the timeout** | User interaction schema |
-| 3.32 | `ch03/fig-3-32.png` | **Activity > Waiting for Input** with one **Approve a VM description** entry, answer form open: **Approve this request** selected, **Reason** = `Lab test`, **Answer** button | Java client answer dialog |
+| 3.30 | `ch03/fig-3-30.png` | **Schema** tab of **Approve a VM description**, **Ask for approval** selected: `timeout.date` bound to `approvalDeadline`, `security.*` inputs unbound, `approved` and `approverComment` as form inputs | Captured 2026-11-30 |
+| 3.31 | `ch03/fig-3-31.png` | Full schema of **Approve a VM description**: **Set the deadline**, **Ask for approval**, **Approved?** with **Describe a VM** (true) and **Log the rejection** (false), red dashed exception arrow to **Log the timeout** | Captured 2026-11-30 |
+| 3.32 | `ch03/fig-3-32.png` | **Activity > Waiting for Input** with one **Approve a VM description** entry, answer form open: **Approve this request** selected, **Reason** = `Lab test`, **Answer** button | Captured 2026-11-30 |
 
 ## Chapter 4
 

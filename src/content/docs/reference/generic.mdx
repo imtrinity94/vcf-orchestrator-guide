@@ -4,6 +4,7 @@ description: The 17 Generic elements of the workflow editor's palette, one short
 sidebar:
   label: Generic
   order: 1
+added: 2026-11-30
 ---
 import El from '../../../components/El.astro';
 import Figure from '../../../components/Figure.astro';
@@ -34,13 +35,17 @@ Used in [3.3 Decisions, switches, and loops](../../chapter-3/recipes/03-decision
 
 <El icon="decision-activity" name="Decision activity" />
 
-A decision whose answer comes from another workflow. It runs that workflow, reads one of its boolean outputs, and branches on it. Use it when the same yes-or-no check is shared by several workflows.
+A decision whose answer comes from a workflow or an action. Under **Select Activity** you pick one; the element runs it, and under **Decision** you pick one of its outputs and the value that means *true*, such as **isOn** **is true**. Use it when the same yes-or-no check is shared by several workflows.
+
+<Figure n="R.3" src="screenshots/reference/fig-r-16.png" caption="Describe a VM if it is on: a decision activity that runs Is a VM powered on, and a workflow note." alt="Canvas of Describe a VM if it is on: Start, Is it on? (decision activity), Describe it to End along the top; a red dashed arrow down to Explain the skip and its own End; a yellow note beside the lower path reads A powered-off VM is skipped, not failed: the run still completes. Is it on? is selected: Inputs vm bound to vm; Decision: If isOn is true." />
+
+The lab workflow **Is a VM powered on** has one output, `isOn`, and nothing else; **Describe a VM if it is on** reuses it. After a reload, **Select Activity** can show *Select workflow or action* even though it's set; the inputs and the decision below it show what it runs.
 
 <El icon="switch" name="Switch" />
 
 Picks one of several paths. On the **Cases** tab, each case compares a variable with a value; the first match wins, and **By default go to** catches everything else. Use it instead of a chain of decisions.
 
-<Figure n="R.3" src="screenshots/reference/fig-r-10.png" caption="Which state?, a switch with one case and a default path." alt="Which state? selected. Cases tab: If powerState equals poweredOn then go to item4: Describe a VM; By default go to item5: Explain the skip; an Add new switch case button above." />
+<Figure n="R.4" src="screenshots/reference/fig-r-10.png" caption="Which state?, a switch with one case and a default path." alt="Which state? selected. Cases tab: If powerState equals poweredOn then go to item4: Describe a VM; By default go to item5: Explain the skip; an Add new switch case button above." />
 
 Used in [3.3 Decisions, switches, and loops](../../chapter-3/recipes/03-decisions-switches-loops/).
 
@@ -58,31 +63,43 @@ Runs another workflow and waits for it to finish. Its inputs and outputs map ont
 
 Runs a workflow once for every item in an array, one after another. **For each item in array** picks the array; inputs bound with a `*` in front, like `*vm`, take one item per run, and outputs bound the same way collect one result per run. Turn on **Iteration error handler** to carry on when one run fails.
 
-<Figure n="R.4" src="screenshots/reference/fig-r-8.png" caption="The foreach element of Describe several VMs, running Describe a VM once per VM." alt="Describe a VM selected on the canvas of Describe several VMs; item1: Foreach element. For each item in array: vm. Workflow: Describe a VM. Input vm (VC:VirtualMachine) bound to *vm; output summary (Array/string) bound to summary; Iteration error handler switched off." />
+<Figure n="R.5" src="screenshots/reference/fig-r-8.png" caption="The foreach element of Describe several VMs, running Describe a VM once per VM." alt="Describe a VM selected on the canvas of Describe several VMs; item1: Foreach element. For each item in array: vm. Workflow: Describe a VM. Input vm (VC:VirtualMachine) bound to *vm; output summary (Array/string) bound to summary; Iteration error handler switched off." />
 
 Used in [3.3 Decisions, switches, and loops](../../chapter-3/recipes/03-decisions-switches-loops/).
 
 <El icon="asynchronous-element" name="Asynchronous element" />
 
-Starts a workflow and carries on without waiting. It returns a `WorkflowToken`, which you can use later to check the run or wait for it.
+Starts a workflow and carries on without waiting. Its one output, under **Options** > **Output Options**, is `wfToken`, a `WorkflowToken` you can use later to check the run or wait for it. The element takes the name of the workflow it calls.
+
+<Figure n="R.6" src="screenshots/ch03/fig-3-27.png" caption="Start a VM description: an asynchronous element that starts Describe a VM and binds its token." alt="Start a VM description: Start, Describe a VM (asynchronous element), Report the token, End. Output Options: wfToken (WorkflowToken) bound to describeToken. Inputs: vm bound to vm." />
 
 Used in [3.8 Asynchronous and nested workflows](../../chapter-3/recipes/08-async-and-nested/).
 
 <El icon="nested-workflows" name="Nested workflows" />
 
-Starts several workflows at the same time and waits until all of them have finished. Use it when the steps don't depend on each other, such as preparing three VMs at once.
+Starts several workflows at the same time and waits until all of them have finished. Click **Add workflow** once per child, pick the workflow, and bind its inputs and outputs under its own **Workflow** row. Use it when the steps don't depend on each other, such as preparing three VMs at once.
+
+<Figure n="R.7" src="screenshots/reference/fig-r-13.png" caption="Describe two VMs at once: one nested workflows element runs Describe a VM twice, for firstVm and secondVm." alt="Canvas of Describe two VMs at once: Start, Describe both (nested workflows), Report, End. Describe both is selected; Add workflow button; the first Workflow row, Describe a VM, is expanded: input vm bound to firstVm, output summary bound to firstSummary; a second Describe a VM row below." />
+
+Run it on two VMs and **Report** logs both summaries, such as *rockylinux9: poweredOn, 1 vCPU, 2048 MB* and *testvm01: poweredOff, 2 vCPU, 4096 MB*.
 
 Used in [3.8 Asynchronous and nested workflows](../../chapter-3/recipes/08-async-and-nested/).
 
 <El icon="schedule-workflow" name="Schedule workflow" />
 
-Creates a scheduled task that runs a workflow later, at a date you pass in. The current run doesn't wait. The scheduled run shows up under **Activity** > **Scheduled**, and runs once; for a repeating schedule, see the recipe below.
+Creates a scheduled task that runs a workflow once, later. Under **Options**, bind the input `workflowScheduleDate` to a `Date`; the output `scheduledTask` is the `Task` it created. The current run doesn't wait. The scheduled run shows up under **Activity** > **Scheduled**; for a repeating schedule, see the recipe below.
+
+<Figure n="R.8" src="screenshots/reference/fig-r-14.png" caption="Describe a VM later: a schedule workflow element, with the date bound to runAt." alt="Canvas of Describe a VM later: Start, Schedule the description (schedule workflow element), Report, End. Options: workflowScheduleDate (Date) bound to runAt; scheduledTask (Task) bound to scheduledTask. Workflow: Select workflow. Inputs: vm bound to vm." />
+
+In the lab, a run with `runAt` set five minutes ahead completes in under a second, and `Describe a VM` runs on its own at the set time. As with the asynchronous element, the **Workflow** box can show *Select workflow* after a reload; the element's inputs show what it calls.
 
 Related: [7.7 Scheduling workflows](../../chapter-7/recipes/07-scheduling/).
 
 <El icon="user-interaction" name="User interaction" />
 
-Pauses the run and asks a person for input, such as an approval. The question appears under **Activity** > **Waiting for Input**. Set who may answer and a timeout date, or the run can wait forever. When the timeout passes, the element fails, so give it an exception path.
+Pauses the run and asks a person for input, such as an approval. Under **Options**, `timeout.date` sets a deadline and the `security.*` inputs say who may answer. Under **Form Inputs**, list the variables the person fills in; the workflow gets an extra tab, named after the element, where you lay out their form. The question appears under **Activity** > **Waiting for Input**. Without a deadline the run can wait forever; when the deadline passes, the element fails, so give it an exception path.
+
+<Figure n="R.9" src="screenshots/ch03/fig-3-30.png" caption="Ask for approval, the user interaction of recipe 3.9." alt="Ask for approval selected in Approve a VM description. Options: security.group (LdapGroup), security.assignees (Array/LdapUser), security.assignee.groups (Array/LdapGroup) unbound, timeout.date bound to approvalDeadline. Form Inputs: approved (boolean) and approverComment (string), and an Edit Input Form button." />
 
 Used in [3.9 User interactions and approvals](../../chapter-3/recipes/09-user-interactions/).
 
@@ -90,7 +107,7 @@ Used in [3.9 User interactions and approvals](../../chapter-3/recipes/09-user-in
 
 Pauses the run until the date in its `timer.date` input. While it waits, the run is stored in the database and uses no thread, so it can safely wait for days.
 
-<Figure n="R.5" src="screenshots/reference/fig-r-9.png" caption="The waiting timer of Pause until an hour, with timer.date bound to wakeDate." alt="Waiting timer selected between Work out the wake-up time and Carry on. Inputs: timer.date of type Date bound to wakeDate." />
+<Figure n="R.10" src="screenshots/reference/fig-r-9.png" caption="The waiting timer of Pause until an hour, with timer.date bound to wakeDate." alt="Waiting timer selected between Work out the wake-up time and Carry on. Inputs: timer.date of type Date bound to wakeDate." />
 
 Used in [3.7 Waiting tasks and custom events](../../chapter-3/recipes/07-waiting-and-events/).
 
@@ -108,7 +125,7 @@ Ends the run successfully. A workflow can have several, one at the end of each p
 
 Ends the run as failed. It is the end element with **End mode** set to **Error, throw an exception**; the message comes from the variable under **Exception handling**. Put it at the end of an error path so callers can see what went wrong.
 
-<Figure n="R.6" src="screenshots/reference/fig-r-7.png" caption="The Throw exception element of Wait for a web page." alt="Throw exception element selected after Try again?. Details: End mode Error, throw an exception; Exception handling: Output exception binding errorMessage." />
+<Figure n="R.11" src="screenshots/reference/fig-r-7.png" caption="The Throw exception element of Wait for a web page." alt="Throw exception element selected after Try again?. Details: End mode Error, throw an exception; Exception handling: Output exception binding errorMessage." />
 
 Used in [3.4 Handling errors and exceptions](../../chapter-3/recipes/04-handling-errors/).
 
@@ -116,10 +133,10 @@ Used in [3.4 Handling errors and exceptions](../../chapter-3/recipes/04-handling
 
 Catches any error that no element handles itself. It sits apart from the main path, starts its own short path, such as logging or cleaning up, and then ends the run. A workflow can have one.
 
-<Figure n="R.7" src="screenshots/reference/fig-r-11.png" caption="Find a VM by name: an exception path for one element, and a default error handler for the rest." alt="Canvas of Find a VM by name: Find the VM to End along the top; a red dashed arrow from Find the VM down to Explain the failure and a Throw exception element; at the bottom, a default error handler (a diamond with a red X) leading to Log unexpected error and a second Throw exception element." />
+<Figure n="R.12" src="screenshots/reference/fig-r-11.png" caption="Find a VM by name: an exception path for one element, and a default error handler for the rest." alt="Canvas of Find a VM by name: Find the VM to End along the top; a red dashed arrow from Find the VM down to Explain the failure and a Throw exception element; at the bottom, a default error handler (a diamond with a red X) leading to Log unexpected error and a second Throw exception element." />
 
 Used in [3.4 Handling errors and exceptions](../../chapter-3/recipes/04-handling-errors/).
 
 <El icon="workflow-note" name="Workflow note" />
 
-A coloured box for comments on the canvas. It does nothing at run time. Use it to label groups of elements so the next person understands the schema at a glance.
+A coloured box for comments on the canvas. It does nothing at run time. Drag it onto an empty part of the canvas and double-click it to type. Use it to label groups of elements so the next person understands the schema at a glance, like the note in figure R.3.

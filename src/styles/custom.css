@@ -229,3 +229,15 @@ body:has(.home-hero) .content-panel:first-of-type:has(h1#_top) { display: none; 
 .ob-elgrid a { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.6rem; border: 1px solid var(--sl-color-gray-5); border-radius: 8px; text-decoration: none; color: var(--sl-color-white); font-size: 0.88rem; line-height: 1.2; transition: border-color 0.15s; }
 .ob-elgrid a:hover { border-color: var(--sl-color-accent); }
 .ob-elgrid img { width: 32px; height: 32px; flex: none; border-radius: 5px; }
+
+/* "New" pill for recently added content (rule: src/lib/new-content.ts) */
+.ob-new {
+  display: inline-block; vertical-align: middle;
+  font-family: var(--sl-font-mono); font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.04em; text-transform: uppercase; line-height: 1;
+  padding: 0.3em 0.55em; border-radius: 999px;
+  color: var(--sl-color-green-high); background: var(--sl-color-green-low);
+  border: 1px solid var(--sl-color-green);
+}
+.ob-new-title { font-size: 0.8rem; }
+.sl-markdown-content :is(h2, h3) .ob-new { margin-left: 0.5rem; }

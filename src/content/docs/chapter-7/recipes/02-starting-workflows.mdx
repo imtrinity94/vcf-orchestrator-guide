@@ -251,7 +251,7 @@ A plug-in object is passed by reference: its type, and the ID the plug-in gives 
 
 **Start by name in a pipeline.** A workflow's ID never changes, even when it moves between folders or servers by package or Git (recipe 6.4). Its name can. Pipelines should keep the ID. A script that people run by hand can look the ID up by name first (recipe 7.1, step 6), but should stop if it finds more than one match.
 
-**From inside Orchestrator.** One workflow starting another on the same server doesn't need the API. Use `Workflow.execute` or an asynchronous workflow element (recipe 3.8). To start a workflow on a different Orchestrator, a **nested workflows** element can target a remote server, or an action can call that server's API with the HTTP-REST plug-in (recipe 5.2), exactly as `run-workflow.sh` does.
+**From inside Orchestrator.** One workflow starting another on the same server doesn't need the API. Use `Workflow.execute` or an asynchronous element (recipe 3.8). To start a workflow on a different Orchestrator, a **nested workflows** element can target a remote server, or an action can call that server's API with the HTTP-REST plug-in (recipe 5.2), exactly as `run-workflow.sh` does.
 
 </Recipe>
 

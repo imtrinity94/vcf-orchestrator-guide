@@ -54,6 +54,10 @@ Orchestrator JavaScript samples are plain ES5.1.
 
 Pushing to `main` deploys the site via GitHub Actions.
 
+### Marking new content
+
+Give every new page an `added:` date in its frontmatter (`added: 2026-11-30`). For a new section inside an older page, put `<New since="2026-11-30" />` in its heading (import it from `src/components/New.astro`). A **New** pill then shows in the sidebar and by the title. It disappears after 10 days, or as soon as a page with a later `added:` date is published. The rule is in `src/lib/new-content.ts`, and the site rebuilds daily so the pills expire on time.
+
 ## Licence
 
 Text: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Code samples: MIT. Not affiliated with or endorsed by Broadcom.

@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 0.6.0 — 2026-11-30
+
+- **New badges.** Pages carry an `added:` date. The sidebar, its group and the page title show a **New** pill while the page is less than 10 days old and no newer page has been published since. `<New since="…" />` does the same for a new section inside an older page. The site now rebuilds daily so the pills expire on time.
+- Schema element reference, Generic page: real lab examples and screenshots for **Decision activity** (it can run a workflow *or an action*), **Asynchronous element**, **Nested workflows**, **Schedule workflow**, **User interaction** and **Workflow note**. Figures renumbered in page order (R.1–R.12 Generic, R.13–R.16 Basic, Log and Network).
+- Recipe 3.8: fig 3.27 captured; 9.1.1 names verified: **Asynchronous element**, **Options** > **Output Options** with `wfToken`; `workflowScheduleDate` and `scheduledTask` for Schedule workflow.
+- Recipe 3.9: figs 3.30–3.32 captured; the approval, rejection and timeout paths tested on 9.1.1, the REST answer call too (`204`). Steps now match 9.1.1: **Options**, **Form Inputs** with **+**, the element's own form tab, **Constraints** > **Required**; a timed-out interaction ends **Completed** with *Timeout on signal*.
+- Lab: new sample workflows *Describe two VMs at once*, *Describe a VM later*, *Is a VM powered on*, *Describe a VM if it is on* (Reference) and *Approve a VM description* (Chapter 3), all 1.0.0.
+
 ## 0.5.0 — 2026-11-30
 
 - New **Learning path** page: from a Hello World action to an end-to-end VCF Automation subscription, with the integration use cases (resource and deployment actions, subscriptions, dynamic values, form extensibility, custom resources, XaaS) for VCF Automation 9.

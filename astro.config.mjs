@@ -23,6 +23,7 @@ export default defineConfig({
       ],
       customCss: ['./src/styles/custom.css'],
       components: { PageTitle: './src/components/PageTitle.astro' },
+      routeMiddleware: './src/routeData.ts',
       head: [
         { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
         { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: true } },
