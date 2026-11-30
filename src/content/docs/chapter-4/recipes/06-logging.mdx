@@ -4,6 +4,7 @@ description: Recipe 4.6 — log at the right level, choose between run logs and 
 sidebar:
   label: 4.6 Logging from scripts
   order: 6
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -125,12 +126,11 @@ Keep the `[source] message` format there too, so that one search finds the lines
 
 **Change the log levels**
 
-10. As an administrator, open **System Settings** > **Log Configuration**. Set the **Scripting log level** to `DEBUG` while you investigate, and back to `INFO` when you're done. The same setting is available from the appliance shell with `vracli vro logs configure` (recipe 1.8).
+10. As an administrator, open **System Settings** and click **Open** on the **Log Configuration** card. The page has **Server log level**, **Scripting log level**, **Scripting log max file count** and **Scripting log max size (MB)** (in the lab, `5` files of `20` MB). Set the **Scripting log level** to `DEBUG` while you investigate, and back to `INFO` when you're done. The lab in figure 4.18 had both levels at `ALL`, the most detailed, which is fine for a lab and too noisy for production. The same setting is available from the appliance shell with `vracli vro logs configure` (recipe 1.8).
 
-<Figure n="4.18" caption="The server and scripting log levels."
-  capture="<b>System Settings</b> > <b>Log Configuration</b> on 9.1.1: server log level and scripting log level drop-downs, both <code>INFO</code>, and any log rotation settings on the page." />
-
-<Verify>Confirm that 9.1.1 has <b>System Settings</b> > <b>Log Configuration</b> (Broadcom documents it for 8.18), the labels on the page, and whether it offers log rotation settings as well as levels.</Verify>
+<Figure n="4.18" added="2026-12-01" caption="The server and scripting log levels, and the rotation of the scripting log."
+  src="screenshots/ch04/fig-4-18.png"
+  alt="System Settings, Log Configuration page: Configure logging and log rotation parameters. Edit server log settings and built-in logging agent using the vracli command line tool. Server log level ALL, Scripting log level ALL, Scripting log max file count 5, Scripting log max size (MB) 20, Save and Cancel." />
 
 **Follow the scripting log on the appliance**
 
