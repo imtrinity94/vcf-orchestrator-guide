@@ -1,0 +1,100 @@
+---
+title: Learning path
+description: Build up Orchestrator from a Hello World action to an end-to-end VCF Automation subscription, one small step at a time.
+---
+import Recipe from '../../components/Recipe.astro';
+
+The recipes in this book are grouped by topic. If you're starting from nothing, that's not the order you learn in. This page puts them in learning order, one small step at a time. Each step says what you build and which recipe covers it in depth. Do the steps in order: each one uses what the previous step made.
+
+You only need two things before step 1: an Orchestrator you can log in to with a role that can create content (chapter 1), and a vCenter registered with it (recipe 1.9).
+
+## Part 1: the four building blocks
+
+Everything in Orchestrator is made from four kinds of objects: **actions**, **resource elements**, **configuration elements**, and **workflows**. Learn these first.
+
+### Step 1: Hello World, as an action
+
+An action is a small, reusable piece of script with typed inputs and one return value.
+
+1. Go to **Library** > **Actions** and click **New Action**.
+2. Name it `sayHello`, and type the module `com.vcfguide.start`. Click **Create**.
+3. On the **Script** tab, add an input `name` of type `string`, and set the **Return type** to `string`.
+4. Enter this script and click **Save**:
+
+```javascript title="com.vcfguide.start/sayHello"
+// Returns a greeting and writes it to the log.
+if (!name) {
+    throw "name is required";
+}
+var greeting = "Hello, " + name + "!";
+System.log(greeting);
+return greeting;
+```
+
+5. Click **Run**, enter `World`, and run it. The **Last Run Details** panel shows the result `Hello, World!` on **Result / Inputs**, and the same line on **Logs**.
+
+The script is plain JavaScript as of 2011 (ES5): `var`, `function`, and string concatenation. Recipe 4.1 explains why.
+
+Go deeper: [4.2 Writing and reusing actions](../chapter-4/recipes/02-actions/).
+
+### Step 2: a resource element
+
+A resource element is a file stored inside Orchestrator: a text template, a script, an image, a JSON document. Workflows read it at run time, so you can change the file without touching code.
+
+Create a text file `hello-template.txt` with the line `Hello, {{name}}! Today is {{day}}.`, import it under **Assets** > **Resources**, then read it from a script with `getContentAsMimeAttachment().content` and replace the placeholders.
+
+Go deeper: [7.6 Resource elements](../chapter-7/recipes/06-resource-elements/).
+
+### Step 3: a configuration element
+
+A configuration element is a named set of typed values, such as a default greeting, a host name, or a password, kept outside the code. Each environment (lab, test, production) gets its own values, and the code stays the same.
+
+Create an element `vcfguide-start-settings` under **Assets** > **Configurations** with one variable `defaultName` (`string`) = `World`. Then read it from a script with `getAttributeWithKey("defaultName").value`.
+
+Go deeper: [4.7 Working with configuration elements in code](../chapter-4/recipes/07-configuration-elements/).
+
+### Step 4: finding your way around the scripting API
+
+You've already used three objects of the scripting API: `System`, `ResourceElement`, and `ConfigurationElement`. Every plug-in adds more. The **API Explorer** (in the client, and in the script editor) lists every type, method, and attribute, with its parameters and return type. Learn to look a method up before you guess.
+
+Go deeper: [4.1 JavaScript in Orchestrator](../chapter-4/recipes/01-rhino-engine/).
+
+### Step 5: a workflow, with inputs, outputs, and variables
+
+Now put the pieces into a workflow. Make **Hello from settings**: an optional input `name`, an output `greeting`, and a variable `settings` (type `ConfigurationElement`) bound to `vcfguide-start-settings`. One scriptable task falls back to `defaultName` when no name is given, then calls `sayHello`.
+
+This is where the three kinds of slots matter: **inputs** come from whoever starts the run, **outputs** go back to them, and **variables** carry values between the steps inside. A variable can also be bound to a configuration element, so the value comes from there.
+
+Go deeper: [3.1 Workflow basics](../chapter-3/recipes/01-workflow-basics/) and [3.2 Scriptable tasks and the schema canvas](../chapter-3/recipes/02-scriptable-tasks/).
+
+## Part 2: reaching other systems
+
+### Step 6: plug-ins and the inventory
+
+Plug-ins connect Orchestrator to other systems. Each one adds scripting types, an inventory tree of live objects, and a library of ready-made workflows. You add a system to the inventory by running one of those library workflows: **Add a vCenter Server instance**, **Add an Active Directory server**, **Add a PowerShell host**, **Add a REST host**. Each takes the connection details and stores them in the plug-in.
+
+Go deeper: [5.1 How plug-ins work](../chapter-5/recipes/01-how-plug-ins-work/), [1.9 Registering your first vCenter](../chapter-1/recipes/09-register-vcenter/), [5.2 REST hosts](../chapter-5/recipes/02-rest-hosts/), and [5.8 Active Directory](../chapter-5/recipes/08-active-directory/).
+
+### Step 7: an action environment
+
+When JavaScript isn't enough, write the action in Python, Node.js, or PowerShell. An action environment adds the packages that code needs, such as a PyPI package or an npm module.
+
+Go deeper: [4.3 Python actions and environments](../chapter-4/recipes/03-python-actions/) and [4.4 Node.js actions](../chapter-4/recipes/04-nodejs-actions/).
+
+## Part 3: Orchestrator and VCF Automation
+
+### Step 8: why the two belong together
+
+VCF Automation decides *what* gets deployed and who may ask for it. Orchestrator does the work around it that no template can: naming, registering, approving, and telling other systems. The use cases for this section are still being added.
+
+Go deeper: the introduction to [chapter 8](../chapter-8/).
+
+### Step 9: an end-to-end subscription
+
+Tie it all together: an extensibility subscription in VCF Automation calls a workflow at the right moment in a deployment, the workflow reads the event payload, uses an action, a configuration element, and a plug-in, and hands values back to the deployment.
+
+Go deeper: [8.5 Extensibility subscriptions](../chapter-8/recipes/05-extensibility-subscriptions/) and [8.6 Workflows as catalog items](../chapter-8/recipes/06-workflows-as-catalog-items/).
+
+## Part 4: every schema element
+
+When you're comfortable with the steps above, the schema element reference walks through every element you can drop on the canvas, one at a time, with a small working example. It's coming soon.

@@ -41,7 +41,7 @@ export default defineConfig({
       lastUpdated: true,
       editLink: { baseUrl: 'https://github.com/imtrinity94/vcf-orchestrator-guide/edit/main/' },
       sidebar: [
-        { label: 'Start here', items: [{ label: 'About this book', slug: 'about' }, { label: 'How to read it', slug: 'how-to-read' }] },
+        { label: 'Start here', items: [{ label: 'About this book', slug: 'about' }, { label: 'How to read it', slug: 'how-to-read' }, { label: 'Learning path', slug: 'learning-path' }] },
         {
           label: '1. Getting Orchestrator running',
           items: [
