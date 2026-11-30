@@ -17,15 +17,16 @@ function dayOf(d: Date | string): number {
   return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 }
 
-/** The newest `added` date across all pages, as a UTC day timestamp. */
+/** The newest `added` or `updated` date across all pages, as a UTC day timestamp. */
 export async function latestAdded(): Promise<number | null> {
   if (latestCache !== undefined) return latestCache;
   const docs = await getCollection('docs');
   let latest: number | null = null;
   for (const doc of docs) {
-    const added = (doc.data as { added?: Date }).added;
-    if (added) {
-      const day = dayOf(added);
+    const data = doc.data as { added?: Date; updated?: Date };
+    for (const d of [data.added, data.updated]) {
+      if (!d) continue;
+      const day = dayOf(d);
       if (latest === null || day > latest) latest = day;
     }
   }

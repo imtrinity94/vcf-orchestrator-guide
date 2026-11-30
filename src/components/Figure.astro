@@ -1,7 +1,10 @@
 ---
 // A numbered figure. Without `src` it renders a capture slot describing the screenshot still to be taken.
-interface Props { n: string; caption: string; src?: string; alt?: string; capture?: string }
-const { n, caption, src, alt, capture } = Astro.props;
+// `added` (YYYY-MM-DD) shows a New pill in the caption while the figure is new (src/lib/new-content.ts).
+import { isNew } from '../lib/new-content';
+interface Props { n: string; caption: string; src?: string; alt?: string; capture?: string; added?: string }
+const { n, caption, src, alt, capture, added } = Astro.props;
+const fresh = await isNew(added);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const url = src ? `${base}/${src.replace(/^\//, '')}` : null;
 ---
@@ -15,5 +18,5 @@ const url = src ? `${base}/${src.replace(/^\//, '')}` : null;
       <p class="ob-shot-what" set:html={capture ?? caption} />
     </div>
   )}
-  <figcaption><b>Figure {n}.</b> {caption}</figcaption>
+  <figcaption><b>Figure {n}.</b> {caption}{fresh && <> <span class="ob-new">New</span></>}</figcaption>
 </figure>

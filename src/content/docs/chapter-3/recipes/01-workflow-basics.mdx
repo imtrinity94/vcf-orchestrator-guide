@@ -4,11 +4,13 @@ description: Recipe 3.1 — build a small workflow from scratch and see how inpu
 sidebar:
   label: 3.1 Workflow basics
   order: 1
+updated: 2026-11-30
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
+import New from '../../../../components/New.astro';
 
 A workflow holds data in three kinds of slot. **Inputs** are what the person or system running it supplies. **Outputs** are what it hands back when it finishes. **Variables** are its working memory in between. Each step in the schema reads some of these slots and writes others. Once that idea clicks, every other recipe in this chapter is a variation on it.
 
@@ -106,6 +108,8 @@ Inside a script, each bound slot appears as a plain JavaScript variable with the
 The types matter. A binding only joins slots of compatible types, and the type decides what the run form offers. A `VC:VirtualMachine` input gets an inventory picker, while a `string` would get a text box. The `VC:` types come from the vSphere plug-in you configured in recipe 1.9.
 
 Every token's slots are saved to Orchestrator's database after each step. That's what makes the **Variables** tab of a finished run useful for troubleshooting, and it's what lets a long workflow survive a restart and carry on where it stopped.
+
+**Each element is a checkpoint** <New since="2026-11-30" />. If the server stops in the middle of a run, the run carries on from the element that was running, and that element starts again from its first line. There are no transactions and no rollback: whatever the element changed before the stop stays changed. Two things follow. Keep slots to simple values that can be saved, such as strings, numbers, `Properties`, inventory objects or a JSON string. And make each element safe to run twice: check before you create. A loop of elements on the canvas resumes at the item it was on; a loop inside one script starts again from the first item. Recipe 4.8 has more on both.
 
 <ThenNow
   then="Edit workflows in the Java client. Workflow variables are called <b>attributes</b>, and you bind each element on its <b>IN</b> and <b>OUT</b> tabs, or by dragging lines in the <b>Visual Binding</b> tab."

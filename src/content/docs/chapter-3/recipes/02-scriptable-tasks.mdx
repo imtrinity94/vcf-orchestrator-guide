@@ -4,11 +4,13 @@ description: Recipe 3.2 — drag, link, and arrange elements on the schema canva
 sidebar:
   label: 3.2 Scriptable tasks and the canvas
   order: 2
+updated: 2026-11-30
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
+import New from '../../../../components/New.astro';
 
 The schema canvas is where you'll spend most of your time in Orchestrator. Recipe 3.1 dropped two scriptable tasks onto it. This recipe goes further: you write a small reusable **action**, call it from a workflow with an **action element**, promote its parameters with one click, and process its result in a scriptable task. Along the way you'll learn the canvas moves you need every day.
 
@@ -140,13 +142,13 @@ var vms = System.getModule("com.vcfguide.chapter3").findVmsByName("^vc");
 var vms = VcPlugin.getAllVirtualMachines(null, "xpath:name[starts-with(., 'vc')]");
 ```
 
-<Verify>Test the XPath form of <code>VcPlugin.getAllVirtualMachines</code> on 9.1.1, including which XPath functions it supports.</Verify>
+The filter is XPath 1.0 over each object's properties. Tested on 9.1.1 against the lab's VMs: `name='testvm01'`, `name[starts-with(.,'testvm')]`, `name[contains(.,'linux')]` and `name[translate(.,'TESTVM','testvm')='testvm01']` (a case-insensitive match) all work. XPath 2.0 functions such as `matches` don't: they return no VMs and no error, so a typo in a filter looks like an empty inventory.
 
 **Keyboard and mouse.** Select several elements by dragging a box around them on an empty part of the canvas. Copy and paste works within a workflow and between workflows, which is quicker than re-creating a scriptable task with its bindings.
 
-**Validate before you save.** The editor's **Validate** button checks for unbound parameters, unreachable elements, and missing end elements. Fix what it reports before you run the workflow.
+**Validate before you save.** The **Validate** button at the top of the editor checks for unbound parameters, unreachable elements and missing end elements. Saving validates too: when something is wrong, 9.1.1 shows *Validation is not successful. Are you sure you want to continue?* with **View details** and **Continue anyway**. Saving anyway is fine while you build, but fix what it reports before you run the workflow. Recipe 3.10 covers **Validate**, **Find usages** and **Find dependencies**.
 
-<Verify>Confirm that the 9.1.1 workflow editor has a <b>Validate</b> button, and whether it validates automatically on save.</Verify>
+**Business status** <New since="2026-11-30" />. Every element has a **Business status** box on its **Details** section (on by default). Type a short label, such as *Waiting for vCenter*, and a run shows it while it's on that element, which tells someone watching a long run where it is in plain words.
 
 </Recipe>
 

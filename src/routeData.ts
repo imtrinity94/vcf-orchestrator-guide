@@ -1,52 +1,56 @@
-// Adds a "New" badge to sidebar links (and their groups) for pages whose
-// `added` date is still new. The rule lives in src/lib/new-content.ts.
+// Adds "New" / "Updated" badges to sidebar links (and their groups) for pages whose
+// `added` / `updated` date is still new. The rule lives in src/lib/new-content.ts.
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { getCollection } from 'astro:content';
 import { isNew } from './lib/new-content';
 
+type Badge = { text: string; variant: string };
 type Entry = {
   type: 'link' | 'group';
   href?: string;
-  badge?: { text: string; variant: string } | undefined;
+  badge?: Badge | undefined;
   entries?: Entry[];
 };
 
-let newHrefs: Set<string> | undefined;
+const NEW: Badge = { text: 'New', variant: 'success' };
+const UPDATED: Badge = { text: 'Updated', variant: 'note' };
 
-async function collectNewHrefs(base: string): Promise<Set<string>> {
-  if (newHrefs) return newHrefs;
-  const set = new Set<string>();
+let badges: Map<string, Badge> | undefined;
+
+async function collect(base: string): Promise<Map<string, Badge>> {
+  if (badges) return badges;
+  const map = new Map<string, Badge>();
   for (const doc of await getCollection('docs')) {
-    if (await isNew((doc.data as { added?: Date }).added)) {
-      const path = doc.id === 'index' ? '' : `${doc.id}/`;
-      set.add(`${base}/${path}`);
-    }
+    const data = doc.data as { added?: Date; updated?: Date };
+    const href = `${base}/${doc.id === 'index' ? '' : `${doc.id}/`}`;
+    if (await isNew(data.added)) map.set(href, NEW);
+    else if (await isNew(data.updated)) map.set(href, UPDATED);
   }
-  newHrefs = set;
-  return set;
+  badges = map;
+  return map;
 }
 
-const NEW_BADGE = { text: 'New', variant: 'success' };
-
-function mark(entries: Entry[], hrefs: Set<string>): boolean {
-  let any = false;
+/** Marks links; returns the strongest badge found in this list (New beats Updated). */
+function mark(entries: Entry[], map: Map<string, Badge>): Badge | undefined {
+  let best: Badge | undefined;
   for (const entry of entries) {
-    if (entry.type === 'link' && entry.href && hrefs.has(entry.href)) {
-      if (!entry.badge) entry.badge = { ...NEW_BADGE };
-      any = true;
+    let found: Badge | undefined;
+    if (entry.type === 'link' && entry.href) {
+      found = map.get(entry.href);
     } else if (entry.type === 'group' && entry.entries) {
-      if (mark(entry.entries, hrefs)) {
-        if (!entry.badge) entry.badge = { ...NEW_BADGE };
-        any = true;
-      }
+      found = mark(entry.entries, map);
+    }
+    if (found) {
+      if (!entry.badge) entry.badge = { ...found };
+      if (!best || found === NEW) best = found;
     }
   }
-  return any;
+  return best;
 }
 
 export const onRequest = defineRouteMiddleware(async (context) => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  const hrefs = await collectNewHrefs(base);
-  if (hrefs.size === 0) return;
-  mark(context.locals.starlightRoute.sidebar as unknown as Entry[], hrefs);
+  const map = await collect(base);
+  if (map.size === 0) return;
+  mark(context.locals.starlightRoute.sidebar as unknown as Entry[], map);
 });

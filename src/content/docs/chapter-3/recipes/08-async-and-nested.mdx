@@ -4,11 +4,13 @@ description: Recipe 3.8 — call one workflow from another without waiting for i
 sidebar:
   label: 3.8 Asynchronous and nested workflows
   order: 8
+updated: 2026-11-30
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
+import New from '../../../../components/New.astro';
 
 Recipe 3.3 used a foreach element to run `Describe a VM` once for each VM in a list. Each run waited for the one before it to finish. That's the safe default, and it's what the **workflow element** does too: the parent stops, the child runs, and the parent carries on with the child's outputs. When the children are slow and don't depend on each other, waiting for each in turn wastes time. Orchestrator can also start a child and carry on at once, start several children together, or set one up to run later.
 
@@ -36,7 +38,7 @@ In this recipe you start `Describe a VM` without waiting for it, then build `Des
 System.log("Started " + describeToken.name + ", state " + describeToken.state);
 ```
 
-<Figure n="3.27" caption="An asynchronous element, binding the child's token to describeToken."
+<Figure n="3.27" added="2026-11-30" caption="An asynchronous element, binding the child's token to describeToken."
   src="screenshots/ch03/fig-3-27.png"
   alt="Schema tab of Start a VM description: Start, Describe a VM (asynchronous element), Report the token, End. The element is selected. Options, Output Options: wfToken of type WorkflowToken bound to describeToken. Workflow: Select workflow. Inputs: vm of type VC:VirtualMachine bound to vm." />
 
@@ -137,13 +139,21 @@ The workflow engine runs a limited number of workflows at once on each node, and
 
 **Why not a foreach?** The foreach element is simpler: no tokens, no wait loop, and its outputs are collected for you. Use it unless running the children together really saves time, for example when each one waits on a slow vCenter task. Parallel runs also put load on the target system all at once, so don't start a hundred clones on one datastore just because you can.
 
-<Verify>Confirm that the 9.1.1 foreach element runs its iterations one after another, not in parallel.</Verify>
+On 9.1.1 the foreach element runs its iterations one after another: in the lab, each `Describe a VM` run wrote both of its log lines before the next one started, and the outputs came back in input order.
 
 **Limit how many run at once.** To describe 200 VMs in batches of 10, start ten runs, wait for them, then start the next ten. Put the start and wait scripts in a loop on the canvas, or in one scriptable task.
 
-**The library's own wait action.** The module `com.vmware.library.workflow` has an action, `waitAllWorkflowComplete`, that takes an array of tokens and waits for all of them. It saves writing the loop in step 10. Check whether it gives up after a timeout before you rely on it: if it doesn't, a child that hangs keeps the parent waiting.
+**The library's own wait action.** The module `com.vmware.library.workflow` has an action, `waitAllWorkflowComplete`, that saves writing the loop in step 10. Its input is `tokens` (`Array/WorkflowToken`) and it returns `Array/Properties`: one entry per child, in the same order, holding the child's outputs plus `__state`, and `__exception` when the child failed. A failed child doesn't make it throw, so check `__state` yourself. It checks every half second and has **no timeout**: a child that hangs keeps the parent waiting for ever. Use your own loop, as in step 10, when you need a deadline.
 
-<Verify>Check the inputs, return type, and behaviour of <code>com.vmware.library.workflow/waitAllWorkflowComplete</code> on 9.1.1, including what it does when a child fails.</Verify>
+**Ready-made library workflows** <New since="2026-11-30" />. Under **Library** > **Workflows** there are three that do this for you:
+
+| Workflow | Inputs | What it does |
+|---|---|---|
+| **Start workflows in parallel** | `wf` (`Workflow`), `parameters` (`Array/Properties`) | Starts `wf` once per entry in `parameters`, all at once, waits for them, and returns their tokens in the output `worfklowTokens` (the typo is in the product). |
+| **Start workflows in a series** | the same | Runs them one after another; output `workflowTokens`. |
+| **Run a workflow on a selection of objects** | an object type, a workflow, and either an action that finds the objects or an array of them | Runs the workflow once per vCenter object. Set `simulate` to `true` to see which objects it would pick without running anything. |
+
+Each entry of `parameters` is a `Properties` with one key per input of the child, and the values must be real objects, such as a `VC:VirtualMachine`, not their IDs. Build the array in a scriptable task, then call the library workflow with a workflow element. In the lab, three runs of `Describe a VM` took 2 seconds in a series. In parallel they all started in the same second, but the parent took 16 seconds to report back, because it checks on its children only every few seconds. So for short children, a series can finish first.
 
 **Several different workflows at once.** When the children are different workflows, a **nested workflows** element does the starting and waiting for you. Drag it onto the canvas, click **Add Workflow** for each child, and bind each one's inputs and outputs. The parent carries on when every child has finished. The element can also start workflows on another Orchestrator server, or with different credentials. For that, every input of the remote workflow must make sense on the remote server, and both servers need the same plug-ins and content.
 

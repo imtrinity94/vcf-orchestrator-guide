@@ -113,7 +113,17 @@ Used in [3.7 Waiting tasks and custom events](../../chapter-3/recipes/07-waiting
 
 <El icon="waiting-event" name="Waiting event" />
 
-Pauses the run, without a thread, until a trigger fires: for example the end of a vCenter task, made with `task.createEndOfTaskTrigger(timeout)` in a scriptable task just before it. Always give the trigger a timeout.
+Pauses the run, without a thread, until a trigger fires: for example the end of a vCenter task, made with `task.createEndOfTaskTrigger(timeout)` in a scriptable task just before it. Bind the trigger to its one input, `trigger.ref` (`Trigger`). Always give the trigger a timeout, in seconds.
+
+```javascript title="Snapshot a VM and wait — Start the snapshot"
+snapshotTask = vm.createSnapshot_Task("vcfguide-sample", "VCF Orchestrator Guide sample, removed straight away", false, false);
+// The trigger fires when the task ends, or after the timeout (seconds)
+taskTrigger = snapshotTask.createEndOfTaskTrigger(300);
+```
+
+<Figure n="R.11" src="screenshots/reference/fig-r-17.png" caption="Snapshot a VM and wait: a waiting event with trigger.ref bound to the task's trigger, and a business status." alt="Canvas of Snapshot a VM and wait: Start, Start the snapshot, Wait for the task (waiting event: an hourglass with an envelope), Report and clean up, End. Wait for the task is selected (item3: Waiting event): Business status Waiting for vCenter; Inputs: trigger.ref (Trigger) bound to taskTrigger." />
+
+While it waits, the run shows as **Waiting Signal** with the business status *Waiting for vCenter*; in the lab, a snapshot of `testvm01` took 8 seconds, and the last step removed it again.
 
 Used in [3.7 Waiting tasks and custom events](../../chapter-3/recipes/07-waiting-and-events/).
 
@@ -125,7 +135,7 @@ Ends the run successfully. A workflow can have several, one at the end of each p
 
 Ends the run as failed. It is the end element with **End mode** set to **Error, throw an exception**; the message comes from the variable under **Exception handling**. Put it at the end of an error path so callers can see what went wrong.
 
-<Figure n="R.11" src="screenshots/reference/fig-r-7.png" caption="The Throw exception element of Wait for a web page." alt="Throw exception element selected after Try again?. Details: End mode Error, throw an exception; Exception handling: Output exception binding errorMessage." />
+<Figure n="R.12" src="screenshots/reference/fig-r-7.png" caption="The Throw exception element of Wait for a web page." alt="Throw exception element selected after Try again?. Details: End mode Error, throw an exception; Exception handling: Output exception binding errorMessage." />
 
 Used in [3.4 Handling errors and exceptions](../../chapter-3/recipes/04-handling-errors/).
 
@@ -133,7 +143,7 @@ Used in [3.4 Handling errors and exceptions](../../chapter-3/recipes/04-handling
 
 Catches any error that no element handles itself. It sits apart from the main path, starts its own short path, such as logging or cleaning up, and then ends the run. A workflow can have one.
 
-<Figure n="R.12" src="screenshots/reference/fig-r-11.png" caption="Find a VM by name: an exception path for one element, and a default error handler for the rest." alt="Canvas of Find a VM by name: Find the VM to End along the top; a red dashed arrow from Find the VM down to Explain the failure and a Throw exception element; at the bottom, a default error handler (a diamond with a red X) leading to Log unexpected error and a second Throw exception element." />
+<Figure n="R.13" src="screenshots/reference/fig-r-11.png" caption="Find a VM by name: an exception path for one element, and a default error handler for the rest." alt="Canvas of Find a VM by name: Find the VM to End along the top; a red dashed arrow from Find the VM down to Explain the failure and a Throw exception element; at the bottom, a default error handler (a diamond with a red X) leading to Log unexpected error and a second Throw exception element." />
 
 Used in [3.4 Handling errors and exceptions](../../chapter-3/recipes/04-handling-errors/).
 
