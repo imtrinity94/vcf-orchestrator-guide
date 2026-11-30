@@ -1,0 +1,135 @@
+---
+title: Generic elements
+description: The 17 Generic elements of the workflow editor's palette, one short entry each, with a lab example.
+sidebar:
+  label: Generic
+  order: 1
+---
+import El from '../../../components/El.astro';
+import Figure from '../../../components/Figure.astro';
+
+These are the elements you'll use in almost every workflow. To add one, drag it from the **Generic** group of the palette onto the canvas, or onto an arrow to drop it between two elements. Select it to edit it in the properties pane on the right.
+
+<El icon="scriptable-task" name="Scriptable task" />
+
+Runs a piece of JavaScript. Its **Inputs/Outputs** tab says which workflow variables the script reads and writes; everything else in the script is local. Use it for the small glue logic between steps. Once the same code appears in two workflows, move it into an action.
+
+<Figure n="R.1" caption="A scriptable task and its Inputs/Outputs tab." capture="Scriptable task selected, Inputs/Outputs tab" />
+
+Used in [3.2 Scriptable tasks and the schema canvas](../../chapter-3/recipes/02-scriptable-tasks/).
+
+<El icon="decision" name="Decision" />
+
+Splits the path in two. The decision returns `true` or `false`, and the run follows the green arrow or the red dashed one. Keep the condition short; if it needs more than a few lines, work it out in a scriptable task first and test the result.
+
+<Figure n="R.2" caption="A decision, with its true and false paths." capture="Decision selected, its condition" />
+
+Used in [3.3 Decisions, switches, and loops](../../chapter-3/recipes/03-decisions-switches-loops/).
+
+<El icon="decision-activity" name="Decision activity" />
+
+A decision whose answer comes from another workflow. It runs that workflow, reads its boolean output, and branches on it. Use it when the same yes-or-no check is shared by several workflows.
+
+<Figure n="R.3" caption="A decision activity calling a workflow." capture="Decision activity selected, its workflow" />
+
+<El icon="switch" name="Switch" />
+
+Picks one of several paths. Each case compares a variable with a value, and the first match wins; a default path catches everything else. Use it instead of a chain of decisions.
+
+<Figure n="R.4" caption="A switch with three cases." capture="Switch selected, Cases tab" />
+
+Used in [3.3 Decisions, switches, and loops](../../chapter-3/recipes/03-decisions-switches-loops/).
+
+<El icon="action-element" name="Action element" />
+
+Calls an action. Its inputs and return value show up as the element's inputs and outputs, ready to bind. This is how one action is shared by many workflows.
+
+<Figure n="R.5" caption="An action element calling findVmsByName." capture="Action element selected, Inputs/Outputs tab" />
+
+Used in [4.2 Writing and reusing actions](../../chapter-4/recipes/02-actions/).
+
+<El icon="workflow-element" name="Workflow element" />
+
+Runs another workflow and waits for it to finish. Its inputs and outputs map onto the caller's variables. Use it to build big workflows from small, tested ones.
+
+<Figure n="R.6" caption="A workflow element running Describe a VM." capture="Workflow element selected, Inputs/Outputs tab" />
+
+<El icon="foreach-element" name="Foreach element" />
+
+Runs a workflow once for every item in an array, one after another. You pick which array input it loops over, and each run's output can be collected into an array.
+
+<Figure n="R.7" caption="A foreach element looping over a list of VMs." capture="Foreach element selected, its iterated array" />
+
+Used in [3.3 Decisions, switches, and loops](../../chapter-3/recipes/03-decisions-switches-loops/).
+
+<El icon="asynchronous-element" name="Asynchronous element" />
+
+Starts a workflow and carries on without waiting. It returns a `WorkflowToken`, which you can use later to check the run or wait for it.
+
+<Figure n="R.8" caption="An asynchronous element and its token output." capture="Asynchronous element selected" />
+
+Used in [3.8 Asynchronous and nested workflows](../../chapter-3/recipes/08-async-and-nested/).
+
+<El icon="nested-workflows" name="Nested workflows" />
+
+Starts several workflows at the same time and waits until all of them have finished. Use it when the steps don't depend on each other, such as preparing three VMs at once.
+
+<Figure n="R.9" caption="Nested workflows running two workflows side by side." capture="Nested workflows selected" />
+
+Used in [3.8 Asynchronous and nested workflows](../../chapter-3/recipes/08-async-and-nested/).
+
+<El icon="schedule-workflow" name="Schedule workflow" />
+
+Creates a scheduled task that runs a workflow later, at a date you pass in. The current run doesn't wait. The scheduled run shows up under **Activity** > **Scheduled**.
+
+<Figure n="R.10" caption="A schedule workflow element." capture="Schedule workflow selected" />
+
+Related: [7.7 Scheduling workflows](../../chapter-7/recipes/07-scheduling/).
+
+<El icon="user-interaction" name="User interaction" />
+
+Pauses the run and asks a person for input, such as an approval. The question appears under **Activity** > **Waiting for Input**. Set who may answer and a timeout, or the run can wait forever.
+
+<Figure n="R.11" caption="A user interaction with its form inputs." capture="User interaction selected" />
+
+Used in [3.9 User interactions and approvals](../../chapter-3/recipes/09-user-interactions/).
+
+<El icon="waiting-timer" name="Waiting timer" />
+
+Pauses the run until a date and time. While it waits, the run is stored in the database and uses no thread, so it can safely wait days.
+
+<Figure n="R.12" caption="A waiting timer bound to a date." capture="Waiting timer selected" />
+
+Used in [3.7 Waiting tasks and custom events](../../chapter-3/recipes/07-waiting-and-events/).
+
+<El icon="waiting-event" name="Waiting event" />
+
+Pauses the run until a custom event with a given name arrives, sent by another workflow or by a REST call. Like the timer, it waits without using a thread.
+
+<Figure n="R.13" caption="A waiting event and its event name." capture="Waiting event selected" />
+
+Used in [3.7 Waiting tasks and custom events](../../chapter-3/recipes/07-waiting-and-events/).
+
+<El icon="end-workflow" name="End workflow" />
+
+Ends the run successfully. A workflow can have several, one at the end of each path.
+
+<El icon="throw-exception" name="Throw exception" />
+
+Ends the run as failed, with an error message taken from a variable. Use it at the end of an error path so callers can see what went wrong.
+
+<Figure n="R.14" caption="An error path ending in Throw exception." capture="Throw exception selected" />
+
+Used in [3.4 Handling errors and exceptions](../../chapter-3/recipes/04-handling-errors/).
+
+<El icon="default-error-handler" name="Default error handler" />
+
+Catches any error that no element handles itself. It sits apart from the main path, with its own steps, such as logging or cleaning up, and then ends the run. A workflow can have one.
+
+<Figure n="R.15" caption="A default error handler beside the main path." capture="Default error handler and its path" />
+
+Used in [3.4 Handling errors and exceptions](../../chapter-3/recipes/04-handling-errors/).
+
+<El icon="workflow-note" name="Workflow note" />
+
+A coloured box for comments on the canvas. It does nothing at run time. Use it to label groups of elements so the next person understands the schema at a glance.
