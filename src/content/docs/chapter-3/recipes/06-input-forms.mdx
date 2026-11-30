@@ -132,13 +132,14 @@ System.log(vmNames.length + " VMs in " + vcenterName + " match");
 **Show a field only when it's needed**
 
 15. Select `limitResults`. Set **Label** to `Limit the results`, and check that **Display type** is **Checkbox**, the usual display for a `boolean`.
-16. Select `maxResults`. Set **Label** to `Maximum number of VMs`. On the **Appearance** tab, change the source of **Visibility** to **Conditional value**: show the field when `limitResults` equals `true`.
+16. Select `maxResults`. Set **Label** to `Maximum number of VMs`. On the **Appearance** tab, open **Visibility** and set **Value source** to **Conditional value**. An expression appears: set **Set value** to **Yes**, and in the **If** row pick `limitResults`, the comparison **equals**, and enter `true`. **Add expression** adds more rules; the first one that matches wins.
 17. On the **Values** tab, set **Default value** to `50` and **Step** to `10`. On the **Constraints** tab, set **Minimum value** to `1` and **Maximum value** to `500`.
 
    Hiding a field doesn't empty it, so `maxResults` may still arrive with its default when the box isn't ticked. That's why the script in step 4 checks `limitResults` before it uses `maxResults`.
 
-<Figure n="3.20" caption="A field that only appears when a checkbox is ticked."
-  capture="Properties of <code>maxResults</code>, <b>Appearance</b> tab: <b>Visibility</b> set to <b>Conditional value</b>, with the condition <code>limitResults</code> equals <code>true</code>. The <b>Options</b> tab of the form canvas shows <b>Limit the results</b> above <b>Maximum number of VMs</b>." />
+<Figure n="3.20" added="2026-11-30" caption="A field that only appears when a checkbox is ticked."
+  src="screenshots/ch03/fig-3-20.png"
+  alt="Options tab of the Report VMs form designer with Limit the results and Maximum number of VMs. Properties of Maximum number of VMs, Appearance tab: Visibility set to Conditional value, Value source Conditional value, Add expression, and one expression with Set value Yes and an If row of three boxes: the field, the comparison and the value." />
 
 <Verify>Walk steps 15–17 on 9.1.1. Confirm the display type name <b>Checkbox</b>, how a conditional visibility rule is built (the condition editor and its operators), and whether a hidden field still submits its default value.</Verify>
 
@@ -160,7 +161,7 @@ System.log(vmNames.length + " VMs in " + vcenterName + " match");
   src="screenshots/ch03/fig-3-22.png"
   alt="Run page of Report VMs: a red banner reads 1 error found, Correct the highlighted errors; the tab What to find has a red mark; vCenter vc01.example.com, VM name pattern (vc underlined in red with the message '(vc' is not a valid regular expression: Unterminated parenthetical, Power state any." />
 
-<Verify>Checked on 9.1.1: the sub-tabs <b>Request</b> and <b>Validations</b>, the default tab <b>General</b>, <b>Add tab</b>, <b>DropDown</b>, the value sources <b>Constant</b>, <b>Conditional value</b>, <b>Orchestrator action</b> and <b>Bind field</b>, <b>Custom help</b>, and <b>Orchestrator validation</b>. Still to check: the condition editor for <b>Conditional value</b> (step 16), <b>Step</b>, <b>Minimum value</b> and <b>Maximum value</b>. The validation message appears under the field it highlights, with a <i>1 error found</i> banner and a red mark on the tab (figure 3.22).</Verify>
+<Verify>Checked on 9.1.1: the sub-tabs <b>Request</b> and <b>Validations</b>, the default tab <b>General</b>, <b>Add tab</b>, <b>DropDown</b>, the value sources <b>Constant</b>, <b>Conditional value</b>, <b>Orchestrator action</b> and <b>Bind field</b>, <b>Custom help</b>, and <b>Orchestrator validation</b>. Still to check: the comparison names in the <b>If</b> row of a conditional value (step 16), <b>Step</b>, <b>Minimum value</b> and <b>Maximum value</b>. The validation message appears under the field it highlights, with a <i>1 error found</i> banner and a red mark on the tab (figure 3.22).</Verify>
 
 </Recipe>
 
