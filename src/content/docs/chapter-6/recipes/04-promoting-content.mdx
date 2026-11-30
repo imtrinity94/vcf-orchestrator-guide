@@ -28,7 +28,8 @@ This recipe does both with the chapter's example content, from `vco01.vmw.lab` t
 <Recipe type="how">
 
 <Figure n="6.13" caption="Two routes from development to production."
-  capture="Diagram, to be drawn: <code>vco01.vmw.lab</code> (development) on the left, the embedded Orchestrator at <code>auto.vmw.lab</code> (production) on the right. Top route: export <code>com.vcfguide.chapter6.package</code> → archive folder → import without values. Bottom route: push to <code>develop</code> → pull request → merge to <code>main</code> → pull on production. Configuration values and secrets set on each side, crossing neither route." />
+  src="screenshots/ch06/fig-6-13.svg"
+  alt="Diagram. Development vco01.vmw.lab on the left, production auto.vmw.lab on the right. Route 1: export com.vcfguide.chapter6.package, archive it in releases/, import it without configuration values. Route 2: push to develop, pull request develop to main reviewed in GitHub, merge into main, pull on production. Each side keeps its own configuration values and secrets; they cross neither route." />
 
 **Route 1: a package through the REST API**
 

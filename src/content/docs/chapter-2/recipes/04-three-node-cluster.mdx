@@ -13,7 +13,8 @@ import Verify from '../../../../components/Verify.astro';
 A single appliance is a single point of failure. If its host dies, or you patch it, every workflow stops. A cluster of three appliances behind a load balancer keeps Orchestrator running when any one node is down, and picks up the interrupted workflows on the nodes that are left. This recipe turns the appliance from chapter 1 into the first node of such a cluster.
 
 <Figure n="2.6" caption="A three-node Orchestrator cluster. Clients only ever use the load balancer's name."
-  capture="Diagram, to be drawn: users, VCF Automation and REST clients connecting to <code>vco.vmw.lab</code> on a load balancer, which forwards TCP 443 to <code>vco01</code>, <code>vco02</code> and <code>vco03</code>. Inside, one Kubernetes cluster spans the three nodes, with a PostgreSQL replica on each, one marked primary." />
+  src="screenshots/ch02/fig-2-6.svg"
+  alt="Diagram. Users, VCF Automation and REST clients all connect to vco.vmw.lab on a load balancer: TCP 443, layer 4, TLS passed through, health check GET /health on port 8008. The load balancer forwards to vco01, vco02 and vco03. One Kubernetes cluster spans the three appliances; each runs vco-app and PostgreSQL, primary on vco01 and standby on the other two, kept in step by streaming replication." />
 
 <Recipe type="ready">
 

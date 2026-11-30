@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" width="1600" height="760" role="img" aria-labelledby="t d">
+  <title id="t">Two routes from development to production</title>
+  <desc id="d">Development Orchestrator vco01.vmw.lab on the left, production (the embedded Orchestrator at auto.vmw.lab) on the right. Route 1: export com.vcfguide.chapter6.package through the REST API, keep a copy in releases/, import it without configuration values. Route 2: push to the develop branch, open a pull request, merge into main, pull on production. Configuration values and secrets are set separately on each side and travel on neither route.</desc>
+  <defs>
+    <style>
+      text { font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; fill: #24292f; }
+      .h { font-size: 22px; font-weight: 600; }
+      .h2 { font-size: 18px; font-weight: 600; }
+      .s { font-size: 15px; fill: #57606a; }
+      .lbl { font-size: 14px; fill: #57606a; }
+      .lblA { font-size: 14px; fill: #b84a12; font-weight: 600; }
+      .sec { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; fill: #6e7781; }
+      .mono { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 14px; fill: #57606a; }
+      .line { stroke: #6e7781; stroke-width: 2; fill: none; }
+      .acc { stroke: #b84a12; stroke-width: 2.5; fill: none; }
+      .grn { stroke: #23804f; stroke-width: 2.5; fill: none; }
+    </style>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b84a12"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#23804f"/></marker>
+  </defs>
+  <rect width="1600" height="760" fill="#fbfaf8"/>
+
+  <!-- Development -->
+  <rect x="40" y="80" width="280" height="600" rx="14" fill="#fff4ee" stroke="#b84a12" stroke-width="2.5"/>
+  <text class="sec" x="64" y="118">DEVELOPMENT</text>
+  <text class="h" x="64" y="150" style="fill:#b84a12">vco01.vmw.lab</text>
+  <text class="s" x="64" y="176">standalone appliance</text>
+  <text class="s" x="64" y="222">Report powered-on VMs</text>
+  <text class="s" x="64" y="246">countPoweredOnVms</text>
+  <text class="s" x="64" y="270">vcfguide-ch6-settings</text>
+
+  <!-- Production -->
+  <rect x="1280" y="80" width="280" height="600" rx="14" fill="#fff4ee" stroke="#b84a12" stroke-width="2.5"/>
+  <text class="sec" x="1304" y="118">PRODUCTION</text>
+  <text class="h" x="1304" y="150" style="fill:#b84a12">auto.vmw.lab</text>
+  <text class="s" x="1304" y="176">embedded Orchestrator</text>
+  <text class="s" x="1304" y="222">Report powered-on VMs</text>
+  <text class="s" x="1304" y="246">countPoweredOnVms</text>
+  <text class="s" x="1304" y="270">vcfguide-ch6-settings</text>
+
+  <!-- Values stay -->
+  <rect x="64" y="560" width="232" height="96" rx="8" fill="#ffffff" stroke="#94600f" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text class="h2" x="180" y="592" text-anchor="middle">Own values</text>
+  <text class="s" x="180" y="616" text-anchor="middle">configuration values</text>
+  <text class="s" x="180" y="638" text-anchor="middle">and secrets, set here</text>
+  <rect x="1304" y="560" width="232" height="96" rx="8" fill="#ffffff" stroke="#94600f" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text class="h2" x="1420" y="592" text-anchor="middle">Own values</text>
+  <text class="s" x="1420" y="616" text-anchor="middle">configuration values</text>
+  <text class="s" x="1420" y="638" text-anchor="middle">and secrets, set here</text>
+  <text class="lbl" x="800" y="720" text-anchor="middle">Values and secrets cross neither route: each side keeps its own.</text>
+
+  <!-- Route 1 -->
+  <text class="sec" x="400" y="96">ROUTE 1: A PACKAGE THROUGH THE REST API</text>
+  <rect x="400" y="120" width="220" height="110" rx="10" fill="#ffffff" stroke="#b84a12" stroke-width="1.5"/>
+  <text class="h2" x="510" y="156" text-anchor="middle">Export</text>
+  <text class="mono" x="510" y="182" text-anchor="middle">com.vcfguide.</text>
+  <text class="mono" x="510" y="202" text-anchor="middle">chapter6.package</text>
+  <rect x="690" y="120" width="220" height="110" rx="10" fill="#ffffff" stroke="#b84a12" stroke-width="1.5"/>
+  <text class="h2" x="800" y="156" text-anchor="middle">Archive</text>
+  <text class="mono" x="800" y="182" text-anchor="middle">releases/</text>
+  <text class="s" x="800" y="206" text-anchor="middle">one dated file per release</text>
+  <rect x="980" y="120" width="220" height="110" rx="10" fill="#ffffff" stroke="#b84a12" stroke-width="1.5"/>
+  <text class="h2" x="1090" y="156" text-anchor="middle">Import</text>
+  <text class="s" x="1090" y="182" text-anchor="middle">without configuration</text>
+  <text class="s" x="1090" y="204" text-anchor="middle">values</text>
+  <path class="acc" d="M320 175 L392 175" marker-end="url(#aa)"/>
+  <path class="acc" d="M620 175 L682 175" marker-end="url(#aa)"/>
+  <path class="acc" d="M910 175 L972 175" marker-end="url(#aa)"/>
+  <path class="acc" d="M1200 175 L1272 175" marker-end="url(#aa)"/>
+  <text class="lblA" x="800" y="262" text-anchor="middle">promote-package.sh: GET /vco/api/packages/{name}, then POST /vco/api/packages</text>
+
+  <!-- Route 2 -->
+  <text class="sec" x="400" y="356">ROUTE 2: GIT BRANCHES AND A PULL REQUEST</text>
+  <rect x="400" y="380" width="170" height="110" rx="10" fill="#ffffff" stroke="#23804f" stroke-width="1.5"/>
+  <text class="h2" x="485" y="416" text-anchor="middle">Push</text>
+  <text class="s" x="485" y="440" text-anchor="middle">to branch</text>
+  <text class="mono" x="485" y="464" text-anchor="middle">develop</text>
+  <rect x="610" y="380" width="170" height="110" rx="10" fill="#ffffff" stroke="#23804f" stroke-width="1.5"/>
+  <text class="h2" x="695" y="416" text-anchor="middle">Pull request</text>
+  <text class="mono" x="695" y="440" text-anchor="middle">develop → main</text>
+  <text class="s" x="695" y="464" text-anchor="middle">reviewed in GitHub</text>
+  <rect x="820" y="380" width="170" height="110" rx="10" fill="#ffffff" stroke="#23804f" stroke-width="1.5"/>
+  <text class="h2" x="905" y="416" text-anchor="middle">Merge</text>
+  <text class="s" x="905" y="440" text-anchor="middle">into</text>
+  <text class="mono" x="905" y="464" text-anchor="middle">main</text>
+  <rect x="1030" y="380" width="170" height="110" rx="10" fill="#ffffff" stroke="#23804f" stroke-width="1.5"/>
+  <text class="h2" x="1115" y="416" text-anchor="middle">Pull</text>
+  <text class="s" x="1115" y="440" text-anchor="middle">on production</text>
+  <text class="mono" x="1115" y="464" text-anchor="middle">main</text>
+  <path class="grn" d="M320 435 L392 435" marker-end="url(#ag)"/>
+  <path class="grn" d="M570 435 L602 435" marker-end="url(#ag)"/>
+  <path class="grn" d="M780 435 L812 435" marker-end="url(#ag)"/>
+  <path class="grn" d="M990 435 L1022 435" marker-end="url(#ag)"/>
+  <path class="grn" d="M1200 435 L1272 435" marker-end="url(#ag)"/>
+  <text class="lbl" x="800" y="522" text-anchor="middle" style="fill:#23804f;font-weight:600">repository vcfguide-content</text>
+</svg>

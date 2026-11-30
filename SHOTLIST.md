@@ -27,7 +27,7 @@ Lab: VCF 9.1, Orchestrator 9.1.1. Save PNGs at roughly 1400 px wide, crop to the
 | 2.3 | `ch02/fig-2-3.png` | Browser certificate viewer for `https://vco01.vmw.lab`: chain up to the lab root CA and the **Subject Alternative Name** field | — |
 | 2.4 | `ch02/fig-2-4.png` | **Administration > Inventory > Configuration > Keystores > Dunes**, signing certificate selected, subject and validity dates visible | Control Center Package Signing Certificate page |
 | 2.5 | `ch02/fig-2-5.png` | Run dialog of **Generate Package Signing Certificate**, **Common name** `VMW Lab Orchestrator`, signature algorithm drop-down open | — |
-| 2.6 | `ch02/fig-2-6.png` | Diagram (to be drawn): clients → `vco.vmw.lab` load balancer → TCP 443 to `vco01`/`vco02`/`vco03`; one Kubernetes cluster across the nodes, a PostgreSQL replica on each, one primary | Orchestrator cluster figure |
+| 2.6 | `ch02/fig-2-6.svg` | Diagram (to be drawn): clients → `vco.vmw.lab` load balancer → TCP 443 to `vco01`/`vco02`/`vco03`; one Kubernetes cluster across the nodes, a PostgreSQL replica on each, one primary | Drawn 2026-11-30 |
 | 2.7 | `ch02/fig-2-7.png` | SSH session on `vco01`: `kubectl -n prelude get nodes` with all three nodes `Ready` | Control Center cluster status |
 | 2.8 | `ch02/fig-2-8.png` | Load balancer pool status (NSX in the lab) for `vco.vmw.lab`, all three members up | — |
 | 2.9 | `ch02/fig-2-9.png` | SSH session on `vco01`: output of `vracli remote-syslog` with the `labsyslog` integration to `syslog01.vmw.lab`, TCP 6514 | Control Center Logging Integration page |
@@ -144,7 +144,7 @@ Lab: VCF 9.1, Orchestrator 9.1.1. Save PNGs at roughly 1400 px wide, crop to the
 | 6.10 | `ch06/fig-6-10.png` | **Administration > Git Repositories** list: `vcfguide-content`, branch `develop`, status **Active** | — |
 | 6.11 | `ch06/fig-6-11.png` | **Administration > Git History**, **Push** dialog: title `Chapter 6 example content`, description, the three objects selected | — |
 | 6.12 | `ch06/fig-6-12.png` | GitHub, `vcfguide-content` on `develop`: the pushed commit and the folder tree, opened to the file of **Report powered-on VMs** | — |
-| 6.13 | `ch06/fig-6-13.png` | Diagram (to be drawn): `vco01` (development) to `auto.vmw.lab` (production); top route package export → `releases/` → import without values; bottom route push `develop` → pull request → `main` → pull; values and secrets set on each side | — |
+| 6.13 | `ch06/fig-6-13.svg` | Diagram (to be drawn): `vco01` (development) to `auto.vmw.lab` (production); top route package export → `releases/` → import without values; bottom route push `develop` → pull request → `main` → pull; values and secrets set on each side | Drawn 2026-11-30 |
 | 6.14 | `ch06/fig-6-14.png` | Terminal running `bash promote-package.sh`: *Exported …* line, JSON import result, `HTTP 202`; the `releases` folder with two dated files | — |
 | 6.15 | `ch06/fig-6-15.png` | GitHub pull request `develop` → `main`, **Files changed** with the changed lines of **Report powered-on VMs**, approving review | — |
 | 6.16 | `ch06/fig-6-16.png` | **Administration > Git History** on `auto.vmw.lab`, repository `vcfguide-content` on `main`, merge commit at the top | — |

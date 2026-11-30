@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" width="1600" height="760" role="img" aria-labelledby="t d">
+  <title id="t">A three-node Orchestrator cluster</title>
+  <desc id="d">Users, VCF Automation and REST clients connect only to vco.vmw.lab on a load balancer. The load balancer forwards TCP 443 to vco01, vco02 and vco03. One Kubernetes cluster spans the three nodes; each node runs vco-app and a PostgreSQL replica, one of them primary.</desc>
+  <defs>
+    <style>
+      text { font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; fill: #24292f; }
+      .h { font-size: 22px; font-weight: 600; }
+      .h2 { font-size: 19px; font-weight: 600; }
+      .s { font-size: 15px; fill: #57606a; }
+      .lbl { font-size: 14px; fill: #57606a; }
+      .lblA { font-size: 14px; fill: #b84a12; font-weight: 600; }
+      .sec { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; fill: #6e7781; }
+      .mono { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 14px; fill: #57606a; }
+      .line { stroke: #6e7781; stroke-width: 2; fill: none; }
+      .dash { stroke: #6e7781; stroke-width: 2; fill: none; stroke-dasharray: 7 6; }
+      .acc { stroke: #b84a12; stroke-width: 2.5; fill: none; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/></marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b84a12"/></marker>
+  </defs>
+  <rect width="1600" height="760" fill="#fbfaf8"/>
+
+  <!-- Clients -->
+  <text class="sec" x="40" y="160">CLIENTS</text>
+  <rect x="40" y="176" width="250" height="80" rx="10" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="h2" x="165" y="211" text-anchor="middle">Users</text>
+  <text class="s" x="165" y="236" text-anchor="middle">Orchestrator Client</text>
+  <rect x="40" y="296" width="250" height="80" rx="10" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="h2" x="165" y="331" text-anchor="middle">VCF Automation</text>
+  <text class="s" x="165" y="356" text-anchor="middle">integration</text>
+  <rect x="40" y="416" width="250" height="80" rx="10" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5"/>
+  <text class="h2" x="165" y="451" text-anchor="middle">REST clients</text>
+  <text class="s" x="165" y="476" text-anchor="middle">scripts, pipelines</text>
+
+  <!-- Load balancer -->
+  <rect x="400" y="246" width="280" height="200" rx="12" fill="#fdf6e7" stroke="#94600f" stroke-width="2"/>
+  <text class="h2" x="540" y="284" text-anchor="middle">Load balancer</text>
+  <text class="mono" x="540" y="312" text-anchor="middle">vco.vmw.lab</text>
+  <text class="s" x="540" y="346" text-anchor="middle">TCP 443, layer 4</text>
+  <text class="s" x="540" y="370" text-anchor="middle">TLS passes through</text>
+  <text class="s" x="540" y="404" text-anchor="middle">Health: GET /health</text>
+  <text class="s" x="540" y="426" text-anchor="middle">on port 8008</text>
+
+  <path class="line" d="M290 216 L340 216 L340 456 L290 456"/>
+  <path class="line" d="M290 336 L392 336" marker-end="url(#a)"/>
+  <circle cx="340" cy="336" r="4" fill="#6e7781"/>
+  <text class="lbl" x="300" y="526">every client uses</text>
+  <text class="lbl" x="300" y="546">the one name</text>
+
+  <!-- Kubernetes cluster -->
+  <rect x="780" y="40" width="780" height="690" rx="16" fill="#ffffff" stroke="#3d434b" stroke-width="2" stroke-dasharray="10 6"/>
+  <text class="h" x="808" y="78">One Kubernetes cluster across three appliances</text>
+  <text class="mono" x="808" y="102">namespace prelude</text>
+
+  <!-- Nodes -->
+  <g>
+    <rect x="808" y="126" width="560" height="176" rx="12" fill="#fff4ee" stroke="#b84a12" stroke-width="2.5"/>
+    <text class="h2" x="832" y="162" style="fill:#b84a12">vco01.vmw.lab</text>
+    <text class="s" x="832" y="186">primary node</text>
+    <rect x="832" y="208" width="240" height="70" rx="8" fill="#ffffff" stroke="#b84a12" stroke-width="1.5"/>
+    <text class="h2" x="952" y="238" text-anchor="middle">vco-app</text>
+    <text class="s" x="952" y="262" text-anchor="middle">Orchestrator server</text>
+    <rect x="1100" y="208" width="244" height="70" rx="8" fill="#eef7f1" stroke="#23804f" stroke-width="2"/>
+    <text class="h2" x="1222" y="238" text-anchor="middle">PostgreSQL</text>
+    <text class="s" x="1222" y="262" text-anchor="middle" style="fill:#23804f;font-weight:600">primary</text>
+  </g>
+  <g>
+    <rect x="808" y="330" width="560" height="176" rx="12" fill="#fff4ee" stroke="#b84a12" stroke-width="2.5"/>
+    <text class="h2" x="832" y="366" style="fill:#b84a12">vco02.vmw.lab</text>
+    <text class="s" x="832" y="390">joined node</text>
+    <rect x="832" y="412" width="240" height="70" rx="8" fill="#ffffff" stroke="#b84a12" stroke-width="1.5"/>
+    <text class="h2" x="952" y="442" text-anchor="middle">vco-app</text>
+    <text class="s" x="952" y="466" text-anchor="middle">Orchestrator server</text>
+    <rect x="1100" y="412" width="244" height="70" rx="8" fill="#eef7f1" stroke="#23804f" stroke-width="1.5"/>
+    <text class="h2" x="1222" y="442" text-anchor="middle">PostgreSQL</text>
+    <text class="s" x="1222" y="466" text-anchor="middle">standby</text>
+  </g>
+  <g>
+    <rect x="808" y="534" width="560" height="176" rx="12" fill="#fff4ee" stroke="#b84a12" stroke-width="2.5"/>
+    <text class="h2" x="832" y="570" style="fill:#b84a12">vco03.vmw.lab</text>
+    <text class="s" x="832" y="594">joined node</text>
+    <rect x="832" y="616" width="240" height="70" rx="8" fill="#ffffff" stroke="#b84a12" stroke-width="1.5"/>
+    <text class="h2" x="952" y="646" text-anchor="middle">vco-app</text>
+    <text class="s" x="952" y="670" text-anchor="middle">Orchestrator server</text>
+    <rect x="1100" y="616" width="244" height="70" rx="8" fill="#eef7f1" stroke="#23804f" stroke-width="1.5"/>
+    <text class="h2" x="1222" y="646" text-anchor="middle">PostgreSQL</text>
+    <text class="s" x="1222" y="670" text-anchor="middle">standby</text>
+  </g>
+
+  <!-- LB to nodes -->
+  <path class="acc" d="M680 336 L730 336 L730 214 L800 214" marker-end="url(#aa)"/>
+  <path class="acc" d="M730 336 L730 418 L800 418" marker-end="url(#aa)"/>
+  <path class="acc" d="M730 418 L730 622 L800 622" marker-end="url(#aa)"/>
+  <text class="lblA" x="694" y="200">TCP 443</text>
+
+  <!-- Replication -->
+  <path class="dash" d="M1344 243 L1420 243 L1420 447 L1352 447" marker-end="url(#a)"/>
+  <path class="dash" d="M1420 447 L1420 651 L1352 651" marker-end="url(#a)"/>
+  <text class="lbl" x="1432" y="340">streaming</text>
+  <text class="lbl" x="1432" y="360">replication</text>
+  <text class="lbl" x="1432" y="380">(repmgr)</text>
+</svg>
