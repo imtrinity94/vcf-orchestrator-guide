@@ -98,6 +98,10 @@ export default defineConfig({
             { autogenerate: { directory: 'chapter-8/recipes' } },
           ],
         },
+        {
+          label: 'Schema element reference',
+          items: [{ autogenerate: { directory: 'reference' } }],
+        },
       ],
     }),
   ],
