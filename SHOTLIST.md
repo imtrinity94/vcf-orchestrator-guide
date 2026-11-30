@@ -197,6 +197,7 @@ Lab: VCF 9.1, Orchestrator 9.1.1. Save PNGs at roughly 1400 px wide, crop to the
 | 8.15 | `ch08/fig-8-15.png` | VM Apps organization, **Content & Policies > Content Sources**, `VCF Orchestrator Guide` of type **VCF Operations Orchestrator workflows**, integration `vco01`, 1 item (**Order a VM**); inset **Policies** with content sharing policy `vcfguide catalog` scoped to `vcfguide` | vRA 7 XaaS blueprint and entitlement |
 | 8.16 | `ch08/fig-8-16.png` | Custom form designer for **Order a VM**: **VM name**, **Size** drop-down with both labels, **Reason** text area; **VM name** properties on **Constraints** with the regular expression; external validation `checkVmName`; form enabled | vRA 7 XaaS form designer |
 | 8.17 | `ch08/fig-8-17.png` | As the test user: **Consume > Catalog** with **Order a VM**, filled request form (`vcfguide-cat-web-02`, Medium, reason); deployment `web for the demo` **Successful**; on `vco01` the completed run with the log line naming the user (composite) | vRA 7 catalog request |
+| 8.18 | `ch08/fig-8-18.png` | **Administration > Inventory**, **VCF Automation for VM Apps** expanded with the **Default** host | Captured 2026-11-30 |
 
 ## Deferred: needs standalone vco01
 
