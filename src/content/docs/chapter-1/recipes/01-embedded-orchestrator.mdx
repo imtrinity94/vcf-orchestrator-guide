@@ -37,14 +37,15 @@ The embedded instance belongs to the **Provider Consumption organization**. Part
 
 1. Log in to the VM Apps organization as an organization administrator.
 2. Go to **Infrastructure** > **Integrations** and click **Add Integration**.
-3. Select **Orchestration**.
+3. Select the **Orchestrator** tile. The **New Integration** form opens.
 4. Enter a **Name** such as `Embedded Orchestrator`, and optionally a description.
-5. For the integration type, select **Embedded VCF Operations Orchestrator**, and click **Add**.
+5. Under **VCF Operations Orchestrator instance**, select **Embedded VCF Operations Orchestrator**. The URL field and **Validate** button disappear: they're only needed for a **User-deployed VCF Operations Orchestrator**. Optionally add **Capability tags**, then click **Add**. A VM Apps organization can hold several Orchestrator integrations, but only one of them embedded.
 6. Open the new integration and click **Start Data Collection**. This makes VCF Automation read the workflows Orchestrator holds.
 7. Select the **Orchestrator** tab at the top of the organization portal. If the organization has more than one Orchestrator integration, choose this one from the drop-down.
 
 <Figure n="1.3" caption="Adding the embedded Orchestrator as an integration in a VM Apps organization."
-  capture="VM Apps organization, <b>Infrastructure > Integrations > Add Integration > Orchestration</b> dialog, with <b>Embedded VCF Operations Orchestrator</b> selected." />
+  src="screenshots/ch01/fig-1-3.png"
+  alt="VM Apps organization, Infrastructure, New Integration of type Orchestrator. Under VCF Operations Orchestrator instance, Embedded VCF Operations Orchestrator is selected; the other choice is User-deployed VCF Operations Orchestrator. Below it, the Capability tags field and the Add and Cancel buttons." />
 
 #### C. Check that it's alive
 
