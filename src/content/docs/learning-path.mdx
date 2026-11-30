@@ -85,7 +85,21 @@ Go deeper: [4.3 Python actions and environments](../chapter-4/recipes/03-python-
 
 ### Step 8: why the two belong together
 
-VCF Automation decides *what* gets deployed and who may ask for it. Orchestrator does the work around it that no template can: naming, registering, approving, and telling other systems. The use cases for this section are still being added.
+VCF Automation decides *what* gets deployed and who may ask for it. Orchestrator does the work around it that no template can: naming, registering, approving, and telling other systems. In a VM Apps organization, these are the places where a workflow or action plugs in:
+
+| Use case | What Orchestrator does | Where you set it up in VCF Automation |
+|---|---|---|
+| Custom day-2 action on a resource | A workflow runs against one machine, for example to change its CPU and memory or add a disk. Its input is the resource, such as a `VC:VirtualMachine`. | **Resource Actions**, bound to a resource type |
+| Custom day-2 action on a deployment | The same, but for a whole deployment, for example to register every machine in it with a monitoring tool. | **Resource Actions**, on the deployment type |
+| Extensibility subscriptions | A workflow runs at a lifecycle event, such as before a machine is provisioned or after it's removed. It gets the event payload in one input, `inputProperties` of type `Properties`, and can hand values back. | **Extensibility** > **Subscriptions** |
+| Dynamic values in a request form | An action returns the list of choices a drop-down shows, such as the VM folders a project may use. In a template you call it with `$dynamicEnum`. | Template inputs, or the custom form of a catalog item |
+| Form extensibility | Actions fill in, check, or hide request form fields from live data, as external sources in the form designer. | **Custom Form** of a catalog item |
+| Custom and dynamic types | A custom resource type wraps a workflow so something that isn't a machine, such as an AD user, becomes a deployable resource. The Dynamic Types plug-in models objects from any REST API as Orchestrator types. | **Custom Resources**, and the Dynamic Types plug-in in Orchestrator |
+| Workflows as catalog items (XaaS) | Any workflow can be requested from the catalog, with its input form, by people who never see Orchestrator. | **Content Sources** (type Automation Orchestrator), then **Content Sharing** |
+
+Older guides list an eighth use: workflows as tasks in Automation Pipelines (Code Stream). Pipelines aren't part of VCF Automation 9: the last release that has them is Aria Automation 8.18.1 ([Broadcom KB 378424](https://knowledge.broadcom.com/external/article/378424/broadcom-is-announcing-deprecation-of-vm.html)).
+
+These use cases come from the cloudblogger.co.in post [Importance of Orchestrator in Aria Automation](https://cloudblogger.co.in/2023/08/19/importance-of-orchestrator-in-aria-automation-cb10128/), updated here for VCF Automation 9.
 
 Go deeper: the introduction to [chapter 8](../chapter-8/).
 
