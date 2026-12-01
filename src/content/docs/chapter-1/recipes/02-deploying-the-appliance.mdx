@@ -10,6 +10,7 @@ import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import New from '../../../../components/New.astro';
+import { Aside } from '@astrojs/starlight/components';
 
 A standalone appliance gives you an Orchestrator you fully control. You can size it, cluster it, and point it at whichever authentication provider you need. This recipe deploys it. The next four recipes connect it to an authentication provider, and you can't log in until you do.
 
@@ -17,9 +18,18 @@ A standalone appliance gives you an Orchestrator you fully control. You can size
 
 - **vCenter 9 or later** to deploy into, and an account that can deploy OVF templates.
 - Room for the appliance: **4 vCPUs, 12 GB of memory, and 200 GB of disk**. Don't reduce the memory. The Orchestrator server needs at least 8 GB free inside the appliance.
-- A static **IPv4** address, plus a **forward and reverse DNS record** for the appliance's FQDN. Create both before you start. Most failed deployments come down to DNS.
+- A static **IPv4** address, with an **A record** and a **PTR record** for the appliance's FQDN (see the note below).
 - The appliance `.ova` file, downloaded from the Broadcom Support Portal under **My Downloads** > **VMware Cloud Foundation** > **VMware Cloud Foundation Operations Orchestrator**. You need a VCF entitlement to see it.
 - Two private network ranges of at least `/22` that don't clash with your own network. The appliance uses them internally for Kubernetes (see step 11).
+
+<Aside type="caution" title="DNS A and PTR records are mandatory">
+Create **both** DNS records for the new appliance **before** you deploy it:
+
+- an **A record** (forward lookup): `vco01.vmw.lab` → `192.168.10.50`
+- a **PTR record** (reverse lookup): `192.168.10.50` → `vco01.vmw.lab`
+
+The first boot builds the appliance's certificates and internal cluster on the name it gets from DNS. Without both records it can come up with the wrong name, such as `photon-machine`, and the only fix is to redeploy. Most failed deployments come down to DNS. Step 14 checks both records.
+</Aside>
 
 </Recipe>
 
@@ -61,7 +71,7 @@ The screenshots in this recipe come from a real deployment of the 9.0.2 applianc
   src="screenshots/ch01/fig-1-6.png"
   alt="vSphere Client, Summary of the appliance VM orchestrator2: Powered On, Guest OS VMware Photon OS (64-bit), VMware Tools running, DNS Name orchestrator2.vmw.lab, one IP address, and the console thumbnail showing boot messages." />
 
-14. Open the VM console, or SSH in as `root`, and confirm DNS both ways:
+14. Open the VM console, or SSH in as `root`, and confirm both records, the A record and the PTR record:
 
 ```bash title="root@vco01"
 nslookup vco01.vmw.lab     # must return the appliance's IP

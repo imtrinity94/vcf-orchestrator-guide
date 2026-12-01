@@ -9,6 +9,7 @@ import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
+import { Aside } from '@astrojs/starlight/components';
 import New from '../../../../components/New.astro';
 
 A single appliance is a single point of failure. If its host dies, or you patch it, every workflow stops. A cluster of three appliances behind a load balancer keeps Orchestrator running when any one node is down, and picks up the interrupted workflows on the nodes that are left. This recipe turns the appliance from chapter 1 into the first node of such a cluster.
@@ -24,7 +25,7 @@ You need:
 - **The first node**, `vco01.vmw.lab`, deployed and authenticated as in chapter 1. This becomes the cluster's primary node.
 - **Two more appliances**, `vco02.vmw.lab` and `vco03.vmw.lab`, deployed as in recipe 1.2 from **the same OVA build**, with the same Kubernetes network ranges. Don't configure authentication on them. Joining wipes them anyway.
 - **A load balancer** with a virtual IP and the FQDN `vco.vmw.lab`. NSX, HAProxy, F5, or anything else that can forward TCP will do. You set it up in step 1.
-- **DNS**: forward and reverse records for all four names, created before you start.
+- **DNS**: an **A record** and a **PTR record** for all four names (the three nodes and the load balancer), created before you start. Both are mandatory, as for a single appliance (recipe 1.2).
 - **A certificate** whose SANs include `vco.vmw.lab`, `vco01.vmw.lab`, `vco02.vmw.lab`, and `vco03.vmw.lab`. Create the CSR as in recipe 2.2, with all four names in `-addext`.
 - **SSH** on all three appliances (recipe 2.1).
 - **A snapshot** of each of the three VMs, taken with the VMs running but without memory, just before you start.
@@ -35,6 +36,11 @@ Check that every pod is running on each appliance before you go further:
 ```bash title="root@vco01, vco02, vco03"
 kubectl -n prelude get pods
 ```
+
+
+<Aside type="caution" title="DNS A and PTR records are mandatory">
+Create an **A record** and a **PTR record** for each of the four names, `vco01`, `vco02`, `vco03` and the load balancer's `vco`, **before** you deploy anything. A node that can't resolve its own name both ways comes up with the wrong identity and has to be redeployed.
+</Aside>
 
 </Recipe>
 

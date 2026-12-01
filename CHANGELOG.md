@@ -4,6 +4,7 @@ Newest first.
 
 ## 0.10.0 — 2026-12-01
 
+- Recipes 1.2 and 2.4: a highlighted caution note that an **A record** and a **PTR record** for every new appliance are mandatory, and why.
 - **Standalone appliance, from a real deployment.** Recipes 1.2 and 1.5 now follow a full 9.0.2 lab deployment, with 12 new screenshots (figures 1.4–1.8 and 1.10–1.16; customer and secret values redacted):
   - 1.2: the Deploy OVF Template menu, **Ready to complete** with every property (NTP, FIPS mode, CEIP and domain search path added to step 10), the powered-on VM, and a new step 15 that checks `vracli status`, `vracli service status` and `kubectl -n prelude get pods`.
   - 1.5: binding to an All Apps organization (a password failed, a bearer token worked, and the service-account warning), reading back `vracli vro authentication`, taking a bearer token from the browser, the **Advanced Rights Bundle Mode** feature flag that must be on before the **Orchestrator Rights Bundle** is published, adding and checking the integration, and the **Orchestrate** tab. VM Apps organizations follow the same steps; the differences are noted.
