@@ -4,6 +4,7 @@ description: Recipe 1.4 — use vCenter Single Sign-On as Orchestrator's authent
 sidebar:
   label: 1.4 vSphere authentication
   order: 4
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -12,7 +13,7 @@ vSphere authentication is the classic setup: infrastructure teams log in to Orch
 
 <Recipe type="ready">
 
-- A deployed appliance (recipe 1.2) with SSH or console access as `root`.
+- A deployed appliance (recipe 1.2), and a root shell on it: log in as `vmware-system-user` and run `sudo su -` (recipe 2.1).
 - vCenter 9.x and an SSO administrator account, typically `administrator@vsphere.local`.
 - A decision on who administers Orchestrator. You'll name an SSO group, and its members become Orchestrator administrators.
 
@@ -26,7 +27,7 @@ vSphere authentication is the classic setup: infrastructure teams log in to Orch
 <Figure n="1.9" caption="Creating a dedicated SSO group for Orchestrator administrators."
   capture="vSphere Client 9, <b>Administration > Single Sign On > Users and Groups > Groups > Add</b> with the group name <code>OrchestratorAdmins</code> and one member." />
 
-3. SSH to the appliance as `root` and set vSphere as the provider. You'll be asked for the SSO administrator's password and to accept vCenter's certificate:
+3. SSH in as `vmware-system-user` and switch to `root` with `sudo su -` (recipe 2.1), and set vSphere as the provider. You'll be asked for the SSO administrator's password and to accept vCenter's certificate:
 
 ```bash title="root@vco01"
 vracli vro authentication set -p vsphere \

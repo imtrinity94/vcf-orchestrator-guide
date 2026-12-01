@@ -4,6 +4,7 @@ description: Recipe 2.5 — forward the appliance's logs to a syslog server or t
 sidebar:
   label: 2.5 Syslog
   order: 5
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -14,7 +15,7 @@ The appliance keeps its logs on its own disk, rotates them, and eventually throw
 
 <Recipe type="ready">
 
-- A standalone appliance with SSH access as `root` (recipe 2.1).
+- A standalone appliance and a root shell on it: SSH in as `vmware-system-user`, then `sudo su -` (recipe 2.1).
 - **A syslog server** that accepts messages from the appliance. The lab uses `syslog01.vmw.lab`, listening on UDP 514 and on TCP 6514 with TLS. If you use VCF Operations for logs instead, you need its FQDN (`logs.vmw.lab` in the lab).
 - For TLS: the **CA certificate** that signed the syslog server's certificate, as a PEM file. In the lab that's the lab root CA from recipe 2.2, copied to `/root/lab-root-ca.pem` on the appliance.
 - **Firewall rules** from the appliance (from every node, in a cluster) to the log server on the port you choose.

@@ -4,6 +4,7 @@ description: Recipe 2.8 — the handful of system properties you are most likely
 sidebar:
   label: 2.8 System properties
   order: 8
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -14,7 +15,7 @@ System properties are switches that change how the Orchestrator server behaves. 
 
 <Recipe type="ready">
 
-- A standalone appliance with SSH access as `root` (recipe 2.1). System properties can't be changed on the Orchestrator embedded in VCF Automation.
+- A standalone appliance and a root shell on it: SSH in as `vmware-system-user`, then `sudo su -` (recipe 2.1). System properties can't be changed on the Orchestrator embedded in VCF Automation.
 - An account in the Orchestrator Client that can create actions.
 - An action module called `com.vcfguide.chapter2`. Create it under **Library** > **Actions** if it doesn't exist yet.
 - A maintenance window. Setting a property restarts the Orchestrator server, which interrupts running workflows.

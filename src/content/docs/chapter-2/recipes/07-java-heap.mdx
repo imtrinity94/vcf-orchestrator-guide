@@ -4,6 +4,7 @@ description: Recipe 2.7 — give the Orchestrator server more memory when big wo
 sidebar:
   label: 2.7 Java heap
   order: 7
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -14,7 +15,7 @@ The Orchestrator server is a Java application, and everything a workflow holds w
 
 <Recipe type="ready">
 
-- A standalone appliance or cluster with SSH access as `root` (recipe 2.1).
+- A standalone appliance or cluster and a root shell on each node: SSH in as `vmware-system-user`, then `sudo su -` (recipe 2.1).
 - Permission to change the appliance VM's memory in the vSphere Client.
 - A snapshot of every node, taken as in recipe 2.6, and a maintenance window. Step 7 restarts all of Orchestrator's services.
 

@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.11.0 — 2026-12-01
+
+- **Root shell from 9.1.1: `vmware-system-user` and `sudo`.** Direct root login over SSH is off on 9.1.1 appliances, so the book now logs in as `vmware-system-user` and switches with `sudo su -`, as Broadcom KB 422955 documents for VCF Automation. Recipe 2.1 is rewritten around it, with a caution note, the console path, `scp` and SSH keys for `vmware-system-user`, and why the change was made. Every recipe that said "SSH in as `root`" now points to it: 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.2 (the certificate is copied as `vmware-system-user`, then moved as root), 2.4, 2.5, 2.6, 2.7, 2.8 and 4.6. Commands still show `root@vco01`, the prompt after `sudo su -`.
+- Verify notes: where the `vmware-system-user` password is set on a fresh 9.1.1 deployment, and which account `vracli cluster join` asks for.
+
 ## 0.10.1 — 2026-12-01
 
 - Figure URLs carry a fingerprint of the image (`?v=…`), so an updated screenshot shows at once instead of the browser's cached copy.

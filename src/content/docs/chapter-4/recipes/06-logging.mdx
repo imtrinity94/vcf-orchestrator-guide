@@ -19,7 +19,7 @@ Orchestrator gives JavaScript two families of log calls: `System.*`, which write
 
 - The action module `com.vcfguide.chapter4` and the workflow folder **VCF Orchestrator Guide/Chapter 4**.
 - The vCenter `vc01.vmw.lab` with a few VMs, some of them powered off. The workflow only reads.
-- For step 11, root access to the appliance shell (recipe 2.1).
+- For step 11, a root shell on the appliance: SSH in as `vmware-system-user`, then `sudo su -` (recipe 2.1).
 
 </Recipe>
 
@@ -134,7 +134,7 @@ Keep the `[source] message` format there too, so that one search finds the lines
 
 **Follow the scripting log on the appliance**
 
-11. Every run's script lines also go to log files on the appliance, which is handy for following several runs at once. As root on `vco01.vmw.lab`:
+11. Every run's script lines also go to log files on the appliance, which is handy for following several runs at once. In a root shell on `vco01.vmw.lab` (recipe 2.1):
 
 ```bash title="root@vco01"
 ls -l /services-logs/prelude/vco-app/file-logs/

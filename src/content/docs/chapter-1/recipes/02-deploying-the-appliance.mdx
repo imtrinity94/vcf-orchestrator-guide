@@ -57,7 +57,7 @@ The screenshots in this recipe come from a real deployment of the 9.0.2 applianc
     - the IPv4 **address**, **netmask**, **default gateway**, **domain name**, **domain search path** and **domain name servers**
     - the **NTP servers**. Use the same time source as vCenter and VCF Automation: tokens and certificates fail when clocks drift apart.
     - **FIPS mode** and **CEIP**. The lab left FIPS mode off and turned CEIP off.
-    - optionally, **SSH access**. Turn it on if you plan to follow recipes 1.3 to 1.6 and 1.8 over SSH rather than the VM console.
+    - optionally, **SSH access**. Turn it on if you plan to follow recipes 1.3 to 1.6 and 1.8 over SSH rather than the VM console. From 9.1.1 you log in as `vmware-system-user` and switch to `root` with `sudo su -`, not as `root` directly (recipe 2.1).
 11. Check the two **Kubernetes** properties on the same page. They default to `10.244.0.0/22` for the internal cluster network and `10.244.4.0/22` for internal services. If either range is already used anywhere the appliance needs to reach, change it. Each must be a `/22` or larger, because the internal network needs room for at least 1,024 addresses. You can also change them after deployment.
 12. Click **Next**. **Ready to complete** lists every value you entered. Check the hostname and the addresses once more, because a mistake here means a redeploy, and click **Finish**.
 
@@ -71,7 +71,7 @@ The screenshots in this recipe come from a real deployment of the 9.0.2 applianc
   src="screenshots/ch01/fig-1-6.png"
   alt="vSphere Client, Summary of the appliance VM vco01: Powered On, Guest OS VMware Photon OS (64-bit), VMware Tools running, DNS Name vco01.vmw.lab, one IP address, and the console thumbnail showing boot messages." />
 
-14. Open the VM console, or SSH in as `root`, and confirm both records, the A record and the PTR record:
+14. Open the VM console, or SSH in as `vmware-system-user` and switch to `root` with `sudo su -` (recipe 2.1), and confirm both records, the A record and the PTR record:
 
 ```bash title="root@vco01"
 nslookup vco01.vmw.lab     # must return the appliance's IP
@@ -108,7 +108,7 @@ At this point Orchestrator is running, but nobody can log in. It has no users of
 
 <ThenNow
   then="Once the appliance booted, you opened <code>https://appliance:8283</code>, logged in as <code>vmware</code>, and clicked through the configuration pages, including a licence key."
-  now="Once the appliance boots, you SSH in as <code>root</code> and run one <code>vracli</code> command to set the authentication provider. There's no configuration website and no licence key." />
+  now="Once the appliance boots, you SSH in as <code>vmware-system-user</code>, switch to <code>root</code> with <code>sudo su -</code>, and run one <code>vracli</code> command to set the authentication provider. There's no configuration website and no licence key." />
 
 </Recipe>
 

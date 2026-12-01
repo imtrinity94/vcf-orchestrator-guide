@@ -4,6 +4,7 @@ description: Recipe 1.6 — use the VCF Identity Broker so Orchestrator shares s
 sidebar:
   label: 1.6 VCF SSO authentication
   order: 6
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -27,7 +28,7 @@ VCF 9 introduced **VCF SSO**: one identity broker in front of vCenter, NSX, VCF 
 <Figure n="1.17" caption="Creating an OIDC client for Orchestrator in VCF Operations."
   capture="VCF Operations 9.1, <b>Fleet Management > Identity & Access > VCF Other Components</b>, new OIDC client form. Mask the secret." />
 
-3. SSH to the appliance as `root` and set VCF SSO as the provider. The hostname is the identity broker's URL, including the `/acs/t/<tenant>` path:
+3. SSH in as `vmware-system-user` and switch to `root` with `sudo su -` (recipe 2.1), and set VCF SSO as the provider. The hostname is the identity broker's URL, including the `/acs/t/<tenant>` path:
 
 ```bash title="root@vco01"
 vracli vro authentication set -p vidb \

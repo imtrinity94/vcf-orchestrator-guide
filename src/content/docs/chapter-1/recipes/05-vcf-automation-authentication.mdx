@@ -27,7 +27,7 @@ The walkthrough and screenshots below come from a real setup in the author's lab
 
 #### A. Bind Orchestrator to the organization
 
-1. SSH to the appliance as `root` and run the command for your organization type. Accept the certificates it shows, then enter a credential. The prompt asks for an *API token, Bearer Token, Password*, and any of the three is accepted.
+1. SSH in as `vmware-system-user` and switch to `root` with `sudo su -` (recipe 2.1), and run the command for your organization type. Accept the certificates it shows, then enter a credential. The prompt asks for an *API token, Bearer Token, Password*, and any of the three is accepted.
 
 ```bash title="root@vco01 — All Apps organization"
 vracli vro authentication set -p tm \
@@ -53,7 +53,7 @@ vracli vro authentication
 
 <Figure n="1.10" added="2026-12-01" caption="Binding the appliance to an All Apps organization, and the stored configuration."
   src="screenshots/ch01/fig-1-10.png"
-  alt="SSH session as root on the appliance. vracli vro authentication set -p tm -u admin -hn https://auto.vmw.lab/ --tenant all-apps-mg shows the certificates of auto.vmw.lab and the VMW-CA root and asks to accept them. Two attempts with a password end in pod prelude/vro-cli terminated (Error); the third, with a bearer token, warns that a service account could not be created and registers the provider. vracli vro authentication then prints JSON with the authentication provider csp, the external URL https://auto.vmw.lab/tm, the redirect URI on the appliance's FQDN, and redacted tenant and service account values." />
+  alt="SSH session on the appliance, as root. vracli vro authentication set -p tm -u admin -hn https://auto.vmw.lab/ --tenant all-apps-mg shows the certificates of auto.vmw.lab and the VMW-CA root and asks to accept them. Two attempts with a password end in pod prelude/vro-cli terminated (Error); the third, with a bearer token, warns that a service account could not be created and registers the provider. vracli vro authentication then prints JSON with the authentication provider csp, the external URL https://auto.vmw.lab/tm, the redirect URI on the appliance's FQDN, and redacted tenant and service account values." />
 
    The answer names the provider `csp`, points `vco.csp.external.url` at `https://auto.vmw.lab/tm`, and registers a redirect URI on the appliance's own FQDN. If that FQDN is wrong, logins will fail later, so check it here.
 

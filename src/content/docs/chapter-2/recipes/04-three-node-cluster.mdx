@@ -4,6 +4,7 @@ description: Recipe 2.4 — join three standalone appliances into one highly ava
 sidebar:
   label: 2.4 Three-node cluster
   order: 4
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -27,7 +28,7 @@ You need:
 - **A load balancer** with a virtual IP and the FQDN `vco.vmw.lab`. NSX, HAProxy, F5, or anything else that can forward TCP will do. You set it up in step 1.
 - **DNS**: an **A record** and a **PTR record** for all four names (the three nodes and the load balancer), created before you start. Both are mandatory, as for a single appliance (recipe 1.2).
 - **A certificate** whose SANs include `vco.vmw.lab`, `vco01.vmw.lab`, `vco02.vmw.lab`, and `vco03.vmw.lab`. Create the CSR as in recipe 2.2, with all four names in `-addext`.
-- **SSH** on all three appliances (recipe 2.1).
+- **SSH** on all three appliances, and a root shell on each: log in as `vmware-system-user` and run `sudo su -` (recipe 2.1).
 - **A snapshot** of each of the three VMs, taken with the VMs running but without memory, just before you start.
 - **A maintenance window** of about an hour. `vco01` is offline for most of it.
 
@@ -90,7 +91,7 @@ vracli load-balancer set vco.vmw.lab
 vracli certificate ingress --set /root/vco-cluster-chain.pem
 ```
 
-6. **Join the second node.** On `vco02`, run the join command against the primary and enter `vco01`'s root password when asked. The join resets `vco02`, copies the cluster configuration from `vco01`, and takes 10 to 15 minutes:
+6. **Join the second node.** On `vco02`, run the join command against the primary and enter `vco01`'s password when asked. The join resets `vco02`, copies the cluster configuration from `vco01`, and takes 10 to 15 minutes:
 
 ```bash title="root@vco02"
 vracli cluster join vco01.vmw.lab
@@ -101,6 +102,8 @@ vracli cluster join vco01.vmw.lab
 ```bash title="root@vco03"
 vracli cluster join vco01.vmw.lab
 ```
+
+<Verify>The join connects to the primary with its <code>root</code> password in the 8.x procedure. With direct root login over SSH off from 9.1.1 (recipe 2.1), record on a 9.1.1 cluster which account and password <code>vracli cluster join</code> asks for.</Verify>
 
 8. **Check the cluster.** Back on `vco01`, all three nodes should be listed and `Ready`:
 

@@ -4,6 +4,7 @@ description: Recipe 2.6 — back up a standalone appliance or a three-node clust
 sidebar:
   label: 2.6 Backup and restore
   order: 6
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -16,7 +17,7 @@ Everything Orchestrator knows lives inside the appliance: workflows, actions, co
 
 - A standalone appliance (`vco01.vmw.lab`) or the three-node cluster from recipe 2.4.
 - Permission in the vSphere Client to take and revert snapshots of the appliance VMs, or a backup product that does **image-based backups** through vSphere Storage APIs – Data Protection (VADP).
-- SSH access as `root` (recipe 2.1), for the cluster steps and the health checks.
+- A root shell on each node, for the cluster steps and the health checks: SSH in as `vmware-system-user`, then `sudo su -` (recipe 2.1).
 
 </Recipe>
 

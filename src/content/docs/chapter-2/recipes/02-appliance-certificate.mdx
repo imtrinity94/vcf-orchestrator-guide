@@ -4,6 +4,7 @@ description: Recipe 2.2 — swap the appliance's self-signed TLS certificate for
 sidebar:
   label: 2.2 Appliance certificate
   order: 2
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -14,7 +15,7 @@ Out of the box, the appliance presents a self-signed certificate that it generat
 
 <Recipe type="ready">
 
-- SSH access to the appliance as `root` (recipe 2.1).
+- A root shell on the appliance: SSH in as `vmware-system-user`, then `sudo su -` (recipe 2.1).
 - A workstation with `openssl` and `scp`.
 - A CA that can sign a server certificate, such as Active Directory Certificate Services, and someone who can submit requests to it.
 - A maintenance window. Applying the certificate redeploys every service on the appliance.
@@ -47,13 +48,18 @@ openssl pkey -pubout -in vco01.key | openssl sha256
 cat vco01.key vco01.crt intermediate-ca.crt root-ca.crt > vco01-chain.pem
 ```
 
-5. Copy the file to the appliance:
+5. Copy the file to the appliance. `scp` logs in as `vmware-system-user` like SSH does (recipe 2.1), so copy it to that user's home folder:
 
 ```bash title="workstation"
-scp vco01-chain.pem root@vco01.vmw.lab:/root/
+scp vco01-chain.pem vmware-system-user@vco01.vmw.lab:~
 ```
 
-6. SSH to the appliance and **load the certificate**:
+6. SSH in as `vmware-system-user`, switch to `root` with `sudo su -`, move the file into root's home folder, and **load the certificate**:
+
+```bash title="root@vco01"
+mv /home/vmware-system-user/vco01-chain.pem /root/
+```
+
 
 ```bash title="root@vco01"
 vracli certificate ingress --set /root/vco01-chain.pem
