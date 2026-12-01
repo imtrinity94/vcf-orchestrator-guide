@@ -113,7 +113,9 @@ return chapter5.parseVmFactsJson(message.bodyAsText);
 <Figure n="5.20" caption="VM facts published as JSON and read back from the queue."
   capture="Run of action <code>com.vcfguide.chapter5/receiveVmFacts</code> with <code>mq01</code>: result array of two <code>Properties</code>; beside it, the RabbitMQ management UI for <code>vcfguide.vm-facts</code> with the message rate graph showing one message in and one out." />
 
-<Verify>On 9.1.1, confirm in the API Explorer the scripting type of a broker (<code>AMQP:Broker</code>) for <code>Server.findAllForType</code> and the action's return type, that <code>new AMQPMessage()</code> works with <code>bodyAsText</code> and <code>headers</code>, that <code>send(exchange, routingKey, message)</code> and <code>receive(queue)</code> have these arguments, and what <code>receive</code> returns for an empty queue. Also check whether the message's content type is set by a header or by a separate property.</Verify>
+Checked on 9.1.1 without a broker: `AMQP:Broker` is a known type for `Server.findAllForType` (an unknown type throws), and `new AMQPMessage()` takes `bodyAsText` and a `Properties` object as `headers`. The API Explorer lists `send(exchange, routingKey, message)` and `receive(queue)` with these arguments, and also `sendAndReceive(exchange, routingKey, message, timeoutSeconds)` for request and reply. `AMQPMessage` has no `contentType` property; besides `headers`, it has `properties` (a `Properties` object for the AMQP message properties), `encoding`, and `body` as bytes. The `content_type` header in step 13 is an ordinary header that your consumer reads, not the AMQP content type.
+
+<Verify>With a RabbitMQ broker on 9.1.1, record what <code>receive</code> returns for an empty queue, and which key in <code>message.properties</code> sets the AMQP content type.</Verify>
 
 </Recipe>
 

@@ -176,7 +176,7 @@ System.log(outcome);
 
 **Ask the approver for more.** The answer form can ask for more than yes or no. An approver could pick the datastore, or cut the memory to what they're willing to approve, and **Request a VM** passes the answer on to the build instead of the requested value.
 
-**Four eyes.** Orchestrator administrators can answer any user interaction. If your process says the requester must never approve their own request, don't rely on the group alone: in `Check the request`, record `Server.getRunningUser().name`, and after the answer compare it with the person who answered, if the run records them (see the lab check above), and reject the request when they're the same.
+**Four eyes.** Orchestrator administrators can answer any user interaction. If your process says the requester must never approve their own request, don't rely on the group alone: in `Check the request`, record `Server.getRunningUser()`, and after the answer compare it with the person who answered, if the run records them (see the lab check above), and reject the request when they're the same.
 
 </Recipe>
 

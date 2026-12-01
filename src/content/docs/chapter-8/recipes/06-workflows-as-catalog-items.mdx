@@ -73,7 +73,7 @@ cpus = sizes[size].cpus;
 memoryMb = sizes[size].memoryMb;
 var context = System.getContext();
 System.log("Order for " + vmName + " (" + size + ") by " +
-           (context.getParameter("__metadata_userName") || Server.getRunningUser().name));
+           (context.getParameter("__metadata_userName") || Server.getRunningUser()));
 ```
 
 6. After it, drag the workflow **Provision a VM from a template** onto the schema. Bind `template`, `folder`, `cluster`, `datastore`, `specName`, `cpus`, and `memoryMb` to the variables, `vmName` to the input, and its outputs to `vm` and `ipAddress`.

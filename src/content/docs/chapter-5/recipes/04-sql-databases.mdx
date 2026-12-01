@@ -112,7 +112,9 @@ System.log(rowsWritten + " rows written to " + databaseName);
 <Figure n="5.11" caption="A workflow that writes one row per VM."
   capture="Run of <b>Record VM facts</b> with three VMs, <b>Logs</b> tab with <i>3 rows written to db01-vcfguide</i>, <b>Variables</b> tab with <code>rowsWritten</code> = <code>3</code>." />
 
-<Verify>On 9.1.1, confirm the scripting type name of a database (<code>SQL:Database</code>, or <code>SQLDatabase</code>) for the action's return type, that <code>SQLDatabaseManager.getDatabases()</code> lists the databases, that <code>executeCustomQuery</code> returns the number of rows changed as a number, and the type name of a table (<code>SQL:Table</code>).</Verify>
+Checked on 9.1.1: the type names are `SQL:Database` and `SQL:Table` (`SQLDatabase` is rejected as an unknown type), and `SQLDatabaseManager.getDatabases()` runs and returns an array, empty on a server with no database added.
+
+<Verify>With a database added on 9.1.1, check that <code>executeCustomQuery</code> returns the number of rows changed as a number.</Verify>
 
 **Read rows back**
 

@@ -41,17 +41,25 @@ In this recipe you set the server-wide mail defaults once, send a test message w
 <Figure n="5.13" caption="The default mail settings, set once with the Configure mail workflow."
   capture="Run dialog of <b>Configure mail</b>, <b>Host</b> tab: <b>SMTP host</b> <code>mail01.vmw.lab</code>, <b>SMTP port</b> <code>587</code>; the <b>Credentials</b> and <b>Email Content</b> tabs visible." />
 
-<Verify>Record the exact field labels of <b>Configure mail</b> on 9.1.1, and whether it has inputs for SSL and STARTTLS. Broadcom's 9.0 page lists only the host, port, user, password, and sender's address and name.</Verify>
+On 9.1.1, **Configure mail** has exactly those six inputs, in the groups **Host** (SMTP host and port, both required), **Credentials** (user and password, optional) and **Email Content** (sender's address and name, both required). It has no SSL or STARTTLS setting: that's chosen per message. Its script is one line, `ConnectionManager.save(smtpHost, smtpPort, username, password, fromAddress, fromName)`.
 
 **Send a test message**
 
-7. Search with the tag `mail` and run **Send notification**. Enter the **To** address `mayank@vmw.lab`, the subject `Test from vco01`, and a line of text as the content. Leave the SMTP fields empty, so the defaults from step 6 are used. If your server needs STARTTLS, set **Use STARTTLS** to **Yes**.
+7. Search with the tag `mail` and run **Send notification (TLSv1.2)**. On 9.1.1 the plain **Send notification** is marked **(Deprecated)**. Enter the **Destination address** `mayank@vmw.lab`, the subject `Test from vco01`, and a line of text as the content. Leave the SMTP fields empty, so the defaults from step 6 are used. If your server needs STARTTLS, switch on `useStartTls` in the **Host** group.
 8. Click **Run**. The run completes and the message arrives from **VCF Orchestrator Guide**.
 
 <Figure n="5.14" caption="A test message sent with the Send notification workflow."
-  capture="Run of <b>Send notification</b> to <code>mayank@vmw.lab</code>, completed; the <b>Variables</b> tab with the empty SMTP inputs and <b>Use STARTTLS</b> = <b>Yes</b>. Optionally, the received message beside it." />
+  capture="Run of <b>Send notification (TLSv1.2)</b> to <code>mayank@vmw.lab</code>, completed; the <b>Variables</b> tab with the empty SMTP inputs and <code>useStartTls</code> = <code>true</code>. Optionally, the received message beside it." />
 
-<Verify>Record the input labels of <b>Send notification</b> on 9.1.1, in particular the STARTTLS and SSL choices, which this recipe takes from the library workflow's script in earlier releases.</Verify>
+On 9.1.1 the library's **Mail** folder has three senders:
+
+| Workflow | What it does |
+|---|---|
+| **Send notification (TLSv1.2)** | One recipient. Its script starts with `new EmailMessage("TLSv1.2")` and offers `useStartTls`, but no `useSsl`. |
+| **Send notification to mailing list** | Adds CC and BCC lists. |
+| **Send notification (Deprecated)** | The old workflow, with both `useSsl` and `useStartTls`. Don't use it for new work. |
+
+Each SMTP input left empty falls back to the **Configure mail** defaults.
 
 **Send an HTML report from an action**
 
@@ -63,7 +71,7 @@ In this recipe you set the server-wide mail defaults once, send a test message w
 if (!toAddress) {
     throw "sendHtmlMail: no recipient";
 }
-var message = new EmailMessage();
+var message = new EmailMessage("TLSv1.2");   // as Broadcom's Send notification (TLSv1.2)
 message.useStartTls = true;   // the server in this book needs STARTTLS on 587
 message.toAddress = toAddress;
 message.subject = subject;
@@ -91,7 +99,7 @@ var html = "<p>The latest VM facts recorded in " + htmlText(databaseName) + ":</
 for (var i = 0; i < lines.length; i++) {
     html += "<li>" + htmlText(lines[i]) + "</li>";
 }
-html += "</ul><p>Sent by " + htmlText(Server.getRunningUser().name) + " from Orchestrator.</p>";
+html += "</ul><p>Sent by " + htmlText(Server.getRunningUser()) + " from Orchestrator.</p>";
 
 chapter5.sendHtmlMail(toAddress, "VM facts report (" + lines.length + " rows)", html);
 ```
@@ -101,7 +109,14 @@ chapter5.sendHtmlMail(toAddress, "VM facts report (" + lines.length + " rows)", 
 <Figure n="5.15" caption="An HTML report sent from an action."
   capture="The received <i>VM facts report</i> message in a mail client, showing the bulleted list of VMs; beside it, the <b>Logs</b> tab of the <code>mailVmFactsReport</code> run with the <i>Mail … sent to</i> line." />
 
-<Verify>On 9.1.1, check in the API Explorer that <code>EmailMessage</code> has the properties <code>useStartTls</code>, <code>useSsl</code>, <code>toAddress</code>, and <code>subject</code>, that a property you don't set falls back to the <b>Configure mail</b> defaults, and that <code>Server.getRunningUser().name</code> returns the user's name.</Verify>
+Checked on 9.1.1:
+
+- A new `EmailMessage` starts with the **Configure mail** defaults already in `smtpHost`, `smtpPort`, `fromAddress`, `fromName` and `username`, so a script only sets what's different.
+- `new EmailMessage("TLSv1.2")` works, and is what the current library workflow uses.
+- The API Explorer lists `useStartTls` and `useSsl`, but they're write-only: reading one back gives `undefined`, even after you set it. Don't test them in an `if`.
+- `Server.getRunningUser()` returns the user's name as a plain string, such as `svc-vcfguide@vsphere.local`. It has no `.name` property; `Server.getRunningUser().name` is `undefined`.
+
+<Verify>With a STARTTLS server on 9.1.1, send a message with <code>new EmailMessage("TLSv1.2")</code> and <code>useStartTls = true</code>, and record the result.</Verify>
 
 </Recipe>
 
@@ -123,19 +138,40 @@ chapter5.sendHtmlMail(toAddress, "VM facts report (" + lines.length + " rows)", 
 
 <Recipe type="more">
 
-**Port 465.** Some servers want TLS from the first byte, on port `465`, instead of STARTTLS. Set `useSsl = true` and `smtpPort = 465` in the script, or the matching inputs of **Send notification**, and leave `useStartTls` off.
+**Port 465.** Some servers want TLS from the first byte, on port `465`, instead of STARTTLS. Set `useSsl = true` and `smtpPort = 465` in the script, and leave `useStartTls` off. On 9.1.1 only the deprecated **Send notification** still has a `useSsl` input, so do this from a script.
 
 **Don't send through a load balancer.** Broadcom's documentation warns that an SMTP load balancer can cause the error `SMTP_HOST_UNREACHABLE`. Point **Configure mail** at a mail server, or at a relay that answers on one address.
 
 **When the old server comes back.** If you change mail servers and messages still go to the old one, look in **Assets** > **Resources** for a resource element that still holds the old server's name. KB 402979 describes this: **Configure mail** reports success, but the stale resource wins. Delete it and run **Configure mail** again.
 
-<Verify>Check whether a 9.1.1 appliance has an <b>Assets</b> > <b>Resources</b> element for the mail settings after <b>Configure mail</b> runs, and what it is called. KB 402979 was written for 8.x.</Verify>
+<Verify>Check whether a 9.1.1 appliance has an <b>Assets</b> > <b>Resources</b> element for the mail settings after <b>Configure mail</b> runs, and what it is called. KB 402979 was written for 8.x. On 9.1.1, <b>Configure mail</b> saves through <code>ConnectionManager.save</code>.</Verify>
 
 **Microsoft 365 and Gmail.** Both are moving away from plain user-and-password logins for SMTP. The Mail plug-in authenticates only with a user name and password; Broadcom documents no OAuth 2.0 support. For these services, send through an internal relay that accepts mail from `vco01.vmw.lab`, or use the provider's REST API with the HTTP-REST plug-in from recipe 5.2.
 
-**Reading a mailbox.** The built-in workflow **Retrieve messages** reads a mailbox over POP3 and removes what it reads, and **Retrieve messages (via MailClient)** reads without deleting, through the `MailClient` scripting object. Use them for a simple mail-driven trigger, such as a shared mailbox that receives requests. For anything busier, a message queue (recipe 5.7) is more reliable than polling a mailbox.
+**Reading a mailbox.** The built-in workflow **Retrieve messages** reads a mailbox over POP3, and **Retrieve messages (via MailClient)** reads one over IMAP or POP3 through the `MailClient` scripting object. Neither deletes what it reads. Use them for a simple mail-driven trigger, such as a shared mailbox that receives requests. For anything busier, a message queue (recipe 5.7) is more reliable than polling a mailbox.
 
-<Verify>Run <b>Retrieve messages (via MailClient)</b> on 9.1.1 against an IMAP mailbox, and record its inputs and the <code>MailClient</code> methods it calls (connect, list, read, close), so the book can show a short script.</Verify>
+On 9.1.1, **Retrieve messages (via MailClient)** takes `server`, `port`, `protocol` (`imap` or `pop3`), `useSSL`, `accountName` and `password`, and fills in the port from the protocol and `useSSL`. **Retrieve messages via MailClient (TLSv1.2)** is the same with TLS 1.2. Its script shows the `MailClient` calls you need, shortened here:
+
+```javascript title="Reading a mailbox with MailClient, as the library workflow does"
+var client = new MailClient();
+client.setProtocol("imap");
+client.enableSSL();
+client.connect(server, port, accountName, password);
+try {
+    client.openFolder("Inbox");
+    var messages = client.getMessages() || [];
+    for (var i = 0; i < messages.length; i++) {
+        System.log(messages[i].from + ": " + messages[i].subject);
+    }
+} finally {
+    client.closeFolder();
+    client.close();
+}
+```
+
+Each message also has `to`, `getHeaders()`, `getContent()`, and, for a message with attachments, `isContentMultiPart()` and `getMultiPartContent()`.
+
+<Verify>Run the script above against an IMAP mailbox on 9.1.1 and confirm that it lists the messages without removing them.</Verify>
 
 **Mail from a user interaction.** When a workflow waits for a user interaction (recipe 3.9), send the approver a message with a link to the run. The approver still answers in the Orchestrator Client or in VCF Automation; the mail is only the nudge.
 
