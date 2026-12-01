@@ -119,9 +119,9 @@ var vms = System.getModule("com.vcfguide.chapter3").findVmsByName("^vc");
 
 **Promote** saves you from declaring parameters by hand. For each parameter of the element, it creates a workflow input, output, or variable with the same name and type, and binds it. You can also skip a parameter and bind it yourself later.
 
-`System.log`, `System.warn`, and `System.error` write to the run's log at different levels. The log is kept with the run, so it's the first place to look when a run goes wrong. For a line you need to keep after the run's history is purged, use `Server.log` instead, which writes an event to Orchestrator's event log.
+`System.log`, `System.warn`, and `System.error` write to the run's log at different levels. The log is kept with the run, so it's the first place to look when a run goes wrong. For a line that must survive a server restart, use `Server.log` instead, which writes a persistent entry to Orchestrator's database. It's still kept with the run, so it goes when the run is purged. On 9.1.1, those entries show on the run's **Logs** tab too, in purple, and the **SERVER** button above the log shows or hides them (recipe 4.6).
 
-<Verify>Confirm on 9.1.1 where <code>Server.log</code> entries appear for a run (an <b>Events</b> tab on the run, or only in the audit log), and the name of each palette group.</Verify>
+<Verify>Record the name of each palette group on 9.1.1.</Verify>
 
 <ThenNow
   then="Drag elements from the palette onto the schema in the Java client, then link them by switching to the connector tool. Scripts are always JavaScript."
