@@ -2,6 +2,34 @@
 
 Newest first.
 
+## 0.8.0 — 2026-12-01
+
+- **New recipe 8.8, Custom resources backed by workflows:** a VM folder as a VCF Automation custom resource, with *Create a VM folder* and *Delete a VM folder*. Registered through the API, deployed from a cloud template and deleted in the lab; the resource's properties, the `__metadata_` inputs, and the rule that create-workflow outputs are computed properties.
+- **Fixes found by running the book's code on 9.1.1:**
+  - `Server.getRunningUser()` returns a string; `.name` was `undefined` (5.5, 8.3, 8.6).
+  - The VCF Automation event topics have `projectId`, not `projectName` (8.5).
+  - `Server.getWorkflowsWithName` doesn't exist; find workflows by folder (7.7).
+  - A missing resource element folder returns `null`; create the element by path (7.6).
+  - `untag` and `untagGlobally` take an array; global tag queries need a leading colon (7.4).
+  - The executions list is oldest first, so the `jq` filter now sorts (7.1); `/tasks` answers under `relations.link` (7.7).
+  - Configuration element names can't contain dots, so the vCenter element is `vc01` (4.7).
+  - VM lookups log the vCenter's host name (`sdkConnection.id`), not its SDK URL (8.1, 8.2).
+  - KB 93142 was a legacy ID and its link didn't work; 1.2 now links KB 322724 and KB 326114.
+- **Mail (5.5):** **Send notification** is deprecated on 9.1.1; the recipe uses **Send notification (TLSv1.2)** and `new EmailMessage("TLSv1.2")`. **Configure mail** inputs, `EmailMessage` defaults, write-only `useStartTls` and `useSsl`, and a `MailClient` script from the library.
+- **Checked on 9.1.1 by script or REST:**
+  - Rhino is 1.9.1 in ES6 mode (4.1).
+  - `JSON.stringify` writes `Properties` but turns plug-in objects into `{}`; E4X works except on a document with an XML declaration; the XML DOM and namespace calls work (5.6).
+  - `findAllForType` query rules (5.1).
+  - PowerCLI runtime, memory and `SecureString` handling (4.5).
+  - `setAttributeWithKey` with a `SecureString` type hint, an empty folder returns `null`, and REST `GET`/`PUT` of a `SecureString` (4.7).
+  - SQL and AMQP type names (5.4, 5.7).
+  - The versions REST call and the internal Git store (6.1).
+  - Snapshot workflows, task states and a clone from a template end to end (8.1, 8.2).
+  - Policy start and stop over REST (7.3), resource content download (7.6), `/users` (7.1).
+  - Event topics and VCF Automation policy types (8.3, 8.5).
+- **New in 8.1:** `findVmsByNameWithPc`, a VM search through the vSphere PropertyCollector, tested in the lab.
+- `Server.log` entries show on the run's **Logs** tab and go when the run is purged (3.2, 4.6).
+
 ## 0.7.1 — 2026-12-01
 
 - Recipe 3.5: the **Performance and Features** page (concurrency limits and their defaults, run replay, workflow profiling), fig 3.36.
