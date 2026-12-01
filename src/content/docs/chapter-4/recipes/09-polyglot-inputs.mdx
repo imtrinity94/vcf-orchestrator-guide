@@ -1,0 +1,280 @@
+---
+title: Reading inputs in Python, Node.js and PowerShell
+description: Recipe 4.9 — how each input type reaches a Python, Node.js or PowerShell action, how to read it safely, what to return for each return type, and the three ways a Node.js handler can finish.
+sidebar:
+  label: 4.9 Polyglot inputs
+  order: 9
+updated: 2026-12-01
+---
+import Recipe from '../../../../components/Recipe.astro';
+import Verify from '../../../../components/Verify.astro';
+import Checked from '../../../../components/Checked.astro';
+import New from '../../../../components/New.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+Recipes 4.3 to 4.5 each build a useful action in one runtime. This recipe puts the three runtimes side by side and looks at the part people get wrong most often: **reading the inputs**. What does an `Array/string` input look like in Python? What happens if an input was left empty? Why does `"$inputs.myUrl"` print nonsense in PowerShell? <New since="2026-12-01" />
+
+The samples start from Tony Georgiev's [vro-polyglot-scripts](https://github.com/tgeorgiev/vro-polyglot-scripts), a set of starter scripts written for vRO 8.1 and shared under the MIT licence (© 2020 Tony Georgiev). They're adapted here for Orchestrator 9.x; his AWS samples are left out.
+
+<Recipe type="ready">
+
+- Orchestrator 9.x with the Python, Node.js and PowerShell runtimes. On 9.1.1 they're `python:3.14`, `node:24` and `powershell:7.6` (recipe 4.3 shows how to list them).
+- The module `com.vcfguide.chapter4`, with permission to create actions in it.
+- Nothing else: none of the actions in this recipe needs an environment, a plug-in or a network connection, except the PowerShell module sample in part D.
+
+</Recipe>
+
+<Recipe type="how">
+
+#### A. One probe action per runtime
+
+The quickest way to learn how inputs arrive is to ask the runtime. Each of the three actions below takes the same six inputs, writes what it got to the log, and returns, for each input, the type the runtime saw.
+
+1. In **Library** > **Actions**, create the action `probeInputsPython` in `com.vcfguide.chapter4`, set the **Runtime Environment** to **Python 3.14**, the **Return type** to `Properties`, and add these inputs:
+
+   | Input | Type | Run it with |
+   |---|---|---|
+   | `myUrl` | `string` | `https://vc01.vmw.lab` |
+   | `myNum` | `number` | `42` |
+   | `myFlag` | `boolean` | ticked |
+   | `myList` | `Array/string` | `vc01.vmw.lab`, `vc02.vmw.lab` |
+   | `myProps` | `Properties` | `site` = `lab`, `owner` = `vcfguide` |
+   | `myPassword` | `SecureString` | any value |
+
+2. Paste this script and save:
+
+```python title="com.vcfguide.chapter4/probeInputsPython"
+SECRET_INPUTS = ["myPassword"]
+
+def handler(context, inputs):
+    # Log every input without printing secrets.
+    safe = {}
+    for key in inputs:
+        safe[key] = "***" if key in SECRET_INPUTS else inputs[key]
+    print("Inputs were " + str(safe))
+
+    # Read one input that must be there, and one that may be empty.
+    url = inputs["myUrl"]
+    num = inputs.get("myNum") or 0
+    print("myUrl is {0}, myNum is {1}".format(url, num))
+
+    # Return the Python type of every input.
+    types = {}
+    for key in inputs:
+        types[key] = type(inputs[key]).__name__
+    return types
+```
+
+3. Create `probeInputsNode` the same way, with **Node.js 24** as the runtime and the same six inputs:
+
+```javascript title="com.vcfguide.chapter4/probeInputsNode"
+var SECRET_INPUTS = ["myPassword"];
+
+exports.handler = function (context, inputs, callback) {
+    // Log every input without printing secrets.
+    var safe = {};
+    Object.keys(inputs).forEach(function (key) {
+        safe[key] = SECRET_INPUTS.indexOf(key) !== -1 ? "***" : inputs[key];
+    });
+    console.log("Inputs were " + JSON.stringify(safe));
+
+    // Read one input that must be there, and one that may be empty.
+    var url = inputs.myUrl;
+    var num = inputs.myNum || 0;
+    console.log("myUrl is " + url + ", myNum is " + num);
+
+    // Return the JavaScript type of every input.
+    var types = {};
+    Object.keys(inputs).forEach(function (key) {
+        var value = inputs[key];
+        types[key] = Array.isArray(value) ? "array" : (value === null ? "null" : typeof value);
+    });
+    callback(undefined, types);
+};
+```
+
+4. Create `probeInputsPowerShell`, with **PowerShell 7.6** as the runtime and the same six inputs:
+
+```powershell title="com.vcfguide.chapter4/probeInputsPowerShell"
+$SecretInputs = @("myPassword")
+
+function Handler($context, $inputs) {
+    # Log every input without printing secrets.
+    $safe = @{}
+    foreach ($key in $inputs.Keys) {
+        if ($SecretInputs -contains $key) { $safe[$key] = "***" } else { $safe[$key] = $inputs[$key] }
+    }
+    Write-Host "Inputs were $($safe | ConvertTo-Json -Compress)"
+
+    # Read one input that must be there, and one that may be empty.
+    $url = $inputs.myUrl
+    $num = if ($null -ne $inputs.myNum) { $inputs.myNum } else { 0 }
+    Write-Host "myUrl is $($url), myNum is $($num)"
+
+    # Return the .NET type of every input.
+    $types = @{}
+    foreach ($key in $inputs.Keys) {
+        $value = $inputs[$key]
+        $types[$key] = if ($null -eq $value) { "null" } else { $value.GetType().FullName }
+    }
+    return $types
+}
+```
+
+5. Run each action with the values from the table in step 1. Then run each one again with `myNum` and `myList` left empty, and compare the logs and results.
+
+<Verify>None of the three probe actions has been run on 9.1.1 yet. Run all three, twice each as in step 5, and record, per runtime: the type of each input; whether a <code>number</code> such as <code>42</code> arrives as a whole number or as <code>42.0</code>; whether an empty input is missing from <code>inputs</code> or present as <code>null</code>; whether <code>Properties</code> arrives in PowerShell as a hashtable or a <code>PSCustomObject</code> (which decides whether <code>$inputs.Keys</code> works); and that <code>SecureString</code> arrives as plain text in Python and Node.js as it does in PowerShell. Then fill in the table under How it works.</Verify>
+
+#### B. Return what the return type expects
+
+6. The value your handler returns is turned back into the action's **Return type**. The original scripts list the four you'll use most. Pick one, set the action's return type to match, and return:
+
+   | Return type | Python | Node.js | PowerShell |
+   |---|---|---|---|
+   | `boolean` | `True` | `true` | `$true` |
+   | `string` | `"String Output"` | `"String Output"` | `"String Output"` |
+   | `number` | `1234` | `1234` | `1234` |
+   | `Properties` or a composite type | `{"status": "done"}` | `{ status: "done" }` | `@{ status = "done" }` |
+
+   In Node.js, "return" means the second argument of `callback`, or the value of an `async` handler (part C). If the value doesn't match the return type, the run fails when Orchestrator converts it, not inside your script.
+
+#### C. Three ways to finish a Node.js handler
+
+7. Node.js is asynchronous: a call such as a DNS lookup or an HTTP request returns at once, and its answer comes later. The original scripts show three ways to write the handler. All three return the string `myResult`; set the return type to `string` to try them.
+
+   **Synchronous.** Nothing to wait for, so the handler returns its value:
+
+```javascript title="handler-sync.js"
+function someSyncOperation() {
+  console.log('Sync operation completed');
+}
+
+exports.handler = (context, inputs) => {
+  someSyncOperation();
+  console.log('Returning result...');
+  return 'myResult';
+}
+```
+
+   **With the callback.** Do the work, then call `callback(error, result)` once, when it's finished. This is the form the editor's sample uses, and the one recipe 4.4 uses:
+
+```javascript title="handler-async-callback.js"
+function someAsyncOperation() {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      console.log('Async operation completed');
+      resolve();
+    }, 50);
+  });
+}
+
+exports.handler = (context, inputs, callback) => {
+  someAsyncOperation().then(() => {
+    console.log('Returning result...');
+    callback(undefined, 'myResult');
+  }, (err) => callback(err));
+}
+```
+
+   **With `async` and `await`.** Mark the handler `async`, `await` each promise, and return the result. It reads like synchronous code but isn't: the run finishes when the promise the handler returns settles.
+
+```javascript title="handler-async-await.js"
+function someAsyncOperation() {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      console.log('Async operation completed');
+      resolve();
+    }, 50);
+  });
+}
+
+exports.handler = async (context, inputs) => {
+  await someAsyncOperation();
+  console.log('Returning result...');
+  return 'myResult';
+}
+```
+
+   These samples use arrow functions, `Promise` and `async`, as the originals do. That's fine in Node.js 24; it would not be in a JavaScript (Rhino) action (recipe 4.1). The second handler adds the `(err) => callback(err)` branch the original left out, so a rejected promise fails the run instead of leaving it waiting until its timeout.
+
+<Verify>The repository shows all three forms working on vRO 8.1. On 9.1.1, check the synchronous and <code>async</code> forms (the callback form is checked in recipe 4.4): that a value returned without a callback becomes the result, and what an <code>async</code> handler that throws shows in the run's log.</Verify>
+
+#### D. PowerShell: a module from the PowerShell Gallery, and PowerCLI
+
+8. **A third-party module, packed with the action.** The original sample uses the `Assert` module from the PowerShell Gallery to check an input. Save the module next to the script on your workstation, zip both, and import the ZIP as the action's script:
+
+```bash title="workstation"
+mkdir -p vro-powershell-3rdparty/Modules && cd vro-powershell-3rdparty
+pwsh -c "Save-Module -Name Assert -Path ./Modules/ -Repository PSGallery"
+zip -r --exclude=*.zip -X ../vro-powershell-3rdparty.zip .
+```
+
+```powershell title="vro-powershell-3rdparty/handler.ps1"
+Import-Module Assert
+
+function Handler($context, $inputs) {
+    $password = $inputs.password
+
+    $password | Assert-NotNull
+    $password | Assert-Type String
+
+    return ""
+}
+```
+
+   Give the action a `password` input of type `SecureString`. Run it once with a value and once without: the second run fails with the assertion's error, which is the point. A PowerShell environment (recipe 4.5) is the other way to add `Assert`, and the better one when several actions use it.
+
+<Verify>Not yet tried on 9.1.1: importing this ZIP into a PowerShell 7.6 action, whether <code>Import-Module Assert</code> finds the module in <code>./Modules</code> without changing <code>$env:PSModulePath</code>, and the entry handler value the ZIP needs.</Verify>
+
+9. **PowerCLI.** The original's vSphere sample connects to vCenter and lists powered-on VMs. Recipe 4.5 builds the same thing properly, with the server, user and password as inputs, enough memory for PowerCLI, and no switch that ignores certificate errors. Use that one.
+
+</Recipe>
+
+<Recipe type="works">
+
+**One map of inputs.** Whatever the runtime, Orchestrator collects the action's inputs into one map keyed by input name, turns it into JSON, and calls your handler with it as `inputs`, next to `context`, which describes the run. The handler's name and arguments differ only in spelling:
+
+| Runtime | Handler | Read an input |
+|---|---|---|
+| Python | `def handler(context, inputs)` | `inputs["myUrl"]`, or `inputs.get("myUrl")` if it may be missing |
+| Node.js | `exports.handler = function (context, inputs, callback)` | `inputs.myUrl` or `inputs["myUrl"]` |
+| PowerShell | `function Handler($context, $inputs)` | `$inputs.myUrl` or `$inputs["myUrl"]` |
+
+**What each type becomes.** Because everything crosses as JSON, an input arrives as the nearest JSON type in your language: text as a string, `number` as a number, `boolean` as a boolean, an array as a list, and `Properties` or a composite type as a dictionary or object. Plug-in objects such as `VC:VirtualMachine` don't cross at all (recipe 4.3).
+
+<Checked where="embedded" version="9.1.1" date="2026-12-01">From recipe 4.5: a <code>SecureString</code> input arrives in PowerShell as a plain string, and a hashtable returned from PowerShell reaches a JavaScript caller as <code>Properties</code>.</Checked>
+
+The rest of the type table waits for the probe actions in part A to be run.
+
+**Strings in PowerShell.** In a double-quoted string, PowerShell expands a variable, but not a property of it. `"Inputs were $inputs.myUrl"` expands `$inputs` and then prints `.myUrl` as plain text. Wrap the whole expression in `$( )`: `"Inputs were $($inputs.myUrl)"`. The original sample has this slip; the probe in step 4 uses `$( )` throughout.
+
+**Empty inputs.** An input left empty in the run dialog may reach your script as missing, or as `null`. Read optional inputs so that both are handled: `inputs.get("myNum")` in Python, `inputs.myNum || 0` in Node.js (careful: `||` also swaps a real `false` or an empty string for the default), and an explicit `$null` test in PowerShell.
+
+**Secrets.** A `SecureString` input is masked in Orchestrator's run dialog, but the runtime gets the plain value. The original samples log the whole input map; with a password among the inputs, that writes the password to the run's log in clear. The probes mask the inputs listed in `SECRET_INPUTS` before logging.
+
+</Recipe>
+
+<Recipe type="more">
+
+**Dates.** JSON has no date type, so expect a `Date` input to arrive as text rather than a date object, and parse it on arrival: `datetime.fromisoformat()` in Python, `new Date(inputs.when)` in Node.js, `[datetime]$inputs.when` in PowerShell.
+
+<Verify>Run a probe with a <code>Date</code> input on 9.1.1 and record the exact text format it arrives in.</Verify>
+
+**Composite types.** Expect a composite type to arrive like `Properties`, with one key per field, and an array of composite types as a list of them.
+
+<Verify>Run a probe with a composite-type input and an <code>Array/CompositeType</code> input on 9.1.1 and record what arrives.</Verify>
+
+**Validate first.** Inputs from a form or another workflow can be empty, the wrong type, or text with spaces round it. Check them at the top of the handler and fail with a message that names the input, as recipe 4.8 does for JavaScript. The `Assert` module in step 8 is one way to do that in PowerShell.
+
+**Calling these actions from JavaScript.** A JavaScript caller passes inputs as usual: `System.getModule("com.vcfguide.chapter4").probeInputsPython(url, 42, true, list, props, password)`. The inputs go in the order they're defined on the action.
+
+</Recipe>
+
+<Recipe type="see">
+
+- [4.3 Python actions and environments](../03-python-actions/), [4.4 Node.js actions](../04-nodejs-actions/), and [4.5 PowerShell and PowerCLI actions](../05-powershell-powercli/), for full examples in each runtime.
+- [4.6 Logging from scripts](../06-logging/), for log levels in each runtime.
+- [4.7 Working with configuration elements in code](../07-configuration-elements/), for passing secrets in from a configuration element.
+- Tony Georgiev: [vro-polyglot-scripts](https://github.com/tgeorgiev/vro-polyglot-scripts) on GitHub (MIT licence), the starter scripts this recipe adapts.
+
+</Recipe>

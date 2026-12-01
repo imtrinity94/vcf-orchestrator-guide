@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 0.13.0 — 2026-12-01
+
+- **New recipe 4.9, *Reading inputs in Python, Node.js and PowerShell*.** Adapted from Tony Georgiev's MIT-licensed [vro-polyglot-scripts](https://github.com/tgeorgiev/vro-polyglot-scripts) (AWS samples left out): a probe action per runtime that logs its inputs without printing secrets and returns the type each input arrived as; reading required and optional inputs in each runtime; what to return for `boolean`, `string`, `number` and `Properties`; the three ways to finish a Node.js handler (synchronous, callback with a promise, `async`/`await`); a PowerShell Gallery module packed into a ZIP action; and the PowerShell `"$inputs.myUrl"` interpolation slip. Lab runs of the probes are still to do, and marked as such.
+- Recipes 4.3, 4.4 and 4.5 link to 4.9. The chapter 4 opener now lists recipes 4.8 and 4.9.
+- **Step numbers fixed across the book.** Steps that follow a code block, figure or note were numbered from 1 again on the page (the step badges ignored the list's start number). They now keep their real numbers.
+
 ## 0.12.1 — 2026-12-01
 
 - **No `vracli` on the VCF Automation appliance.** Checked on 9.1.1: no `vracli`, no `/opt/scripts`. Chapter 2's introduction now says it's for the standalone appliance, with a caution note on what to use on VCF Automation instead (`vmware-system-user`, `sudo -i`, `export KUBECONFIG=/etc/kubernetes/admin.conf`, `kubectl`; Broadcom KB 436828). Chapter 1's introduction, recipes 1.3, 1.8 and 2.5 now say `vracli` is standalone-only.
