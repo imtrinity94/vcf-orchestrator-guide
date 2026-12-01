@@ -7,6 +7,7 @@ sidebar:
 updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
+import Verify from '../../../../components/Verify.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 
 A standalone Orchestrator has no user accounts of its own. It hands every login to one **authentication provider**, and that choice decides who can log in, which roles exist, and where the licence comes from. This recipe helps you choose, and shows the guided wizard. Recipes 1.4 to 1.6 then walk through each provider in detail.
@@ -95,6 +96,8 @@ Users with no Orchestrator role can still see the workflow runs started on their
 **Switching providers.** Run `vracli vro authentication unregister -u <admin>` to remove the current provider before configuring a new one.
 
 **When a command fails quietly.** Every `vracli vro` command logs to `/services-logs/prelude/vco-app/file-logs/vco-server-app_cfg-cli.log`. If a command exits with an error but prints nothing useful, look there.
+
+<Verify>Not yet checked on a standalone 9.1.1 appliance: the name and folder of this log. The embedded lab Orchestrator (checked on 1 Dec 2026) has no <code>cfg-cli</code> log in its log folder.</Verify>
 
 </Recipe>
 

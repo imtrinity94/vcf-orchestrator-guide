@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 0.12.0 — 2026-12-01
+
+- **Where it was checked.** A new green note, *Checked on …*, says whether a path, command or value was confirmed on an embedded Orchestrator (inside VCF Automation) or on a standalone appliance, with the version and date. Anything not checked on both keeps a *Needs a lab check* note.
+- **Recipe 2.7, *On an embedded Orchestrator*** (checked on embedded 9.1.1): the `vco-app-0` pod among about 70 VCF Automation pods; the server's 4.4 GB container limit, `MaxRAMPercentage=40`, and `ExitOnOutOfMemoryError`/`HeapDumpOnOutOfMemoryError`; the log folder `/var/log/services-logs/prelude/vco-app/file-logs/` and its files, readable without root; `kubectl` needing root; which container restarted and how to read exit codes 143 and 137; the events and previous-container log commands; and why the custom profile can't be used there.
+- Log paths are no longer presented as true everywhere. Recipe 4.6 step 11 gives the embedded path (checked) and the standalone path (to verify). Recipes 1.3, 1.8, 2.5 and 2.7 now flag `/services-logs/...` and the `cfg-cli` log as not yet checked on a standalone 9.1.1 appliance.
+
 ## 0.11.0 — 2026-12-01
 
 - Recipe 1.5: the bearer token is now the fallback inside step 1 (for when the password is refused at the `vracli` prompt), not a separate step after it; steps and figures 1.10 and 1.11 renumbered.

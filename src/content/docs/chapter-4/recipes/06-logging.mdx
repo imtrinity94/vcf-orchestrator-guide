@@ -10,6 +10,7 @@ import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
+import Checked from '../../../../components/Checked.astro';
 
 The log is the only witness to most workflow runs. Nobody watches a scheduled run at three in the morning, and nobody remembers next month why a run skipped a VM. What the scripts wrote down is all there is. Good logging costs a few lines per script, and saves hours the first time something goes wrong.
 
@@ -134,14 +135,25 @@ Keep the `[source] message` format there too, so that one search finds the lines
 
 **Follow the scripting log on the appliance**
 
-11. Every run's script lines also go to log files on the appliance, which is handy for following several runs at once. In a root shell on `vco01.vmw.lab` (recipe 2.1):
+11. Every run's script lines also go to log files on the appliance, which is handy for following several runs at once. Where they are depends on the kind of Orchestrator.
 
-```bash title="root@vco01"
+   On an **embedded** Orchestrator, SSH in to the VCF Automation appliance as `vmware-system-user`. You don't need root to read these files:
+
+```bash title="vmware-system-user@auto — embedded"
+ls -l /var/log/services-logs/prelude/vco-app/file-logs/
+tail -f /var/log/services-logs/prelude/vco-app/file-logs/vco-server-app_scripting.log | grep "Log at every level"
+```
+
+<Checked where="embedded" version="9.1.1" date="2026-12-01">The scripting log is <code>vco-server-app_scripting.log</code>, and each <code>System.log()</code> line in it is tagged <code>SCRIPTING_LOG</code> with the action or workflow it came from. Recipe 2.7 lists the other files in the folder.</Checked>
+
+   On a **standalone** appliance, in a root shell on `vco01.vmw.lab` (recipe 2.1):
+
+```bash title="root@vco01 — standalone"
 ls -l /services-logs/prelude/vco-app/file-logs/
 tail -f /services-logs/prelude/vco-app/file-logs/vco-server-app_scripting.log | grep "Log at every level"
 ```
 
-<Verify>List <code>/services-logs/prelude/vco-app/file-logs/</code> on 9.1.1 and confirm the file name of the scripting log, and that it holds the <code>System.*</code> lines of every run.</Verify>
+<Verify>Not yet checked on a standalone 9.1.1 appliance: that the logs are under <code>/services-logs/prelude/vco-app/file-logs/</code> there (the 8.x path), with the same file names as on embedded.</Verify>
 
 </Recipe>
 

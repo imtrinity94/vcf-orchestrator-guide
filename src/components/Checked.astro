@@ -1,0 +1,13 @@
+---
+// Says where a path, command or value was checked in the lab, so readers can
+// tell a standalone fact from an embedded one.
+// Usage: <Checked where="embedded" version="9.1.1" date="2026-12-01">optional detail</Checked>
+interface Props { where: 'embedded' | 'standalone'; version: string; date: string }
+const { where, version, date } = Astro.props;
+const label = where === 'embedded'
+  ? `an embedded Orchestrator ${version}, inside VCF Automation`
+  : `a standalone Orchestrator ${version} appliance`;
+const d = new Date(date + 'T00:00:00Z');
+const nice = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+<div class="ob-checked not-content"><b>Checked on {label}</b>, {nice}. <slot /></div>

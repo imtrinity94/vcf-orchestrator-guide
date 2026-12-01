@@ -87,6 +87,8 @@ vracli remote-syslog unset -id labsyslog
 
 Orchestrator's services run as containers in the appliance's Kubernetes cluster, and each container writes its logs to files under `/services-logs/prelude/` on the appliance. The Orchestrator server's own logs, including the lines your workflows write with `System.log()`, are under `/services-logs/prelude/vco-app/`.
 
+<Verify>The <code>/services-logs/prelude/</code> path is the 8.x appliance's and hasn't been checked on a standalone 9.1.1 appliance. On an embedded 9.1.1 Orchestrator (checked on 1 Dec 2026), the same logs are under <code>/var/log/services-logs/prelude/vco-app/file-logs/</code>; recipe 2.7 lists them.</Verify>
+
 A log collector on the appliance reads those files as they grow. `vracli remote-syslog set` stores your integration in the appliance's configuration and tells that collector to forward every new line to the server you named. Nothing changes in Orchestrator itself, so there's no restart, and workflows keep running while you set it up.
 
 Because the collector reads the files rather than replacing them, the local logs stay exactly as they were. Forwarding adds a copy, it doesn't move anything.
