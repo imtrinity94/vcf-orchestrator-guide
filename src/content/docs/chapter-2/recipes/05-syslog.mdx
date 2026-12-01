@@ -127,7 +127,7 @@ If VCF Operations for logs presents a certificate the appliance doesn't trust, a
 
 **Turn up the detail first.** Forwarding sends what the server logs, at the level it logs. To capture more, raise the server or scripting log level with `vracli vro logs configure` (recipe 1.8) before you start chasing a problem, and lower it again afterwards. Debug logging from a busy server can overwhelm a small syslog server.
 
-**The embedded Orchestrator.** The Orchestrator inside VCF Automation has no shell for you to run `vracli` in. Its logs go wherever VCF Automation's logs go, which you set up from VCF Operations for the whole fleet.
+**The embedded Orchestrator.** The VCF Automation appliance has no `vracli` (checked on 9.1.1, 1 Dec 2026), so `vracli remote-syslog` isn't available for the Orchestrator inside it. Its logs go wherever VCF Automation's logs go, which you set up from VCF Operations for the whole fleet.
 
 </Recipe>
 

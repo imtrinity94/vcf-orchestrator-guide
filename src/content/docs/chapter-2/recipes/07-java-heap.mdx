@@ -164,7 +164,14 @@ Older files are rotated with a date and hour in the name, such as `vco-server-ap
 grep -c "java.lang.OutOfMemoryError" /var/log/services-logs/prelude/vco-app/file-logs/vco-server-app.log
 ```
 
-**Restarts.** `kubectl` needs root on the VCF Automation appliance; as `vmware-system-user` it fails with *The connection to the server localhost:8080 was refused*. Switch with `sudo -i` (Broadcom KB 422955), then see which of the pod's two containers restarted, and how it last stopped:
+**Restarts.** As `vmware-system-user`, `kubectl` fails with *The connection to the server localhost:8080 was refused*: no Kubernetes configuration is loaded for that login, and the one that works, `/etc/kubernetes/admin.conf`, is readable only by root. Switch to root and point `kubectl` at it, as Broadcom KB 436828 describes:
+
+```bash title="vmware-system-user@auto"
+sudo -i
+export KUBECONFIG=/etc/kubernetes/admin.conf
+```
+
+Then see which of the pod's two containers restarted, and how it last stopped:
 
 ```bash title="root@auto"
 kubectl -n prelude get pod vco-app-0 -o jsonpath='{range .status.containerStatuses[*]}{.name}{" restarts="}{.restartCount}{" last="}{.lastState.terminated.reason}{"/"}{.lastState.terminated.exitCode}{"\n"}{end}'
@@ -191,7 +198,7 @@ kubectl -n prelude logs vco-app-0 -c vco-server-app --previous | tail -100
 
 <Verify>Not yet seen in the lab: the exit code and reason <code>kubectl</code> shows when the Java heap fills and <code>ExitOnOutOfMemoryError</code> stops the server, and where its heap dump lands on the appliance. Its heap dump path points inside the container, and the lab had no <code>.hprof</code> file under <code>/var/log/services-logs/prelude/vco-app/</code> or <code>/var/log/vmsp-logs/</code>.</Verify>
 
-**What you can change.** Nothing in steps 2 to 8: the VCF Automation appliance has no `/etc/vmware-prelude` folder, so there's nowhere to put a custom profile. Fix what fills the heap (see *More heap isn't always the answer* above), or move heavy workflows to a standalone Orchestrator and size that one.
+**What you can change.** Nothing in steps 2 to 8: the VCF Automation appliance has no `vracli`, no `/opt/scripts/deploy.sh` and no `/etc/vmware-prelude` folder, so there's no custom profile to write and nothing to apply it with. Fix what fills the heap (see *More heap isn't always the answer* above), or move heavy workflows to a standalone Orchestrator and size that one.
 
 <Verify>Not checked: whether VCF Automation's deployment size changes the Orchestrator server's memory limit, and whether Broadcom documents any supported way to change it on an embedded Orchestrator.</Verify>
 

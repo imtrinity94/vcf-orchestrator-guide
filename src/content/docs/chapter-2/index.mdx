@@ -6,6 +6,9 @@ sidebar:
 ---
 import Opener from '../../../components/Opener.astro';
 import ThenNow from '../../../components/ThenNow.astro';
+import Checked from '../../../components/Checked.astro';
+import Verify from '../../../components/Verify.astro';
+import { Aside } from '@astrojs/starlight/components';
 
 <Opener n={2} recipes={[
   { title: 'Activating and deactivating SSH', href: 'recipes/01-ssh-access/' },
@@ -33,6 +36,14 @@ Almost every recipe in this chapter starts at the appliance's root shell, which 
 <ThenNow
   then="Cluster Orchestrator by pointing every node at the same external SQL Server, Oracle, or PostgreSQL database and setting the number of active nodes."
   now="Join three appliances into one Kubernetes cluster. The built-in PostgreSQL database is replicated across them for you." />
+
+<Aside type="caution" title="This chapter is for the standalone appliance">
+`vracli` and `/opt/scripts/deploy.sh` exist only on a standalone Orchestrator appliance. The VCF Automation 9 appliance, with its embedded Orchestrator, has neither. There, you SSH in as `vmware-system-user`, run `sudo -i`, then `export KUBECONFIG=/etc/kubernetes/admin.conf`, and work with `kubectl` (Broadcom KB 436828). Its upgrades, passwords and log bundles are handled from VCF Operations, not from the appliance shell.
+</Aside>
+
+<Checked where="embedded" version="9.1.1" date="2026-12-01">On <code>auto.vmw.lab</code>: no <code>vracli</code> in <code>/usr/local/bin</code> or <code>/usr/bin</code>, no <code>/opt/scripts</code> folder, and <code>/etc/kubernetes/admin.conf</code> present and readable only by root.</Checked>
+
+<Verify>Where exactly VCF Operations 9.1 handles the VCF Automation appliance's upgrades, passwords and log bundles (Fleet Management pages and names).</Verify>
 
 ## A word on restarts
 

@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.12.1 — 2026-12-01
+
+- **No `vracli` on the VCF Automation appliance.** Checked on 9.1.1: no `vracli`, no `/opt/scripts`. Chapter 2's introduction now says it's for the standalone appliance, with a caution note on what to use on VCF Automation instead (`vmware-system-user`, `sudo -i`, `export KUBECONFIG=/etc/kubernetes/admin.conf`, `kubectl`; Broadcom KB 436828). Chapter 1's introduction, recipes 1.3, 1.8 and 2.5 now say `vracli` is standalone-only.
+- Recipe 2.7, embedded section: the `export KUBECONFIG` step before `kubectl`, and why `kubectl` fails as `vmware-system-user`.
+
 ## 0.12.0 — 2026-12-01
 
 - **Where it was checked.** A new green note, *Checked on …*, says whether a path, command or value was confirmed on an embedded Orchestrator (inside VCF Automation) or on a standalone appliance, with the version and date. Anything not checked on both keeps a *Needs a lab check* note.
