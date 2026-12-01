@@ -108,7 +108,9 @@ return address.getHostAddress();
 
 <Verify>Steps 3 and 4 adapt the 8.16 procedure, which set the property in Control Center. Confirm on 9.1.1 that the file must be under <code>/data/vco/usr/lib/vco</code>, that the value <code>/usr/lib/vco/vcfguide/class-shutter.txt</code> is the path the server sees, and whether the value should name the file or its folder (the 8.x wording is ambiguous).</Verify>
 
-<Verify>Check on 9.1.1 that the <code>Command</code> class accepts a single command string, as in step 7, and that <code>df -h /var/run/vco</code> runs inside the server's container. Capture the exact error both actions return before their properties are set, for the "There's more" section.</Verify>
+On the embedded 9.1.1 lab, without the property, `new Command("df -h /var/run/vco")` fails at `execute` with *This method is disabled for security reasons. 'Command' is deprecated and will be removed in future release*. Take the second half seriously: don't build anything new on `Command`. For an operating system command, run it on another host over SSH (recipe 5.3), or in a polyglot action.
+
+<Verify>On a standalone 9.1.1 appliance, set <code>com.vmware.js.allow-local-process</code> and check whether <code>Command</code> runs at all, or stays disabled.</Verify>
 
 </Recipe>
 
@@ -138,7 +140,19 @@ The `Command` class and every Java class you allow run inside the Orchestrator s
 
 **Server file system access.** Scripting classes that read and write files, such as `File` and `FileWriter`, are limited by `/data/vco/usr/lib/vco/app-server/conf/js-io-rights.conf`. Each line is `+` (allow) or `-` (deny), then any of `r`, `w`, `x`, then a path, and later lines override earlier ones. By default only `/var/run/vco` is fully writable, which is why the action in step 7 looks there. Never add `+rwx /`.
 
-<Verify>The <code>js-io-rights.conf</code> location and default rules come from the 8.16 and 8.18 documentation. Check the file's location and contents on 9.1.1. The 8.18 page says the file is created only when a workflow first touches the file system.</Verify>
+On the embedded 9.1.1 lab, a script can read the file as `/usr/lib/vco/app-server/conf/js-io-rights.conf` inside the server's container (which also bears out the `/usr/lib/vco` mapping above). It holds these rules:
+
+```text title="js-io-rights.conf on 9.1.1 (embedded, lab)"
+-rwx /
++rwx /var/run/vco/
+-rwx /etc/vco/app-server/security/
++rx /etc/vco/
++rx /usr/lib/vco/
++rx /var/log/vco/
+-rwx /usr/lib/vco/app-server/conf/security/
+```
+
+So scripts can write only to `/var/run/vco`, and can read the configuration, the server's own files and its logs, but not the security folders.
 
 **Basic authentication.** Older guides tell you to set `com.vmware.o11n.sso.basic-authentication.enabled` to turn basic authentication on or off for the REST API. That property only applies when Orchestrator is authenticated with VCF Automation. On a standalone appliance authenticated with vSphere, it has no effect, and Broadcom says there's currently no supported way to turn basic authentication off there.
 
