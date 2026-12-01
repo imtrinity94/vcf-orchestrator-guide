@@ -6,7 +6,6 @@ Newest first.
 
 - **New recipe 8.9, *VM devices, cluster HA and port groups*** (from the Langenhan *Cookbook*), run on 9.1.1 with an empty test VM: **Add CD-ROM**, a `describeVmDevices` report, `removeCdroms`, moving a network adapter with **Connect virtual machine NIC number to distributed virtual port group**, reading a cluster's HA settings, and adding, editing and removing one VM's restart priority override without touching the others. Finding: `instanceof VcVirtualEthernetCard` is false for a vmxnet3 adapter.
 - **New recipe 5.9, *SOAP web services***, run on 9.1.1 against vCenter's own SOAP API: **Add a SOAP host** from `vimService.wsdl`, **Update a SOAP host with an endpoint URL** (the WSDL points at `localhost`), and a `getSoapServiceInfo` action calling `RetrieveServiceContent`. Finding: **Provide WSDL content** (`isWsdlLocal`) set to true means "paste the WSDL", not "download it".
-- Lab finding for later: `GET /workflows/{id}/schema` returns only a generic workflow icon on 9.1.1, not the schema picture.
 
 ## 0.17.2 — 2026-12-01
 
