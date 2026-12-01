@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.19.3 — 2026-12-01
+
+- One style for every code block: shell commands without a file name now use the same white editor box as the titled scripts, instead of a grey terminal window with dots. Dark mode keeps its dark boxes.
+
 ## 0.19.2 — 2026-12-01
 
 - Fix for 0.19.1: the extra space now applies to a recipe's first section only, so the line joining *Getting ready* to *How to do it* is unbroken again.

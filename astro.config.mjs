@@ -38,6 +38,9 @@ export default defineConfig({
       expressiveCode: {
         themes: ['github-dark-default', 'github-light'],
         styleOverrides: { borderRadius: '6px', codeFontFamily: "'IBM Plex Mono', ui-monospace, monospace" },
+        // One look for every code block: the editor frame (white in light mode), also for shell commands,
+        // which Expressive Code would otherwise draw as a grey terminal window.
+        defaultProps: { frame: 'code' },
       },
       lastUpdated: true,
       editLink: { baseUrl: 'https://github.com/imtrinity94/vcf-orchestrator-guide/edit/main/' },
