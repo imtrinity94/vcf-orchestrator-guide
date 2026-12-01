@@ -77,7 +77,13 @@ return lines;
 10. Run the action with `type` = `VC:VirtualMachine` and an empty `query`. The log reports how many VMs the vCenter plug-in sees, and the result lists their names.
 11. Run it again with `type` = `VC:HostSystem`. You get the ESXi hosts instead, through the same call.
 
-<Verify>On 9.1.1, check what <code>Server.findAllForType</code> does with the <code>query</code> argument for <code>VC:VirtualMachine</code> (a name match, or a plug-in-specific query that's ignored), that <code>System.getObjectType</code> returns the type name, such as <code>VC:VirtualMachine</code>, and that the SSH plug-in's host type is called <code>SSH:Host</code>.</Verify>
+Checked on 9.1.1 with `VC:VirtualMachine`:
+
+- The `query` is a case-sensitive match anywhere in the name. `rocky` and `ylinux` both found `rockylinux9` and `rockylinux9_template`; `ROCKY` found nothing.
+- The vSphere plug-in also takes an XPath query: `xpath:name='rockylinux9'` found exactly one VM.
+- `null` returns every object of the type.
+- `System.getObjectType` returns the type name, such as `VC:VirtualMachine` or `SSH:Host`, and `System.getObjectId` the plug-in's ID, such as `vc01.example.com,id:vm-2021`.
+- A type name that doesn't exist, such as `SSH:Hostx`, throws `SDKNoSuchTypeException: SSH:Hostx`, so a typo fails loudly instead of returning nothing.
 
 **Raise one plug-in's log level**
 
