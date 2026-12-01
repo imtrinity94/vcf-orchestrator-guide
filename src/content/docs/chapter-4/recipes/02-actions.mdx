@@ -92,7 +92,7 @@ facts.put("host", vm.runtime.host ? vm.runtime.host.name : "");
 <Figure n="4.4" caption="Comparing two versions of an action."
   capture="<b>Version History</b> tab of <code>getVmFacts</code>, versions <code>1.0.0</code> and <code>1.1.0</code> listed, the compare view open with the added <code>facts.put(&quot;host&quot;, …)</code> line highlighted." />
 
-<Verify>On 9.1.1, the <b>General</b> tab shows <b>Version</b> as three number boxes. Still to check: whether saving without changing the number bumps it automatically, and whether <b>Restore</b> saves the old content as a new version. In the lab, the diff sometimes showed <i>// Nothing to show.</i> for a version saved through the REST API.</Verify>
+<Verify>On 9.1.1, the <b>General</b> tab shows <b>Version</b> as three number boxes. Still to check: whether saving without changing the number bumps it automatically, and whether <b>Restore</b> saves the old content as a new version. In the lab, an action whose versions were all saved through the REST API has an empty <b>Version History</b> timeline, and both sides of the diff show <i>// Nothing to show.</i> (checked on 9.1.1, 1 Dec 2026), so Figure 4.4 needs versions saved in the client.</Verify>
 
 **Find out who uses an action**
 

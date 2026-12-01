@@ -49,12 +49,12 @@ The embedded instance belongs to the **Provider Consumption organization**. Part
 
 #### C. Check that it's alive
 
-Orchestrator answers two simple REST calls you can use as a health check from any shell:
+Orchestrator answers two simple REST calls you can use as a health check. Neither needs a login, so you can open them in a browser tab:
 
-```bash title="Any machine that can reach VCF Automation"
-curl -sk https://auto.vmw.lab/vco/api/about
-curl -sk https://auto.vmw.lab/vco/api/healthstatus
-```
+- `https://auto.vmw.lab/vco/api/about`
+- `https://auto.vmw.lab/vco/api/healthstatus`
+
+Monitoring tools can call the same two addresses on a schedule.
 
 In our lab they returned:
 

@@ -17,7 +17,7 @@ A **lock** makes runs take turns. Before a run touches the shared thing, it asks
 
 <Recipe type="ready">
 
-- The `vro` helper from recipe 7.1 and the start-a-run steps from recipe 7.2, to start five runs at once.
+- Recipe 3.8, if you haven't started workflows from a script before: this recipe starts five runs at once from a small workflow.
 - The folders **VCF Orchestrator Guide/Chapter 7** under **Library** > **Workflows** and under **Assets** > **Configurations**.
 - Recipe 4.7, if you haven't worked with configuration elements from scripts before.
 
@@ -44,22 +44,24 @@ state.setAttributeWithKey("runCount", before + 1);
 System.log("runCount " + before + " -> " + (before + 1));
 ```
 
-3. Save the workflow and copy its ID from the address bar, or look it up as in recipe 7.1.
+3. Save the workflow.
 
 **Watch it lose updates**
 
-4. In a shell, load the helper and start five runs at the same moment:
+4. In the same folder, create the workflow **Start five counts**, with one input, `countWorkflow`, of type `Workflow`. Add a scriptable task called `Start five`, with `countWorkflow` as its input. `execute` starts a run and returns at once, without waiting for it, so the five runs start within a few milliseconds of each other:
 
-```bash
-. vro-env.sh
-WF_ID="<ID of Count a run>"
-for n in 1 2 3 4 5; do
-  vro POST "/workflows/$WF_ID/executions" \
-    -H "Content-Type: application/json" \
-    --data '{"parameters":[]}' &
-done
-wait
+```javascript title="Start five counts — Start five"
+// Start five runs of the chosen workflow at (almost) the same moment
+var tokens = [];
+for (var n = 1; n <= 5; n++) {
+    tokens.push(countWorkflow.execute(new Properties()));
+}
+System.log("Started " + tokens.length + " runs of " + countWorkflow.name);
 ```
+
+   Save it, click **Run**, pick **Count a run** for `countWorkflow`, and click **Run**.
+
+<Verify>Run <b>Start five counts</b> on 9.1.1 and record the value <code>runCount</code> ends at without a lock, for Figure 7.13.</Verify>
 
 5. When the five runs have finished, open `vcfguide-ch7-state`. `runCount` is less than `5`, often `1`. Open the runs under **Activity** > **Workflow Runs**: several of them logged the same line, *runCount 0 -> 1*. They all read the old value before any of them wrote the new one.
 

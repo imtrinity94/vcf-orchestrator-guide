@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 0.14.0 — 2026-12-01
+
+- **Six chapter 4 screenshots from the 9.1.1 lab:** 4.13 (PowerShell action), 4.14 (PowerCLI action), 4.15 (the PowerCLI action's lines in a run's log), 4.19 (configuration element with a SecureString), 4.20 (Bind to configuration) and 4.21 (the bound value in a run).
+- **Recipe 4.7 fixed against the lab.** The lab workflow's `maxAgeDays` had never been bound, so a run logged `null` days and the PowerCLI action fell back to its own default of 7. Bound in the client, and the binding steps rewritten from what 9.1.1 shows: the **Bind to configuration** switch, a **Configuration** picker that lists `element: variable` pairs of the same type, and the binding as a link in the **Value** column. Configuration element labels and the **Folder** field checked.
+- **Recipe 4.5:** the memory limit field shows `536.870912` for an action saved through the REST API in bytes; a troubleshooting note for *proxy tunnel request … failed with status code '503'* on an embedded Orchestrator (the runtimes go through `proxy-service.prelude.svc.cluster.local:3128`).
+- **Recipe 4.9:** no longer claims that recipe 4.5 avoids ignoring certificates.
+- **Less shell where the UI does the job.** Recipe 7.5 starts its five concurrent runs from a small workflow, **Start five counts**, instead of a shell loop. Recipe 1.1's health check opens the two unauthenticated addresses in a browser. Recipe 8.4 checks the NSX account in a browser instead of `curl`. Shell stays where the caller really is an outside system (7.1–7.3, 7.6, 7.7, 6.4, 6.5, 3.9).
+- Recipe 4.2: actions saved only through the REST API have an empty Version History timeline (so Figure 4.4 still waits).
+
 ## 0.13.0 — 2026-12-01
 
 - **New recipe 4.9, *Reading inputs in Python, Node.js and PowerShell*.** Adapted from Tony Georgiev's MIT-licensed [vro-polyglot-scripts](https://github.com/tgeorgiev/vro-polyglot-scripts) (AWS samples left out): a probe action per runtime that logs its inputs without printing secrets and returns the type each input arrived as; reading required and optional inputs in each runtime; what to return for `boolean`, `string`, `number` and `Properties`; the three ways to finish a Node.js handler (synchronous, callback with a promise, `async`/`await`); a PowerShell Gallery module packed into a ZIP action; and the PowerShell `"$inputs.myUrl"` interpolation slip. Lab runs of the probes are still to do, and marked as such.

@@ -226,7 +226,7 @@ function Handler($context, $inputs) {
 
 <Verify>Not yet tried on 9.1.1: importing this ZIP into a PowerShell 7.6 action, whether <code>Import-Module Assert</code> finds the module in <code>./Modules</code> without changing <code>$env:PSModulePath</code>, and the entry handler value the ZIP needs.</Verify>
 
-9. **PowerCLI.** The original's vSphere sample connects to vCenter and lists powered-on VMs. Recipe 4.5 builds the same thing properly, with the server, user and password as inputs, enough memory for PowerCLI, and no switch that ignores certificate errors. Use that one.
+9. **PowerCLI.** The original's vSphere sample connects to vCenter and lists powered-on VMs. Recipe 4.5 builds the same thing with the server, user and password as inputs and enough memory for PowerCLI, and explains when its `-InvalidCertificateAction Ignore` is acceptable. Use that one.
 
 </Recipe>
 

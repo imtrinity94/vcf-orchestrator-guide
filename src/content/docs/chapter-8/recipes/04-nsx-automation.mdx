@@ -32,14 +32,13 @@ In this recipe you register NSX Manager as a REST host and write a small set of 
 
 1. Run **Add a REST host** as in recipe 5.2, with **Name** `nsx01-rest`, **URL** `https://nsx01.vmw.lab`, **Connection timeout** `30`, and **Operation timeout** `60`. Accept the certificate.
 2. On **Host Authentication**, choose **Basic**, then **Shared Session**, and enter `svc-vcfguide-nsx@vsphere.local` and its password. NSX accepts Basic authentication on every call, so there's no login step to script, unlike vCenter in recipe 5.2.
-3. Check it from the shell first, so you know the account and the address are right before Orchestrator is involved:
+3. Check the address and the account before Orchestrator is involved. Log in to the NSX Manager UI as `svc-vcfguide-nsx@vsphere.local`, then open this address in another tab of the same browser:
 
-```bash title="Any machine that can reach NSX Manager"
-curl -sk -u 'svc-vcfguide-nsx@vsphere.local' \
-  https://nsx01.vmw.lab/policy/api/v1/infra/tier-1s/vcfguide-t1 | jq '.display_name, .path'
-```
+   `https://nsx01.vmw.lab/policy/api/v1/infra/tier-1s/vcfguide-t1`
 
-It prints the gateway's name and its policy path, `/infra/tier-1s/vcfguide-t1`.
+   NSX shows the gateway as JSON, with `"display_name" : "vcfguide-t1"` and `"path" : "/infra/tier-1s/vcfguide-t1"`. If you get a login page or a 403 instead, fix the account's role in NSX first.
+
+<Verify>Check on NSX 9.x that a <code>GET</code> on the Policy API opens in a browser tab of a logged-in NSX Manager session, without a separate login.</Verify>
 
 <Figure n="8.9" caption="NSX Manager registered as a REST host."
   capture="<b>Administration > Inventory > HTTP-REST</b> with <code>nsx01-rest</code> selected, showing URL <code>https://nsx01.vmw.lab</code> and <b>Basic</b> / <b>Shared Session</b>; inset: terminal with the <code>curl … /infra/tier-1s/vcfguide-t1 | jq</code> output." />
