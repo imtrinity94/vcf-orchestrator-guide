@@ -4,6 +4,7 @@ description: Recipe 7.7 — run a workflow on a timetable. Schedule a daily run 
 sidebar:
   label: 7.7 Scheduling workflows
   order: 7
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -57,9 +58,10 @@ In this recipe you schedule **Build VM report** from recipe 7.6 to run every wee
 
 ```javascript title="com.vcfguide.chapter7/scheduleReportAt"
 var wf = null;
-var found = Server.getWorkflowsWithName("Build VM report");
+var category = Server.getWorkflowCategoryWithPath("VCF Orchestrator Guide/Chapter 7");
+var found = category ? category.workflows : [];
 for (var i = 0; i < found.length; i++) {
-    if (found[i].workflowCategory.path === "VCF Orchestrator Guide/Chapter 7") {
+    if (found[i].name === "Build VM report") {
         wf = found[i];
     }
 }
@@ -79,7 +81,9 @@ return task;
 
 13. Run it with `startAt` set to ten minutes from now. The schedule appears in **Activity** > **Scheduled** with the name from `__taskName`. Ten minutes later it runs once and doesn't run again.
 
-<Verify>Confirm on 9.1.1 that <code>Server.getWorkflowsWithName</code> and <code>workflowCategory.path</code> work as the action assumes, that <code>Workflow.schedule(properties, date)</code> returns a <code>Task</code> with a <code>name</code>, that the <code>__taskName</code> and <code>__taskDescription</code> properties still set the schedule's name and description, and as which <b>Starting user</b> a schedule made from a script runs. Also check <code>Workflow.scheduleRecurrently</code> in the API Explorer: its parameters, and whether it's the way to make a recurring schedule from a script.</Verify>
+Checked on 9.1.1: `Server` has no `getWorkflowsWithName`, so the action finds the workflow through its folder, with `Server.getWorkflowCategoryWithPath` and the folder's `workflows`. `wf.schedule(properties, date)` returns a `Task` in the state `pending`, named after `__taskName`, and `task.cancel()` removes it again: it no longer appears in `GET /vco/api/tasks`.
+
+<Verify>Still to check: whether `__taskDescription` shows on the schedule in **Activity** > **Scheduled** (the `Task` object returned `undefined` for `description`), the **Starting user** of a schedule made from a script, and `Workflow.scheduleRecurrently`.</Verify>
 
 **Manage schedules through the REST API**
 

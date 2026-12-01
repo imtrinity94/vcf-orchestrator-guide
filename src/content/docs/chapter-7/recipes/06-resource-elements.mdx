@@ -4,6 +4,7 @@ description: Recipe 7.6 — keep whole files on the Orchestrator server. Import 
 sidebar:
   label: 7.6 Resource elements
   order: 6
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -105,9 +106,10 @@ mime.name = name;
 mime.mimeType = "text/html";
 mime.content = html;
 
+// The folder may not exist yet on the first run
 var category = Server.getResourceElementCategoryWithPath(path);
 var existing = null;
-var elements = category.resourceElements || [];
+var elements = category ? (category.resourceElements || []) : [];
 for (var i = 0; i < elements.length; i++) {
     if (elements[i].name === name) {
         existing = elements[i];
@@ -118,14 +120,15 @@ if (existing) {
     existing.setContentFromMimeAttachment(mime);
     System.log("Updated " + path + "/" + name);
 } else {
-    Server.createResourceElement(category, name, mime);
+    // A path creates the folder if it's missing; a category object would need it to exist
+    Server.createResourceElement(path, name, mime);
     System.log("Created " + path + "/" + name);
 }
 ```
 
 10. Run the workflow twice. The first run logs *Created …*, the second *Updated …*. In **Assets** > **Resources**, `vcfguide-vm-report-latest.html` is in **Chapter 7**, and its **Version History** tab has an entry for each run.
 
-<Verify>Confirm on 9.1.1 the signature of <code>Server.createResourceElement</code> (a category object or a path, a name, and a <code>MimeAttachment</code> or a file, with or without a separate MIME type argument), and that <code>setContentFromMimeAttachment</code> saves at once. Check whether a resource element created in a run can be read back with <code>getContentAsMimeAttachment</code> in the same run. On 8.x it couldn't until the run had gone through a user interaction (Broadcom KB 314861).</Verify>
+Checked on 9.1.1: `Server.createResourceElement` takes a folder path or a category object, a name, and a `MimeAttachment`; given a path, it creates the folder when it's missing, which `getResourceElementCategoryWithPath` doesn't (it returns `null`). `setContentFromMimeAttachment` saves at once, and `getContentAsMimeAttachment` reads the new content back in the same run, so the 8.x problem in Broadcom KB 314861 didn't show up.
 
 **Change the template without touching the workflow**
 
