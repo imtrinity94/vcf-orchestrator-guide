@@ -144,6 +144,8 @@ bash promote-package.sh
 
 **Promote from a pipeline.** The script needs nothing but `curl`, so it runs as a job in GitHub Actions, GitLab CI, or Jenkins. Keep the two tokens in the pipeline's secret store, run the job by hand or on a tag, and keep the dated packages as the job's artifacts instead of in a local folder.
 
+**Several developers.** Broadcom's 8.x guide gives three rules for teams, and they still hold: each developer builds and tests on an Orchestrator of their own, never on the shared one; the content lives in source control (in 9.x, Git integration, recipe 6.3, or Build Tools for VMware Aria projects); and imports into production happen in a planned window, not whenever someone finishes. A release imported in one go, at a known time, is easy to roll back and to explain.
+
 **Test before production.** A third server, for testing, fits either route: a second import in the script, or a `test` branch between `develop` and `main`. The rule is the same: content only moves forward, and nobody edits a server further along the line.
 
 **Rolling back.** With packages, import the previous release's file from `releases/`. Its versions are older than production's, so the import needs `overwrite=true`, or the older elements selected by hand in the client (recipe 6.2). With Git, revert the merge in GitHub, merge the revert into `main`, and pull. Don't use **Reset to this** on production. It also removes content added since that commit, and moves production off the branch's latest commit.

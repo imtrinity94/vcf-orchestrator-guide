@@ -177,6 +177,23 @@ On 9.1.1, the first three lines of this script work as written. Leave out the au
 
 **OAuth 2.0 and API tokens.** For APIs that take a bearer token, choose **OAuth 2.0** as the host's authentication and enter the token, sent in the **Authorization header**. If the token expires, get a new one in the script and set the header yourself, as the action does with vCenter's session ID.
 
+**Change a saved host's credentials from a script.** Tokens and service-account passwords get rotated, and a REST host that still holds the old one fails every call. A small workflow can put the new value on the saved host, so that whoever rotates the credential runs one workflow instead of clicking through **Update a REST host** on every server. Give it the inputs `host` (`REST:RESTHost`) and `token` (`SecureString`), and the output `result` (`REST:RESTHost`):
+
+```javascript title="Update the token of a REST host"
+// ES5: replace the OAuth 2.0 token of a saved host, and send it in the Authorization header
+if (host.authentication.type !== "OAuth 2.0") {
+    throw "[Update host token] " + host.name + " doesn't use OAuth 2.0, but " + host.authentication.type;
+}
+host.authentication = RESTAuthenticationManager.createAuthentication("OAuth 2.0",
+    [token, "Authorization header"]);
+result = RESTHostManager.updateHost(host);   // saves the change in the inventory
+System.log("[Update host token] new token saved on " + host.name);
+```
+
+The second item in the array is the **token sending strategy**: `Authorization header`, or `Query parameter`, which puts the token in an `oauth_token` parameter of every URL, where web servers log it. Broadcom's 8.x guide recommends the header, notes that the query parameter will be deprecated, and warns that the old one-item form, `createAuthentication("OAuth 2.0", [token])`, still means **query parameter**. `host.authentication.rawAuthProperties[1]` (or `getRawAuthProperty(1)`) tells you which one a host uses.
+
+<Verify>Run the token workflow on 9.1.1 against a REST host with OAuth 2.0 and check that <b>Administration</b> > <b>Inventory</b> > <b>HTTP-REST</b> shows the change, and record the order of <code>rawAuthProperties</code> for a <b>Basic</b> host with <b>Shared Session</b>.</Verify>
+
 </Recipe>
 
 <Recipe type="see">

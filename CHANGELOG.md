@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.15.1 — 2026-12-01
+
+- Recipe 5.2: changing a saved REST host's OAuth 2.0 token from a script (`RESTAuthenticationManager.createAuthentication` with a token sending strategy, `RESTHostManager.updateHost`), why the Authorization header beats the query parameter, and that the old one-item form still means query parameter. Lab run marked to verify.
+- Recipe 6.4: working as a team (an Orchestrator per developer, content in source control, imports in a planned window), from *Developing Workflows with vRO 8.x*.
+
 ## 0.15.0 — 2026-12-01
 
 - **New chapter 9, *Designing solutions that last*,** from VMware's *vRealize Orchestrator Coding Design Guide* (2016), updated for 9.x:
