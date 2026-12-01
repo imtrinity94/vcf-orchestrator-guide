@@ -135,7 +135,7 @@ function Handler($context, $inputs) {
    | `myPassword` (`SecureString`) | `str`, in plain text | `string`, in plain text | `System.String`, in plain text |
    | any input left empty | present, `None` | present, `null` | present, `$null` |
 
-<Checked where="embedded" version="9.1.1" date="2026-12-01">All three probes run twice each, full and with <code>myNum</code>, <code>myList</code>, <code>myProps</code> and <code>myPassword</code> empty. The first PowerShell probe, written with <code>foreach ($key in $inputs.Keys)</code>, returned an empty result: <code>$inputs</code> itself is a <code>PSCustomObject</code>, which has no <code>Keys</code>. Reading single inputs as <code>$inputs.myUrl</code> works either way.</Checked>
+<Checked where="embedded" version="9.1.1" date="2026-12-01">In PowerShell, <code>$inputs</code> is a <code>PSCustomObject</code>, so <code>$inputs.Keys</code> returns nothing; list the inputs with <code>.PSObject.Properties</code>.</Checked>
 
 #### B. Return what the return type expects
 
@@ -209,7 +209,7 @@ exports.handler = async (context, inputs) => {
 
    These samples use arrow functions, `Promise` and `async`, as the originals do. That's fine in Node.js 24; it would not be in a JavaScript (Rhino) action (recipe 4.1). The second handler adds the `(err) => callback(err)` branch the original left out, so a rejected promise fails the run instead of leaving it waiting until its timeout.
 
-<Checked where="embedded" version="9.1.1" date="2026-12-01">All three handlers run as written in Node.js 24, each returning <code>myResult</code>, the synchronous one without a callback. An <code>async</code> handler that throws after its <code>await</code> fails the run: the run's log shows the error and its stack, but a JavaScript caller only gets <i>JavaException: java.lang.IllegalStateException: null</i>, so log what went wrong before you throw.</Checked>
+<Checked where="embedded" version="9.1.1" date="2026-12-01">All three forms work in Node.js 24. An <code>async</code> handler that throws shows its error only in the run's log; a JavaScript caller gets <i>IllegalStateException: null</i>.</Checked>
 
 #### D. PowerShell: a module from the PowerShell Gallery, and PowerCLI
 

@@ -192,7 +192,7 @@ if (problems > 0) {
 
 8. End to end, the solution needs real VMs: one with an old `RETIRED` note, one retired today, and one with other notes only. In the lab, three empty VMs with no disks are enough; give them the notes in the vSphere Client and leave them off. Put them in `vcfguide-retired` and run **Delete Retired VMs**. Only the first is deleted; the log says why the other two were kept or skipped.
 
-<Checked where="embedded" version="9.1.1" date="2026-12-01">All four parts built and run through the Orchestrator API. The unit test passed 7 of 7. The first integration check reported every action as missing: <code>typeof System.getModule("…").powerOffVm</code> is <code>"object"</code>, not <code>"function"</code>, on 9.1.1, so the check now reads the module's <code>actionDescriptions</code>, which also give the versions. <code>System.getModule()</code> returns <code>null</code> for a module that doesn't exist. With three empty test VMs, <b>Delete Retired VMs</b> 1.1.0 deleted the one retired on 1 November, kept the one retired that day, and skipped the one with no note.</Checked>
+<Checked where="embedded" version="9.1.1" date="2026-12-01"><code>typeof System.getModule("…").someAction</code> is <code>"object"</code>, not <code>"function"</code>, so check for an action with <code>actionDescriptions</code>. <code>System.getModule()</code> returns <code>null</code> for a module that doesn't exist.</Checked>
 
 </Recipe>
 

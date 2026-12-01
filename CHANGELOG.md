@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.17.2 — 2026-12-01
+
+- Lab notes in recipes 4.9 and 9.1 to 9.6 cut down to the observations a reader needs; the accounts of how each test was run are gone. Recipe 9.1's two notes and its "what the lab run taught" paragraph are now one short note.
+
 ## 0.17.1 — 2026-12-01
 
 - Recipe 4.9 run on 9.1.1: the three probe actions (twice each), the three Node.js handler forms, a `Date` and composite-type input, and return types. New type table in step 6. Fixes from the run: the PowerShell probe now lists inputs with `$inputs.PSObject.Properties` (`$inputs` is a `PSCustomObject`, so `.Keys` returned nothing); a `number` arrives as a float (`42.0` in Python); empty inputs are present as null, not missing; Orchestrator does **not** reject a return value of the wrong type; an `async` handler that throws shows only `IllegalStateException: null` to a JavaScript caller. Part D (PowerShell Gallery module in a ZIP) still to verify.

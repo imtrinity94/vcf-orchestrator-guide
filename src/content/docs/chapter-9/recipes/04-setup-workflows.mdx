@@ -91,7 +91,7 @@ System.log("[VCFG][Configure Decommissioning] " + summary);
 <Figure n="9.5" caption="The setup workflow's form: everything an installer has to decide, and nothing else."
   capture="Run form of <b>VCFG - VM - Configure Decommissioning</b>, with the VM folder picker showing <code>vcfguide-retired</code> and <b>graceDays</b> = <code>7</code> with its help text." />
 
-<Checked where="embedded" version="9.1.1" date="2026-12-01">Built and run in the lab: <code>graceDays</code> = 0 failed in <i>Check inputs</i>; 10 and then 7 were saved and read back, and the next run of <b>Delete Retired VMs</b> used the new value. <code>setAttributeWithKey(key, value)</code> without a type works for an attribute that already exists. Renaming the element (<code>VCFG_Decommission_Lab</code> to <code>VCFG_Decommission</code>) didn't break the workflows bound to it. A package exported without configuration values keeps the element's attributes and descriptions but no values; with values, the folder is exported as <code>dunes://…CustomSDKObject?id='vcf-m-vc.vmw.lab,id:group-v2276'</code>, an ID that only means something to that vCenter.</Checked>
+<Checked where="embedded" version="9.1.1" date="2026-12-01">Bindings survive renaming the element. <code>setAttributeWithKey(key, value)</code> without a type updates an existing attribute. Exported with values, a <code>VC:VmFolder</code> is stored with its own vCenter's ID, such as <code>group-v2276</code>.</Checked>
 
 </Recipe>
 
