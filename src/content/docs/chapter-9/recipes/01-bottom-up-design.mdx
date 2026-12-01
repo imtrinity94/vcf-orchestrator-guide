@@ -45,7 +45,7 @@ The example is one most teams need: **decommissioning a VM**. Someone asks for a
 
 <Figure n="9.1" added="2026-12-01" caption="The decommissioning solution, layer by layer."
   src="screenshots/ch09/fig-9-1.svg"
-  alt="Four layers. Entry workflows: VCFG - VM - Decommission VM, started by people or a ticket tool, and VCFG - VM - Delete Retired VMs, started by a daily schedule; the configuration element VCFG_Decommission_Lab gives both the retire folder and the grace period. Library workflow: VCFG - LIB - Retire VM, called by Decommission VM. Actions in com.vcfguide.vm: powerOffVm, markVmRetired and moveVmToFolder. Shared: waitForTask in com.vcfguide.core.vc, used by the three actions and by the delete script." />
+  alt="Four layers. Entry workflows: VCFG - VM - Decommission VM, started by people or a ticket tool, and VCFG - VM - Delete Retired VMs, started by a daily schedule; the configuration element VCFG_Decommission_Lab gives both the retire folder and the grace period. Library workflows: VCFG - LIB - Retire VM, called by Decommission VM, and VCFG - LIB - Delete VM, called by Delete Retired VMs once for each VM past the grace period. Actions in com.vcfguide.vm: powerOffVm, markVmRetired and moveVmToFolder under Retire VM, deleteVm under Delete VM. Shared: waitForTask in com.vcfguide.core.vc, used by all four actions." />
 
 #### B. Build the bottom: one action per job
 
@@ -114,7 +114,24 @@ System.getModule("com.vcfguide.core.vc").waitForTask(task, 120);
 System.log("[VCFG][moveVmToFolder] " + vm.name + " moved to " + folder.name);
 ```
 
-7. **Test each action on its own** before you go on, with **Run** on the action itself: `powerOffVm` on `vcfguide-test-01` (run it twice; the second run returns `already`), `markVmRetired` with the ticket `CHG-0001`, and `moveVmToFolder` into `vcfguide-retired`. Check each result in the vSphere Client. Then move the VM back and power it on for part C.
+   And `deleteVm`, with the input `vm` (`VC:VirtualMachine`) and the return type `string`. It refuses a VM that's still on, whoever calls it:
+
+```javascript title="com.vcfguide.vm/deleteVm"
+// Deletes a powered-off VM and returns its name. Throws if the VM is still on.
+if (!vm) {
+    throw "[VCFG][deleteVm] vm is required";
+}
+if (vm.runtime.powerState.value !== "poweredOff") {
+    throw "[VCFG][deleteVm] " + vm.name + " is not powered off, not deleted";
+}
+var name = vm.name;
+var task = vm.destroy_Task();
+System.getModule("com.vcfguide.core.vc").waitForTask(task, 300);
+System.log("[VCFG][deleteVm] deleted " + name);
+return name;
+```
+
+7. **Test each action on its own** before you go on, with **Run** on the action itself: `powerOffVm` on `vcfguide-test-01` (run it twice; the second run returns `already`), `markVmRetired` with the ticket `CHG-0001`, and `moveVmToFolder` into `vcfguide-retired`. Check each result in the vSphere Client. Then move the VM back and power it on for part C. Leave `deleteVm` until part D.
 
 <Figure n="9.2" caption="An action tested on its own before anything calls it."
   capture="Run of the action <code>com.vcfguide.vm/markVmRetired</code> on <code>vcfguide-test-01</code> with <code>ticketId</code> = <code>CHG-0001</code>: the result <i>RETIRED 2026-…Z ticket CHG-0001 by …</i>, and the VM's <b>Notes</b> in the vSphere Client showing the same line." />
@@ -123,7 +140,19 @@ System.log("[VCFG][moveVmToFolder] " + vm.name + " moved to " + folder.name);
 
 8. Create the configuration element `VCFG_Decommission_Lab` in the folder **VCFG/VM** (recipe 4.7), with `retireFolder` (`VC:VmFolder`) set to `vcfguide-retired`, and `graceDays` (`number`) set to `7`.
 
-9. In **VCF Orchestrator Guide/Chapter 9/04 Library/VM**, create the workflow **VCFG - LIB - Retire VM**, with the inputs `vm` (`VC:VirtualMachine`), `ticketId` (`string`), `requestedBy` (`string`) and `retireFolder` (`VC:VmFolder`), and the output `retiredNote` (`string`). Its schema is three **Action** elements in a row, `powerOffVm`, `markVmRetired` and `moveVmToFolder`, bound to those inputs, with `timeoutSec` = `300`. It has no form: it's called by other workflows, not by people.
+9. In **VCF Orchestrator Guide/Chapter 9/04 Library/VM**, create the workflow **VCFG - LIB - Retire VM**, with the inputs `vm` (`VC:VirtualMachine`), `ticketId` (`string`), `requestedBy` (`string`) and `retireFolder` (`VC:VmFolder`), and the output `retiredNote` (`string`). Its schema is a scriptable task, `Check inputs`, then three **Action** elements in a row, `powerOffVm`, `markVmRetired` and `moveVmToFolder`, bound to those inputs, with the variable `timeoutSec` = `300`. It has no form: it's called by other workflows, not by people. The first task checks every input before anything touches the VM:
+
+```javascript title="VCFG - LIB - Retire VM — Check inputs"
+// Check everything first, so a bad input fails before the VM is touched.
+var missing = [];
+if (!vm) { missing.push("vm"); }
+if (!ticketId) { missing.push("ticketId"); }
+if (!requestedBy) { missing.push("requestedBy"); }
+if (!retireFolder) { missing.push("retireFolder"); }
+if (missing.length > 0) {
+    throw "[VCFG][Retire VM] missing input: " + missing.join(", ");
+}
+```
 
 10. Fill in its **Description** with the contract, the promise it makes to every caller:
 
@@ -131,15 +160,26 @@ System.log("[VCFG][moveVmToFolder] " + vm.name + " moved to " + folder.name);
 Powers off a VM (guest shutdown first, hard power-off after 5 minutes),
 adds "RETIRED <ISO date> ticket <ticketId> by <requestedBy>" to its notes,
 and moves it to retireFolder. Returns that note line.
-Fails, and changes nothing more, if any step fails: a VM that won't power off
-is not marked or moved. Safe to run again on a VM that is already off.
+Checks all inputs before it changes anything. Fails, and changes nothing more,
+if any step fails: a VM that won't power off is not marked or moved.
+Safe to run again on a VM that is already off.
 ```
 
 11. Run it on `vcfguide-test-01` with a ticket number, your user and the retired folder. The VM ends up off, noted and moved, and `retiredNote` holds the line.
 
+12. Next to it, create the second library workflow, **VCFG - LIB - Delete VM**, with the input `vm` (`VC:VirtualMachine`) and the output `deletedName` (`string`). Its schema is one **Action** element, `deleteVm`. Its description is its contract:
+
+```text title="VCFG - LIB - Delete VM, Description"
+Deletes a VM that is powered off and returns its name.
+Refuses, and changes nothing, if the VM is powered on.
+Callers decide which VMs to delete; this workflow doesn't check notes or dates.
+```
+
+   Deleting isn't part of retiring, so it gets its own library workflow rather than a switch on **Retire VM**. Each library workflow keeps one promise.
+
 #### D. The top: thin entry workflows
 
-12. In **VCF Orchestrator Guide/Chapter 9/01 Catalog/VM**, create **VCFG - VM - Decommission VM**, with the inputs `vm` and `ticketId`, and the variable `retireFolder`, bound to `VCFG_Decommission_Lab` (**Bind to configuration**, as in recipe 4.7). Add a scriptable task, `Who asked`, that sets the variable `requestedBy`:
+13. In **VCF Orchestrator Guide/Chapter 9/01 Catalog/VM**, create **VCFG - VM - Decommission VM**, with the inputs `vm` and `ticketId`, and the variable `retireFolder`, bound to `VCFG_Decommission_Lab` (**Bind to configuration**, as in recipe 4.7). Add a scriptable task, `Who asked`, that sets the variable `requestedBy`:
 
 ```javascript title="VCFG - VM - Decommission VM — Who asked"
 requestedBy = Server.getRunningUser();   // a string on 9.1.1, not a user object
@@ -150,10 +190,21 @@ if (!/^[A-Z]+-\d+$/.test(ticketId)) {
 
    Then a **Workflow** element that calls **VCFG - LIB - Retire VM**. Give the form a VM picker and a ticket field, and nothing else: the folder comes from configuration, the requester from the login.
 
-13. In **05 Utilities**, create **VCFG - VM - Delete Retired VMs**, with no inputs and the variables `retireFolder` and `graceDays`, both bound to `VCFG_Decommission_Lab`. One scriptable task reads the last `RETIRED` line of each VM in the folder and deletes the VMs older than the grace period:
+14. In **05 Utilities**, create **VCFG - VM - Delete Retired VMs**, with no inputs, the output `deletedCount` (`number`), and the variables `retireFolder` and `graceDays`, both bound to `VCFG_Decommission_Lab`. One scriptable task reads the last `RETIRED` line of each VM in the folder and, for each VM older than the grace period, runs **VCFG - LIB - Delete VM**. Copy the ID of **VCFG - LIB - Delete VM** from its **General** tab into the first line:
 
 ```javascript title="VCFG - VM - Delete Retired VMs — Delete old ones"
+// Finds VMs in retireFolder retired more than graceDays ago and deletes each one
+// through the library workflow VCFG - LIB - Delete VM.
+var DELETE_VM_ID = "<id of VCFG - LIB - Delete VM>"; // VCFG - LIB - Delete VM
+var deleteVmWorkflow = Server.getWorkflowWithId(DELETE_VM_ID);
+if (!deleteVmWorkflow) {
+    throw "[VCFG][Delete Retired VMs] library workflow not found: " + DELETE_VM_ID;
+}
+if (!retireFolder || !(graceDays >= 0)) {
+    throw "[VCFG][Delete Retired VMs] retireFolder and graceDays must be set in VCFG_Decommission_Lab";
+}
 var cutoff = new Date().getTime() - graceDays * 24 * 3600 * 1000;
+
 var vms = [];                        // the VMs directly in the folder
 var children = retireFolder.childEntity;
 for (var c = 0; c < children.length; c++) {
@@ -161,8 +212,8 @@ for (var c = 0; c < children.length; c++) {
         vms.push(children[c]);
     }
 }
-var deleted = 0;
 
+deletedCount = 0;
 for (var i = 0; i < vms.length; i++) {
     var notes = vms[i].config.annotation || "";
     var match = notes.match(/RETIRED (\S+) ticket (\S+)/g);
@@ -173,30 +224,46 @@ for (var i = 0; i < vms.length; i++) {
     var last = match[match.length - 1].split(" ");
     var retiredOn = new Date(last[1]).getTime();
     if (isNaN(retiredOn) || retiredOn > cutoff) {
+        System.log("[VCFG][Delete Retired VMs] " + vms[i].name + " retired " + last[1] + ", kept");
         continue;
     }
     if (vms[i].runtime.powerState.value !== "poweredOff") {
         System.warn("[VCFG][Delete Retired VMs] " + vms[i].name + " was powered on again, skipped");
         continue;
     }
-    var task = vms[i].destroy_Task();
-    System.getModule("com.vcfguide.core.vc").waitForTask(task, 300);
+
+    var params = new Properties();
+    params.put("vm", vms[i]);
+    var token = deleteVmWorkflow.execute(params);
+    var deadline = new Date().getTime() + 10 * 60000;
+    while (token.state === "running" || token.state === "waiting") {
+        if (new Date().getTime() > deadline) {
+            throw "[VCFG][Delete Retired VMs] delete of " + vms[i].name + " still running after 10 min";
+        }
+        System.sleep(2000);
+    }
+    if (token.state !== "completed") {
+        System.error("[VCFG][Delete Retired VMs] " + vms[i].name + " not deleted: " + token.exception);
+        continue;
+    }
     System.log("[VCFG][Delete Retired VMs] deleted " + vms[i].name + " (ticket " + last[3] + ")");
-    deleted++;
+    deletedCount++;
 }
-System.log("[VCFG][Delete Retired VMs] " + deleted + " VM(s) deleted");
+System.log("[VCFG][Delete Retired VMs] " + deletedCount + " VM(s) deleted");
 ```
 
-   The folder's `vm` property would be shorter, but the vSphere API marks it as deprecated, so the script filters `childEntity` instead.
+   The script finds the library workflow by ID, not by name, so it still works after a package import moves it to another folder. It waits for each delete with a deadline, and a VM that fails to delete is logged and skipped rather than stopping the rest. The folder's `vm` property would be shorter than `childEntity`, but the vSphere API marks it as deprecated.
 
    Schedule it once a day (recipe 7.7). A VM someone powered on again is never deleted: that's how a person says "wait".
 
 <Figure n="9.3" caption="The solution in the Orchestrator Client: thin entry workflows, one library workflow, and actions."
-  capture="<b>Library</b> > <b>Workflows</b>, tree view of <b>VCF Orchestrator Guide/Chapter 9</b> with <b>VCFG - VM - Decommission VM</b> in 01 Catalog/VM, <b>VCFG - LIB - Retire VM</b> in 04 Library/VM, <b>VCFG - VM - Delete Retired VMs</b> in 05 Utilities; beside it, the schema of <b>VCFG - LIB - Retire VM</b> with its three action elements." />
+  capture="<b>Library</b> > <b>Workflows</b>, tree view of <b>VCF Orchestrator Guide/Chapter 9</b> with <b>VCFG - VM - Decommission VM</b> in 01 Catalog/VM, <b>VCFG - LIB - Retire VM</b> in 04 Library/VM, <b>VCFG - VM - Delete Retired VMs</b> in 05 Utilities; and <b>VCFG - LIB - Delete VM</b> in 04 Library/VM; beside it, the schema of <b>VCFG - LIB - Retire VM</b> with <i>Check inputs</i> and its three action elements." />
 
 <Checked where="embedded" version="9.1.1" date="2026-12-01">With a read-only test action: a VM's <code>parent</code> is a <code>VC:VmFolder</code>; its <code>childEntity</code> lists folders and VMs, and <code>instanceof VcVirtualMachine</code> keeps the VMs (13 of 21 children in the lab); <code>vm.guest.toolsRunningStatus</code> reads as text such as <code>guestToolsNotRunning</code>; an empty <code>vm.config.annotation</code> is an empty string; and <code>new Date(d.toISOString())</code> gives back exactly the same time in Rhino 1.9.1.</Checked>
 
-<Verify>Still to run on 9.1.1 with a disposable VM: the three actions and the workflows end to end; that <code>vm.runtime.powerState</code> is read again on each pass of the loop in <code>powerOffVm</code> (as <code>task.info</code> is, recipe 8.1); and that a configuration variable of type <code>VC:VmFolder</code> can be bound to a workflow variable. Then take Figures 9.2 and 9.3.</Verify>
+<Checked where="embedded" version="9.1.1" date="2026-12-01">End to end on a disposable lab VM, built and run through the Orchestrator API. Each action on its own: <code>powerOffVm</code> returned <code>guest</code>, then <code>already</code> on the second run; <code>markVmRetired</code> and <code>moveVmToFolder</code> did what they say. <b>Decommission VM</b> refused the ticket <code>change 3</code> in <i>Who asked</i>, and with <code>CHG-0004</code> shut the VM down from the guest, noted it and moved it in about 17 seconds. <code>Server.getRunningUser()</code> returned the user name as a string. A configuration variable of type <code>VC:VmFolder</code> bound to a workflow variable works. <b>Delete Retired VMs</b> kept the VM with <code>graceDays</code> = 7, skipped it with a warning when it was powered on again, and deleted it through <b>VCFG - LIB - Delete VM</b> once it was off and <code>graceDays</code> was 0.</Checked>
+
+**Two things the lab run taught.** The first version of **Retire VM** had no *Check inputs* task. A run with the folder variable left unbound powered the VM off and wrote the note, and only failed at the move. The contract was kept to the letter, but a missing input should fail before the VM is touched, hence step 9. And a VM that was powered on a few seconds before the run got a hard power-off, because VMware Tools wasn't running yet, exactly as `powerOffVm` is written to do.
 
 </Recipe>
 

@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 0.16.0 — 2026-12-01
+
+- Recipe 9.1 built and run end to end in the 9.1.1 lab on a disposable VM: the actions on their own, **Decommission VM** (ticket check, guest shutdown, note, move) and **Delete Retired VMs** (kept within the grace period, skipped when powered on again, deleted when past it). Marked as checked.
+- Recipe 9.1 design fix: the scheduled **Delete Retired VMs** no longer skips the library layer. It calls a new library workflow, **VCFG - LIB - Delete VM**, once per VM, which uses a new `deleteVm` action that refuses a powered-on VM. Figure 9.1 redrawn to match.
+- Recipe 9.1: **Retire VM** now starts with a *Check inputs* task. In the lab, an unbound folder let the VM be powered off and noted before the move failed.
+
 ## 0.15.3 — 2026-12-01
 
 - Recipe 9.1: the text layer diagram is replaced by a drawn figure (Figure 9.1) showing the entry workflows, the library workflow, the actions and the shared `waitForTask`, with the configuration element both entry workflows read. The other chapter 9 figures are renumbered (9.2 to 9.4).
