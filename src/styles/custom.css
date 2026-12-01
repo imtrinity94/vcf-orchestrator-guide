@@ -84,7 +84,7 @@ h1#_top { font-weight: 500; letter-spacing: -0.02em; font-size: clamp(2rem, 4.5v
 }
 .rs-end::before { display: none; }
 /* breathing room between the intro text and the first section of a recipe */
-.sl-markdown-content :not(.rs) + .rs { margin-top: 2.25rem !important; }
+.sl-markdown-content .rs:not(.rs ~ .rs) { margin-top: 2.25rem !important; }
 .rs-node {
   position: absolute;
   left: 0;

@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.19.2 — 2026-12-01
+
+- Fix for 0.19.1: the extra space now applies to a recipe's first section only, so the line joining *Getting ready* to *How to do it* is unbroken again.
+
 ## 0.19.1 — 2026-12-01
 
 - More space between a recipe's introduction and its first section (*Getting ready*), on every recipe.
