@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 0.15.0 — 2026-12-01
+
+- **New chapter 9, *Designing solutions that last*,** from VMware's *vRealize Orchestrator Coding Design Guide* (2016), updated for 9.x:
+  - 9.1 *Designing a solution from the bottom up*: a VM decommissioning solution. Five questions first, then ES5 actions (`powerOffVm`, `markVmRetired`, `moveVmToFolder`, shared `waitForTask`), one library workflow with a written contract, and thin entry workflows, including a scheduled delete after a grace period. Lab run still to do, marked.
+  - 9.2 *Choosing the integration direction*: northbound and southbound, mapped to 9.x features.
+  - 9.3 *Folders, modules, and names*: a naming standard with neutral codes (`VCFG`, `CORE`).
+  - Setup workflows, packaging by use case and testing are listed as coming.
+- Learning path: step 10 points to chapter 9.
+
 ## 0.14.0 — 2026-12-01
 
 - **Six chapter 4 screenshots from the 9.1.1 lab:** 4.13 (PowerShell action), 4.14 (PowerCLI action), 4.15 (the PowerCLI action's lines in a run's log), 4.19 (configuration element with a SecureString), 4.20 (Bind to configuration) and 4.21 (the bound value in a run).

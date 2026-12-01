@@ -1,0 +1,235 @@
+---
+title: Designing a solution from the bottom up
+description: Recipe 9.1 — design a VM decommissioning solution before you build it, then build it bottom-up, actions first, a library workflow in the middle, and thin entry workflows on top, with a contract written into every description.
+sidebar:
+  label: 9.1 Bottom-up design
+  order: 1
+added: 2026-12-01
+updated: 2026-12-01
+---
+import Recipe from '../../../../components/Recipe.astro';
+import Figure from '../../../../components/Figure.astro';
+import Verify from '../../../../components/Verify.astro';
+import ThenNow from '../../../../components/ThenNow.astro';
+import New from '../../../../components/New.astro';
+
+Most Orchestrator content that's hard to maintain started as one workflow that grew. A few scriptable tasks became thirty, the inputs became a long form, and now nobody dares change it. This recipe does it the other way round, as VMware's *Coding Design Guide* recommends: answer a few questions first, then build the smallest pieces, test each one on its own, and put them together last. <New since="2026-12-01" />
+
+The example is one most teams need: **decommissioning a VM**. Someone asks for a VM to be retired. It's powered off, marked with who asked and when, and moved to a holding folder. A few days later, if nobody has complained, a scheduled workflow deletes it. The rest of this chapter builds on it.
+
+<Recipe type="ready">
+
+- `vc01.vmw.lab` registered in Orchestrator (recipe 1.9), and a test VM you can power off and delete, `vcfguide-test-01`.
+- A VM folder for retired VMs in the lab data center, `vcfguide-retired`.
+- The folders and names from recipe 9.3: the workflow folders under **VCF Orchestrator Guide/Chapter 9**, and the action modules `com.vcfguide.core.vc` and `com.vcfguide.vm`.
+- Recipes 4.2 (actions), 4.7 (configuration elements) and 8.1 (vCenter tasks), if you haven't done them.
+
+</Recipe>
+
+<Recipe type="how">
+
+#### A. Answer five questions before you build anything
+
+1. Write down the answers to the guide's five questions for the solution. Keep them; they become the descriptions of your workflows.
+
+   | Question | Answer for decommissioning |
+   |---|---|
+   | **What is it for?** | Retire a VM safely: power it off, record who asked and why, park it for a few days, then delete it. |
+   | **Who runs it?** | People, from the client or a VCF Automation catalog item, with a ticket number. Later, a ticket tool through the REST API (recipe 9.2). The delete step runs on a schedule. |
+   | **What steps?** | Check the VM. Power it off, gently if possible. Write a note on the VM. Move it to the holding folder. Later: find parked VMs older than the grace period and delete them. |
+   | **What information?** | The VM, a ticket number, who asked, the holding folder, the grace period in days. |
+   | **Where does it come from?** | VM and ticket: inputs. Who asked: the user running the workflow. Folder and grace period: a configuration element, so they can change without touching code. |
+
+2. Split the steps into **automation** and **orchestration**. Automation pieces each do one thing to one object: power off a VM, write a note, move a VM. Orchestration pieces put them in order and decide what happens when one fails. Draw it:
+
+```text title="The decommissioning solution, top to bottom"
+Entry workflows (who starts it)       VCFG - VM - Decommission VM          VCFG - VM - Delete Retired VMs
+                                      (01 Catalog: people, ticket tool)   (05 Utilities: scheduled)
+                                                  │                                   │
+Library workflow (the use case)       VCFG - LIB - Retire VM                          │
+                                       │          │          │                        │
+Actions (one job each)            powerOffVm  markVmRetired  moveVmToFolder     deleteVm, waitForTask
+                                       │          │          │                        │
+Shared building block                 └──────────┴──── waitForTask (com.vcfguide.core.vc) ┘
+```
+
+#### B. Build the bottom: one action per job
+
+3. Create the module `com.vcfguide.core.vc` and copy `waitForTask` into it from recipe 8.1 (inputs `task`, `VC:Task`, and `timeoutSeconds`, `number`; return type `Any`). It's shared content (recipe 9.3), so it knows nothing about decommissioning.
+
+4. In `com.vcfguide.vm`, create `powerOffVm`, with the inputs `vm` (`VC:VirtualMachine`) and `timeoutSec` (`number`), and the return type `string`. It asks the guest to shut down when VMware Tools is running, waits, and only then pulls the plug. It returns how the VM was stopped, so the caller can log it:
+
+```javascript title="com.vcfguide.vm/powerOffVm"
+// Returns "already", "guest" or "hard". Throws if the VM can't be powered off.
+if (!vm) {
+    throw "[VCFG][powerOffVm] vm is required";
+}
+var limitSec = timeoutSec > 0 ? timeoutSec : 300;
+
+if (vm.runtime.powerState.value === "poweredOff") {
+    System.log("[VCFG][powerOffVm] " + vm.name + " is already off");
+    return "already";
+}
+
+if (vm.guest.toolsRunningStatus === "guestToolsRunning") {
+    vm.shutdownGuest();
+    var deadline = new Date().getTime() + limitSec * 1000;
+    while (new Date().getTime() < deadline) {
+        System.sleep(5000);
+        if (vm.runtime.powerState.value === "poweredOff") {
+            System.log("[VCFG][powerOffVm] " + vm.name + " shut down from the guest");
+            return "guest";
+        }
+    }
+    System.warn("[VCFG][powerOffVm] " + vm.name + " didn't shut down in " + limitSec + " s, powering off");
+}
+
+var task = vm.powerOffVM_Task();
+System.getModule("com.vcfguide.core.vc").waitForTask(task, 120);
+System.log("[VCFG][powerOffVm] " + vm.name + " powered off");
+return "hard";
+```
+
+5. Create `markVmRetired`, with the inputs `vm` (`VC:VirtualMachine`), `ticketId` (`string`) and `requestedBy` (`string`), and the return type `string`. It adds one line to the VM's notes and returns that line. The line starts with a fixed word and an ISO date, so the delete workflow can read it back:
+
+```javascript title="com.vcfguide.vm/markVmRetired"
+// Adds "RETIRED <ISO date> ticket <id> by <user>" as the last line of the VM's notes.
+if (!vm || !ticketId) {
+    throw "[VCFG][markVmRetired] vm and ticketId are required";
+}
+var line = "RETIRED " + new Date().toISOString() + " ticket " + ticketId + " by " + requestedBy;
+var notes = vm.config.annotation ? vm.config.annotation + "\n" : "";
+
+var spec = new VcVirtualMachineConfigSpec();
+spec.annotation = notes + line;
+var task = vm.reconfigVM_Task(spec);
+System.getModule("com.vcfguide.core.vc").waitForTask(task, 120);
+
+System.log("[VCFG][markVmRetired] " + vm.name + ": " + line);
+return line;
+```
+
+6. Create `moveVmToFolder`, with the inputs `vm` (`VC:VirtualMachine`) and `folder` (`VC:VmFolder`), and the return type `void`:
+
+```javascript title="com.vcfguide.vm/moveVmToFolder"
+if (!vm || !folder) {
+    throw "[VCFG][moveVmToFolder] vm and folder are required";
+}
+var task = folder.moveIntoFolder_Task([vm]);
+System.getModule("com.vcfguide.core.vc").waitForTask(task, 120);
+System.log("[VCFG][moveVmToFolder] " + vm.name + " moved to " + folder.name);
+```
+
+7. **Test each action on its own** before you go on, with **Run** on the action itself: `powerOffVm` on `vcfguide-test-01` (run it twice; the second run returns `already`), `markVmRetired` with the ticket `CHG-0001`, and `moveVmToFolder` into `vcfguide-retired`. Check each result in the vSphere Client. Then move the VM back and power it on for part C.
+
+<Figure n="9.1" caption="An action tested on its own before anything calls it."
+  capture="Run of the action <code>com.vcfguide.vm/markVmRetired</code> on <code>vcfguide-test-01</code> with <code>ticketId</code> = <code>CHG-0001</code>: the result <i>RETIRED 2026-…Z ticket CHG-0001 by …</i>, and the VM's <b>Notes</b> in the vSphere Client showing the same line." />
+
+#### C. The middle: one library workflow for the use case
+
+8. Create the configuration element `VCFG_Decommission_Lab` in the folder **VCFG/VM** (recipe 4.7), with `retireFolder` (`VC:VmFolder`) set to `vcfguide-retired`, and `graceDays` (`number`) set to `7`.
+
+9. In **VCF Orchestrator Guide/Chapter 9/04 Library/VM**, create the workflow **VCFG - LIB - Retire VM**, with the inputs `vm` (`VC:VirtualMachine`), `ticketId` (`string`), `requestedBy` (`string`) and `retireFolder` (`VC:VmFolder`), and the output `retiredNote` (`string`). Its schema is three **Action** elements in a row, `powerOffVm`, `markVmRetired` and `moveVmToFolder`, bound to those inputs, with `timeoutSec` = `300`. It has no form: it's called by other workflows, not by people.
+
+10. Fill in its **Description** with the contract, the promise it makes to every caller:
+
+```text title="VCFG - LIB - Retire VM, Description"
+Powers off a VM (guest shutdown first, hard power-off after 5 minutes),
+adds "RETIRED <ISO date> ticket <ticketId> by <requestedBy>" to its notes,
+and moves it to retireFolder. Returns that note line.
+Fails, and changes nothing more, if any step fails: a VM that won't power off
+is not marked or moved. Safe to run again on a VM that is already off.
+```
+
+11. Run it on `vcfguide-test-01` with a ticket number, your user and the retired folder. The VM ends up off, noted and moved, and `retiredNote` holds the line.
+
+#### D. The top: thin entry workflows
+
+12. In **VCF Orchestrator Guide/Chapter 9/01 Catalog/VM**, create **VCFG - VM - Decommission VM**, with the inputs `vm` and `ticketId`, and the variable `retireFolder`, bound to `VCFG_Decommission_Lab` (**Bind to configuration**, as in recipe 4.7). Add a scriptable task, `Who asked`, that sets the variable `requestedBy`:
+
+```javascript title="VCFG - VM - Decommission VM — Who asked"
+requestedBy = Server.getRunningUser();   // a string on 9.1.1, not a user object
+if (!/^[A-Z]+-\d+$/.test(ticketId)) {
+    throw "[VCFG][Decommission VM] ticketId must look like CHG-1234, got: " + ticketId;
+}
+```
+
+   Then a **Workflow** element that calls **VCFG - LIB - Retire VM**. Give the form a VM picker and a ticket field, and nothing else: the folder comes from configuration, the requester from the login.
+
+13. In **05 Utilities**, create **VCFG - VM - Delete Retired VMs**, with no inputs and the variables `retireFolder` and `graceDays`, both bound to `VCFG_Decommission_Lab`. One scriptable task reads the last `RETIRED` line of each VM in the folder and deletes the VMs older than the grace period:
+
+```javascript title="VCFG - VM - Delete Retired VMs — Delete old ones"
+var cutoff = new Date().getTime() - graceDays * 24 * 3600 * 1000;
+var vms = retireFolder.vm;           // the VMs directly in the folder
+var deleted = 0;
+
+for (var i = 0; i < vms.length; i++) {
+    var notes = vms[i].config.annotation || "";
+    var match = notes.match(/RETIRED (\S+) ticket (\S+)/g);
+    if (!match) {
+        System.warn("[VCFG][Delete Retired VMs] " + vms[i].name + " has no RETIRED note, skipped");
+        continue;
+    }
+    var last = match[match.length - 1].split(" ");
+    var retiredOn = new Date(last[1]).getTime();
+    if (isNaN(retiredOn) || retiredOn > cutoff) {
+        continue;
+    }
+    if (vms[i].runtime.powerState.value !== "poweredOff") {
+        System.warn("[VCFG][Delete Retired VMs] " + vms[i].name + " was powered on again, skipped");
+        continue;
+    }
+    var task = vms[i].destroy_Task();
+    System.getModule("com.vcfguide.core.vc").waitForTask(task, 300);
+    System.log("[VCFG][Delete Retired VMs] deleted " + vms[i].name + " (ticket " + last[3] + ")");
+    deleted++;
+}
+System.log("[VCFG][Delete Retired VMs] " + deleted + " VM(s) deleted");
+```
+
+   Schedule it once a day (recipe 7.7). A VM someone powered on again is never deleted: that's how a person says "wait".
+
+<Figure n="9.2" caption="The solution in the Orchestrator Client: thin entry workflows, one library workflow, and actions."
+  capture="<b>Library</b> > <b>Workflows</b>, tree view of <b>VCF Orchestrator Guide/Chapter 9</b> with <b>VCFG - VM - Decommission VM</b> in 01 Catalog/VM, <b>VCFG - LIB - Retire VM</b> in 04 Library/VM, <b>VCFG - VM - Delete Retired VMs</b> in 05 Utilities; beside it, the schema of <b>VCFG - LIB - Retire VM</b> with its three action elements." />
+
+<Verify>None of part B to D has been run on 9.1.1 yet. Check in the lab: that <code>vm.runtime.powerState</code> and <code>vm.guest.toolsRunningStatus</code> are read again on each access inside the loop (as <code>task.info</code> is, recipe 8.1); that <code>retireFolder.vm</code> lists the VMs of a <code>VC:VmFolder</code>; that <code>Date.toISOString()</code> and <code>new Date(isoString)</code> round-trip in Rhino 1.9.1; and that a configuration variable of type <code>VC:VmFolder</code> can be bound to a workflow variable. Then take Figures 9.1 and 9.2.</Verify>
+
+</Recipe>
+
+<Recipe type="works">
+
+**Bottom-up makes the parts testable.** Every action in part B runs on its own with a few typed inputs, so you test it before anything depends on it. When the library workflow fails, you already know which pieces work. VMware's guide goes further: the first workflow you build to try an integration becomes the test of the action that replaces it, and nobody calls it in production again (recipe 9.6).
+
+**Automation below, orchestration above.** The actions know how to do one thing to one VM. The library workflow knows the order, and that a VM that won't power off must not be marked or moved. The entry workflows know only how their caller talks: a form and a login, or a schedule. Each layer can change without the others: a ticket tool becomes a second entry workflow, not a change to the library workflow.
+
+**Sever the caller early.** The entry workflow turns "the person logged in" into the string `requestedBy`, and the configuration into a folder. Below it, nothing reads a login, a form, or a VCF Automation property. That's what lets the same library workflow serve the client, a catalog item, the REST API and a test (recipe 9.2).
+
+**Design by contract.** The description in step 10 is a promise: what the workflow does, what it returns, and what happens when it fails. Callers can rely on it without reading the schema, and anyone who changes the workflow knows what they mustn't break. The guide's advice is to validate before you return, so that callers don't each have to check for `null` and empty values.
+
+**Smaller is easier to read.** The guide suggests keeping a workflow to 10 to 15 elements. If a schema needs more, part of it is probably a library workflow or an action waiting to be pulled out. Readers who understand the top layer understand what the solution does, even before they read any code.
+
+<ThenNow
+  then="Solutions were often one large workflow, built for vRA 7 or vCloud Director, that read the calling product's properties in every element."
+  now="Callers include VCF Automation, the REST API, pipelines and schedules, often for the same use case. Thin entry workflows over a library workflow let one implementation serve them all." />
+
+</Recipe>
+
+<Recipe type="more">
+
+**Rollback.** If moving the VM fails after it was powered off and marked, the library workflow stops with the VM off and noted but not moved. That's safe, and running it again finishes the job, because `powerOffVm` returns `already`. For steps that aren't safe to repeat, add a **Default error handler** that undoes what was done (recipe 3.4).
+
+**Approval first.** For production, put an approval in front of the library workflow in the entry workflow (recipe 8.3), not inside it, so that the scheduled and API callers can decide for themselves.
+
+**Day-2 action in VCF Automation.** The same library workflow can back a VCF Automation day-2 action on deployed VMs. Recipe 9.2 shows the directions; recipe 8.8 shows a resource action.
+
+</Recipe>
+
+<Recipe type="see">
+
+- [9.2 Choosing the integration direction](../02-integration-direction/).
+- [9.3 Folders, modules, and names](../03-folders-and-names/), for the names used here.
+- [8.1 Workflows against vCenter](../../../chapter-8/recipes/01-vcenter-workflows/), for `waitForTask` and vCenter tasks.
+- [3.4 Handling errors and exceptions](../../../chapter-3/recipes/04-handling-errors/).
+- VMware: *vRealize Orchestrator Coding Design Guide*, technical white paper, March 2016 (sections *Solution Design*, *Bottom Up Approach*, *Workflow Separation* and *Individual Workflows*).
+
+</Recipe>

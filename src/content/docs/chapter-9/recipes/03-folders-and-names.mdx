@@ -4,6 +4,7 @@ description: Recipe 9.3 — one naming standard for workflows, actions, modules,
 sidebar:
   label: 9.3 Folders, modules, and names
   order: 3
+added: 2026-12-01
 updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
@@ -45,7 +46,7 @@ VCF Orchestrator Guide/Chapter 9/
 └── 99 Test                  ← test workflows and [TEST] copies; never in a production package
 ```
 
-<Figure n="9.10" caption="The chapter 9 workflow folders in the Orchestrator Client."
+<Figure n="9.3" caption="The chapter 9 workflow folders in the Orchestrator Client."
   capture="Orchestrator Client, Library > Workflows, tree view expanded on VCF Orchestrator Guide/Chapter 9 showing 01 Catalog/VM, 02 Subscriptions/VM, 03 Day2/VM, 04 Library/VM and Mail, 05 Utilities and 99 Test." />
 
 **Name each kind of object**
@@ -108,7 +109,7 @@ for (var i = 0; i < all.length; i++) {
 System.log("Workflow names used more than once: " + (duplicates.length ? duplicates.join(", ") : "none"));
 ```
 
-<Verify>Not yet run on 9.1.1: the duplicate check in step 8 (how long <code>Server.findAllForType("Workflow")</code> takes on a server with all the built-in library workflows, and whether built-in duplicates such as <i>Get virtual machines by name</i> show up), and the folder tree and names in steps 4 to 6, for Figure 9.10.</Verify>
+<Verify>Not yet run on 9.1.1: the duplicate check in step 8 (how long <code>Server.findAllForType("Workflow")</code> takes on a server with all the built-in library workflows, and whether built-in duplicates such as <i>Get virtual machines by name</i> show up), and the folder tree and names in steps 4 to 6, for Figure 9.3.</Verify>
 
 </Recipe>
 

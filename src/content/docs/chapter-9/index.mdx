@@ -1,0 +1,40 @@
+---
+title: Designing solutions that last
+description: Chapter 9 — design before you build. Bottom-up solution design, integration direction, folders and names, setup workflows, packaging by use case, and testing, built around one decommissioning solution.
+sidebar:
+  label: Introduction
+added: 2026-12-01
+updated: 2026-12-01
+---
+import Opener from '../../../components/Opener.astro';
+import ComingSoon from '../../../components/ComingSoon.astro';
+import ThenNow from '../../../components/ThenNow.astro';
+
+<Opener n={9} recipes={[
+  { title: 'Designing a solution from the bottom up', href: 'recipes/01-bottom-up-design/' },
+  { title: 'Choosing the integration direction', href: 'recipes/02-integration-direction/' },
+  { title: 'Folders, modules, and names', href: 'recipes/03-folders-and-names/' },
+]} />
+
+The first eight chapters taught the parts of Orchestrator. This one is about putting them together so that the result still makes sense a year later, to you and to whoever inherits it. It follows VMware's *vRealize Orchestrator Coding Design Guide* (2016), brought up to date for Orchestrator 9.x and VCF Automation.
+
+Recipe 9.1 designs and builds a real solution, decommissioning a VM, from the bottom up: five questions first, then actions you can test on their own, one library workflow for the use case, and thin entry workflows for each way it's started. Recipe 9.2 looks at the systems around it and decides, for each, who starts the conversation. Recipe 9.3 gives every object in the solution a name that says what it does and who owns it.
+
+<ComingSoon topics={["Setup workflows that create hosts and configuration for a solution", "Packaging by use case, not by delivery date", "Testing workflows and actions"]} />
+
+## The examples
+
+| Object | Name |
+|---|---|
+| Owner code and module root | `VCFG`, `com.vcfguide`; shared content `CORE`, `com.vcfguide.core` |
+| Workflow folders | **VCF Orchestrator Guide/Chapter 9**, with **01 Catalog**, **02 Subscriptions**, **03 Day2**, **04 Library**, **05 Utilities** and **99 Test** (recipe 9.3) |
+| Action modules | `com.vcfguide.core.vc` with `waitForTask`; `com.vcfguide.vm` with `powerOffVm`, `markVmRetired` and `moveVmToFolder` |
+| Workflows | **VCFG - VM - Decommission VM**, **VCFG - LIB - Retire VM**, **VCFG - VM - Delete Retired VMs** |
+| Configuration element | `VCFG_Decommission_Lab` in **VCFG/VM** |
+| vCenter, test VM, VM folder | `vc01.vmw.lab`, `vcfguide-test-01`, `vcfguide-retired` |
+
+Recipe 9.1 powers off, moves and finally deletes a test VM. Use one you can lose. JavaScript samples are plain ES5.1.
+
+<ThenNow
+  then="Design guidance assumed vRealize Automation 7, vCloud Director and the Java client, and many solutions were one workflow per use case."
+  now="The same principles apply, with VCF Automation, the REST API, pipelines and schedules as the callers, and Git and packages to move content between systems." />

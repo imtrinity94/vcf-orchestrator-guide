@@ -100,6 +100,13 @@ export default defineConfig({
           ],
         },
         {
+          label: '9. Designing solutions',
+          items: [
+            { label: 'Introduction', slug: 'chapter-9' },
+            { autogenerate: { directory: 'chapter-9/recipes' } },
+          ],
+        },
+        {
           label: 'Schema element reference',
           items: [{ autogenerate: { directory: 'reference' } }],
         },
