@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.19.1 — 2026-12-01
+
+- More space between a recipe's introduction and its first section (*Getting ready*), on every recipe.
+
 ## 0.19.0 — 2026-12-01
 
 - **New recipe 8.10, *The vAPI plug-in, vSphere tags and content libraries***, run on 9.1.1: adding a vAPI endpoint, finding the right endpoint for a VM (the cause of KB 384226's misleading *unauthorized* error), creating a tag category and tag, tagging, reading and untagging a VM, and a **Deploy a VM from a content library** workflow that deploys an OVF template thin provisioned and tags the new VM. Findings: an Orchestrator keeps at most 20 vAPI metamodels, and an endpoint works without its own; a second tag in a single-cardinality category fails with *Tagging cardinality violation*; each vAPI session costs seconds, so reuse one client in loops.
