@@ -152,7 +152,13 @@ vro GET "/resources/$RES_ID" -H "Accept: text/html" -o template-from-server.html
 vro POST "/resources/$RES_ID" -F "file=@vcfguide-vm-report.html"
 ```
 
-<Verify>The 9.x REST reference lists, in the <b>Resource Service</b>, <i>List all resources</i>, <i>Get a resource</i>, <i>Update resource content</i>, <i>Update resource metadata</i>, <i>Import a resource</i>, <i>Delete a resource</i> and <i>Find resource usages</i>, but not the paths, media types, or form field names. Check steps 13 and 14 in the Swagger UI on <code>vco01</code>: the response shape of <code>GET /resources</code>, the <code>Accept</code> header that returns the content rather than the metadata, and the multipart field name for the upload.</Verify>
+Checked on 9.1.1:
+
+- `GET /vco/api/resources` answers with a top-level `link` list, one entry per resource element, each with `id`, `name`, `description` and `version` attributes and an `href`. It ignores `maxResult` and lists every resource element on the server, the library's icons included, so filter with `jq` as in step 13.
+- `GET /vco/api/resources/{id}` returned the content itself, as `application/octet-stream`, even when asked for `application/json`. So `-o` saves the file whatever `Accept` header you send.
+- The upload in step 14 is multipart, with the file in the form field `file`, as the API reference's example for *Import resource* shows. A new resource element is `POST /vco/api/resources?categoryId=<folder ID>` with the same field.
+
+<Verify>Run step 14 on 9.1.1 and confirm that <code>POST /vco/api/resources/&#123;id&#125;</code> with the field <code>file</code> replaces the content and adds a version history entry.</Verify>
 
 </Recipe>
 

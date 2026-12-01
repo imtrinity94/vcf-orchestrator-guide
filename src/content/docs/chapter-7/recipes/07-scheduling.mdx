@@ -91,7 +91,7 @@ Checked on 9.1.1: `Server` has no `getWorkflowsWithName`, so the action finds th
 
 ```bash
 . vro-env.sh
-vro GET '/tasks' | jq '.link[] | [(.attributes[] | select(.name=="name") | .value), .href]'
+vro GET '/tasks' | jq '.relations.link[] | select(.rel == "down") | [(.attributes[] | select(.name=="name") | .value), .href]'
 ```
 
 15. A pipeline that deploys a new version of the report workflow can remove the old schedule and create a new one. Delete a schedule by its ID:
@@ -101,7 +101,9 @@ TASK_ID="<ID from the href>"
 vro DELETE "/tasks/$TASK_ID"
 ```
 
-<Verify>The 9.x REST reference lists, in the <b>Task Service</b>, <i>Retrieves a list of tasks</i>, <i>Creates a new task</i>, <i>Retrieves a single task</i>, <i>Updates an existing task</i>, <i>Deletes a task</i>, an operation that updates a task's credentials (<code>PATCH</code>), and <i>Retrieves the execution history for a task</i>. Check the paths and the response shape in the Swagger UI on <code>vco01</code>, correct steps 14 and 15, and add an example body for creating a task with a recurrence.</Verify>
+Checked on 9.1.1: `GET /vco/api/tasks` answers with `relations.link`, not a top-level `link`. Each schedule is an entry with `rel` = `down`, its `href`, and the attributes `name`, `state`, `description`, `recurrenceCycle` (such as `one-time`), `recurrenceStartDate`, `workflowName` and `workflowHref`. The Task Service also has `GET /tasks/{id}/executions` for a schedule's runs, `POST /tasks` to create one, `POST /tasks/{id}` to update one, and `GET /workflows/{workflowId}/tasks` for the schedules of one workflow. A new schedule needs at least `workflow` (with its `id`), `recurrence-start-date`, and `recurrence-cycle`: `one-time`, `every-minutes`, `every-hours`, `every-days`, `every-weeks` or `every-months`.
+
+<Verify>Create a recurring schedule with <code>POST /vco/api/tasks</code> on 9.1.1 and record a body that works, including <code>recurrence-pattern</code> and the input parameters.</Verify>
 
 </Recipe>
 

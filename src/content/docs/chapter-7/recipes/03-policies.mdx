@@ -141,7 +141,18 @@ A handler can be a workflow or a script. If you give one handler both, the polic
 
 **Starting policies from a script.** The REST API has a **Policy Service**. A pipeline can start and stop policy runs as it does workflows (recipe 7.2), for example to pause a policy during a maintenance window.
 
-<Verify>Find the 9.1.1 calls in the <b>Policy Service</b> that start and stop a policy run, and note them here with an example.</Verify>
+On 9.1.1 the calls are `GET /vco/api/policies` for the list, `GET /vco/api/policies/{id}/state` for the state, and `PUT /vco/api/policies/{id}/state` to change it. The body of the `PUT` is just the new state, `started` or `stopped`, and the answer is `204`. With the `vro` helper from recipe 7.1:
+
+```bash
+. vro-env.sh
+vro PUT "/policies/$POLICY_ID/state" -H 'Content-Type: application/json' -d '"stopped"'
+# ... maintenance ...
+vro PUT "/policies/$POLICY_ID/state" -H 'Content-Type: application/json' -d '"started"'
+```
+
+`GET /vco/api/policies/{id}/syslogs` reads the policy run's log, and `GET /vco/api/policies/state/started` lists every running policy.
+
+<Verify>Run the stop and start calls on 9.1.1 against a running policy and confirm the body format: a JSON string, as above, or a plain-text word.</Verify>
 
 **Keep handlers quiet.** A policy that fires every five minutes writes a log line, and a workflow run, every five minutes, for as long as it runs. Log one line per run, not one per VM. Run logs are rotated (recipe 4.6), and one chatty policy can push everyone else's lines out early.
 

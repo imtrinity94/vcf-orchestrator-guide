@@ -76,7 +76,20 @@ vro GET /users | jq .
 
 `/about` answers anyone. It gives the version and build of the server, as in recipe 1.1. `/users` needs a login, and describes the user you logged in as, so it's a quick test of your credentials. A wrong password gives `401`.
 
-<Verify>Record the 9.1.1 response of <code>GET /vco/api/users</code> for <code>svc-vcfguide@vsphere.local</code> (in 8.x it shows the user's name and whether they're an administrator), and check that <code>--fail-with-body</code> prints the JSON error of a <code>401</code>.</Verify>
+On 9.1.1, `/users` answers with the login name, the display name, the domain, the groups and the role:
+
+```json title="GET /vco/api/users on 9.1.1"
+{
+  "admin-rights": true,
+  "role": "ADMINISTRATOR",
+  "member-groups": [],
+  "display-name": "svc-vcfguide",
+  "login-name": "svc-vcfguide",
+  "domain": ""
+}
+```
+
+<Verify>Check on 9.1.1 that <code>--fail-with-body</code> prints the JSON error of a <code>401</code>.</Verify>
 
 6. Find the workflow by name. List calls take a `conditions` query parameter, and the answer is a list of links, each carrying the object's attributes as name and value pairs:
 
