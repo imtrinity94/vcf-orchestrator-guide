@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.19.0 — 2026-12-01
+
+- **New recipe 8.10, *The vAPI plug-in, vSphere tags and content libraries***, run on 9.1.1: adding a vAPI endpoint, finding the right endpoint for a VM (the cause of KB 384226's misleading *unauthorized* error), creating a tag category and tag, tagging, reading and untagging a VM, and a **Deploy a VM from a content library** workflow that deploys an OVF template thin provisioned and tags the new VM. Findings: an Orchestrator keeps at most 20 vAPI metamodels, and an endpoint works without its own; a second tag in a single-cardinality category fails with *Tagging cardinality violation*; each vAPI session costs seconds, so reuse one client in loops.
+- Recipes 8.2 and 7.4 now point to 8.10 for content libraries and vSphere tags.
+
 ## 0.18.0 — 2026-12-01
 
 - **New recipe 8.9, *VM devices, cluster HA and port groups*** (from the Langenhan *Cookbook*), run on 9.1.1 with an empty test VM: **Add CD-ROM**, a `describeVmDevices` report, `removeCdroms`, moving a network adapter with **Connect virtual machine NIC number to distributed virtual port group**, reading a cluster's HA settings, and adding, editing and removing one VM's restart priority override without touching the others. Finding: `instanceof VcVirtualEthernetCard` is false for a vmxnet3 adapter.

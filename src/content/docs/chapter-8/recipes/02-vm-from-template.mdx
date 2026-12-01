@@ -199,7 +199,7 @@ Checked on 9.1.1 against the lab vCenter, with the script of step 7 and no custo
 
 **Templates in a content library.** VCF 9 environments often keep VM templates in a content library rather than as templates in a VM folder. `cloneVM_Task` and `listTemplates` only see templates in the inventory. To deploy from a content library item, call the vSphere Automation REST API through the REST plug-in (recipe 5.2): the `vcenter/vm-template/library-items` deploy operation takes the item's ID and a placement and returns the new VM's ID.
 
-On 9.1.1 the vSphere plug-in has no workflows or scripting classes for deploying from a content library: `VC:ContentLibrary` is an unknown type, and the API reference has only `VcVirtualMachineContentLibraryItemInfo`, which describes where a VM came from. Deploy from a content library through the vSphere Automation API instead, with the **vAPI** plug-in in the inventory or a REST host for vCenter (recipe 5.2).
+On 9.1.1 the vSphere plug-in has no workflows or scripting classes for deploying from a content library: `VC:ContentLibrary` is an unknown type, and the API reference has only `VcVirtualMachineContentLibraryItemInfo`, which describes where a VM came from. Deploy from a content library through the vSphere Automation API instead, with the **vAPI** plug-in (recipe 8.10).
 
 <Verify>Test the vSphere Automation deploy call for a content library item (<code>POST /api/vcenter/vm-template/library-items/&#123;id&#125;?action=deploy</code>) from a REST host on 9.1.1 and record the request body.</Verify>
 

@@ -19,6 +19,7 @@ import ComingSoon from '../../../components/ComingSoon.astro';
   { title: 'Calling VCF Automation from a workflow', href: 'recipes/07-calling-vcf-automation/' },
   { title: 'Custom resources backed by workflows', href: 'recipes/08-custom-resources/' },
   { title: 'VM devices, cluster HA and port groups', href: 'recipes/09-devices-ha-networks/' },
+  { title: 'The vAPI plug-in, vSphere tags and content libraries', href: 'recipes/10-vapi/' },
 ]} />
 
 The first seven chapters built up the tools: the appliance, the canvas, scripting, plug-ins, packages, the API, and the server-side helpers. This chapter uses them for the job most people bring Orchestrator in for, which is automating the private cloud that VCF gives you.
@@ -27,7 +28,7 @@ Recipe 8.1 is the base for the rest. It looks at the vSphere plug-in from the in
 
 Recipe 8.4 turns to NSX. Orchestrator 9.x doesn't install an NSX plug-in, so it uses the NSX Policy API through the HTTP-REST plug-in to create a segment, wait until NSX has built it, tag a VM, and make a group whose members follow the tag. Recipes 8.5 and 8.6 connect Orchestrator to VCF Automation in its two directions. In 8.5, VCF Automation calls Orchestrator in the middle of a deployment, through extensibility subscriptions that name each VM and tag it in NSX. In 8.6, a workflow becomes an item in the VCF Automation catalog, with a custom form, ordered by users like any cloud template. Recipe 8.7 turns it around once more: a workflow calls the VCF Automation API through the plug-in that comes with the embedded Orchestrator, with the rights of the person running it.
 
-Recipe 8.8 turns an Orchestrator object into a VCF Automation resource that users deploy and delete: a custom resource with a create and a destroy workflow. Recipe 8.9 goes back to vCenter for everyday changes: a VM's CD/DVD drive and network adapter, and a cluster's vSphere HA settings. Still to come is the Orchestrator plug-in for the vSphere Client.
+Recipe 8.8 turns an Orchestrator object into a VCF Automation resource that users deploy and delete: a custom resource with a create and a destroy workflow. Recipe 8.9 goes back to vCenter for everyday changes: a VM's CD/DVD drive and network adapter, and a cluster's vSphere HA settings. Recipe 8.10 adds the vAPI plug-in, for the two things the vSphere plug-in can't do: vSphere tags and deploying from a content library. Still to come is the Orchestrator plug-in for the vSphere Client.
 
 <ComingSoon topics={["The Orchestrator plug-in for the vSphere Client"]} />
 
@@ -36,7 +37,7 @@ Recipe 8.8 turns an Orchestrator object into a VCF Automation resource that user
 | Object | Name |
 |---|---|
 | Workflow folder | **VCF Orchestrator Guide/Chapter 8** |
-| Action module | `com.vcfguide.chapter8`, with `vcfaGet`, `describeVcenters`, `findVmByName`, `waitForTask`, `snapshotVm`, `listTemplates`, `cloneFromTemplate`, `waitForGuestIp`, `isAutoApproved`, `nsxCall`, `nsxWaitForRealization`, `nsxCreateSegment`, `nsxTagVm`, `nsxEnsureTagGroup`, `checkVmName`, `describeVmDevices`, `removeCdroms`, `getClusterHaSettings` and `setVmHaRestartPriority` |
+| Action module | `com.vcfguide.chapter8`, with `vcfaGet`, `describeVcenters`, `findVmByName`, `waitForTask`, `snapshotVm`, `listTemplates`, `cloneFromTemplate`, `waitForGuestIp`, `isAutoApproved`, `nsxCall`, `nsxWaitForRealization`, `nsxCreateSegment`, `nsxTagVm`, `nsxEnsureTagGroup`, `checkVmName`, `describeVmDevices`, `removeCdroms`, `getClusterHaSettings`, `setVmHaRestartPriority`, `getVapiEndpoint`, `ensureVmTag`, `tagVm`, `getVmTags`, `untagVm` and `deployFromLibrary` |
 | Workflows | **Snapshot a VM** (recipe 8.1), **Provision a VM from a template** (recipe 8.2), **Request a VM** (recipe 8.3), **Create an NSX segment** (recipe 8.4), **Name a catalog VM** and **Tag a new VM in NSX** (recipe 8.5), **Order a VM** (recipe 8.6) |
 | vCenter | `vc01.vmw.lab`, registered in recipe 1.9 |
 | Test VM, for snapshots | `vcfguide-test-01` |

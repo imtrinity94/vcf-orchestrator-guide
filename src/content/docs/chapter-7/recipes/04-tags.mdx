@@ -134,7 +134,7 @@ The 9.1.1 library has no ready-made tagging workflows (no **Tag object** or **Un
 
 <Recipe type="more">
 
-**Tags or vSphere tags?** If the label needs to be seen in the vSphere Client, used by a storage policy, or read by another tool, it must be a vSphere tag, set in vCenter through the vAPI plug-in. Use Orchestrator tags for labels that only Orchestrator content needs. Chapter 8's recipes on vCenter workflows cover vSphere tags.
+**Tags or vSphere tags?** If the label needs to be seen in the vSphere Client, used by a storage policy, or read by another tool, it must be a vSphere tag, set in vCenter through the vAPI plug-in. Use Orchestrator tags for labels that only Orchestrator content needs. Recipe 8.10 sets vSphere tags with the vAPI plug-in.
 
 **Removing tags.** `Server.untag(object, tagNames)` and `Server.untagGlobally(object, tagNames)` take tags off an object. The second argument is an **array** of tag names, even for one tag: `Server.untag(vm, ["vcfguide-owner"])`. On 9.1.1, passing a plain string fails with *Unable to untag … java.lang.String cannot be cast to … Object[]*. Remove the tags a workflow set when it removes the object, for example in the same workflow that deletes a VM, so that queries don't return stale IDs.
 
