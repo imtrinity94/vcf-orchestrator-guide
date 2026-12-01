@@ -35,7 +35,7 @@ The first boot builds the appliance's certificates and internal cluster on the n
 
 <Recipe type="how">
 
-The screenshots in this recipe come from a real deployment of the 9.0.2 appliance (`O11N_VA-9.0.2.0.25099234.ova`) in the author's lab <New since="2026-12-01" />. The 9.1 appliance asks for the same values. Where the lab names differ from the book's (`orchestrator1` and `orchestrator2` instead of `vco01`), read them as `vco01`.
+The screenshots in this recipe come from a real deployment of the 9.0.2 appliance (`O11N_VA-9.0.2.0.25099234.ova`) in the author's lab <New since="2026-12-01" />. The 9.1 appliance asks for the same values.
 
 1. Log in to the vSphere Client as an administrator.
 2. Right-click a data center, cluster, resource pool, or host and select **Deploy OVF Template**.
@@ -63,13 +63,13 @@ The screenshots in this recipe come from a real deployment of the 9.0.2 applianc
 
 <Figure n="1.5" added="2026-12-01" caption="Ready to complete, with every property from Customize template."
   src="screenshots/ch01/fig-1-5.png"
-  alt="Deploy OVF Template wizard, step 9 Ready to complete. Download size 3.4 GB, size on disk 186.0 GB, one network with static manual IPv4 allocation. Properties: Hostname orchestrator1.vmw.lab, Kubernetes internal cluster CIDR 10.244.0.0/22, Kubernetes internal service CIDR 10.244.4.0/22, NTP Servers, FIPS mode disabled, CEIP off, Default Gateway, Domain Name vmw.lab, Domain Search Path vmw.lab, Domain Name Servers, Network 1 IP Address and Netmask." />
+  alt="Deploy OVF Template wizard, step 9 Ready to complete. Download size 3.4 GB, size on disk 186.0 GB, one network with static manual IPv4 allocation. Properties: Hostname vco01.vmw.lab, Kubernetes internal cluster CIDR 10.244.0.0/22, Kubernetes internal service CIDR 10.244.4.0/22, NTP Servers, FIPS mode disabled, CEIP off, Default Gateway, Domain Name vmw.lab, Domain Search Path vmw.lab, Domain Name Servers, Network 1 IP Address and Netmask." />
 
 13. Power on the virtual machine once the deployment task completes. The first boot sets up the internal Kubernetes cluster and starts the Orchestrator pods. Give it 10 to 20 minutes. The VM's **Summary** shows VMware Tools running and the FQDN as its DNS name once Photon OS is up, well before Orchestrator itself is ready.
 
 <Figure n="1.6" added="2026-12-01" caption="The appliance powered on, with its FQDN and address reported by VMware Tools."
   src="screenshots/ch01/fig-1-6.png"
-  alt="vSphere Client, Summary of the appliance VM orchestrator2: Powered On, Guest OS VMware Photon OS (64-bit), VMware Tools running, DNS Name orchestrator2.vmw.lab, one IP address, and the console thumbnail showing boot messages." />
+  alt="vSphere Client, Summary of the appliance VM vco01: Powered On, Guest OS VMware Photon OS (64-bit), VMware Tools running, DNS Name vco01.vmw.lab, one IP address, and the console thumbnail showing boot messages." />
 
 14. Open the VM console, or SSH in as `root`, and confirm both records, the A record and the PTR record:
 

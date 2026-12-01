@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.10.1 — 2026-12-01
+
+- Figures are never stretched beyond their own size, so small screenshots stay sharp (they're centred instead of filling the column).
+- Chapter 1 screenshots now use the book's names: the lab's `orchestrator1` and `orchestrator2` read `vco01` (and `vco02` for the second appliance in the VM list) in figures 1.5, 1.6, 1.10, 1.14 and 1.15. The terminal text in figure 1.10 was rebuilt from the screenshot's own glyphs.
+
 ## 0.10.0 — 2026-12-01
 
 - Recipes 1.2 and 2.4: a highlighted caution note that an **A record** and a **PTR record** for every new appliance are mandatory, and why.
