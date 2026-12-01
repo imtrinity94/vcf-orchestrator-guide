@@ -248,7 +248,7 @@ A plug-in object is passed by reference: its type, and the ID the plug-in gives 
 
 **Cancel a run.** `DELETE /vco/api/workflows/{workflowId}/executions/{executionId}/state` cancels a running workflow, as **Cancel** does in the client. Use it when the script's own timeout runs out, so a stuck run doesn't hold resources for hours.
 
-<Verify>Confirm the cancel call on 9.1.1, and whether <code>DELETE …/executions/&#123;id&#125;</code> (without <code>/state</code>) deletes the run's record instead.</Verify>
+On 9.1.1, `DELETE …/executions/{id}/state` answers `204` straight away, but the run only reaches `canceled` a moment later: a state call right after the cancel still said `running`. Poll until it says `canceled`. Without `/state`, `DELETE …/executions/{id}` is the run's `remove` link, which deletes the run's record, not the run.
 
 **Start by name in a pipeline.** A workflow's ID never changes, even when it moves between folders or servers by package or Git (recipe 6.4). Its name can. Pipelines should keep the ID. A script that people run by hand can look the ID up by name first (recipe 7.1, step 6), but should stop if it finds more than one match.
 
