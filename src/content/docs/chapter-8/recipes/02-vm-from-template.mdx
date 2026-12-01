@@ -32,7 +32,7 @@ In this recipe you clone `tpl-linux-01` twice. First with a library workflow, to
 3. Click **Run**. The vSphere Client shows a *Clone virtual machine* task. When the run completes, `vcfguide-clone-01` is in the `vcfguide` folder, with the template's name inside the guest, because nothing was customized.
 4. Delete `vcfguide-clone-01` in the vSphere Client, or with the library workflow **Delete virtual machine**.
 
-<Verify>On 9.1.1, record the folder path and the input labels of <b>Clone virtual machine, no customization</b> (in particular whether it asks for a host, a resource pool, or both), and the exact name of <b>Delete virtual machine</b>.</Verify>
+On 9.1.1, **Clone virtual machine, no customization** is in **Library** > **vCenter** > **Virtual Machine management** > **Clone**, with **Clone virtual machine from properties** beside it. It asks for the VM or template, the VM folder, the name, whether to power on and whether to mark the copy as a template, and then for a datastore, a host and a resource pool, each optional, and thin provisioning. It returns `newVM`. **Delete virtual machine** is in the **Basic** folder of the same tree.
 
 **Offer only templates in the form**
 
@@ -157,7 +157,15 @@ System.log("Clone finished: " + vm.name);
 <Figure n="8.5" caption="A finished provisioning run."
   capture="Completed run of <b>Provision a VM from a template</b>, <b>Variables</b> tab: <code>vm</code> = <code>vcfguide-web-01</code>, <code>ipAddress</code> = a lab address; <b>Logs</b> tab with <i>Cloning tpl-linux-01 to vcfguide-web-01 (1 vCPU, 2048 MB, spec vcfguide-linux)</i>, <i>Clone finished</i>, <i>has the IP address</i>. Behind it, vSphere Client <b>Monitor > Events</b> of the new VM with <i>Started customization</i> and <i>Customization succeeded</i>." />
 
-<Verify>Run steps 5 to 13 on 9.1.1 against <code>vc01.vmw.lab</code>. Confirm in the API Explorer that <code>VC:SdkConnection</code> has <code>customizationSpecManager</code>, that the manager has <code>doesCustomizationSpecExist</code> and <code>getCustomizationSpec</code>, that <code>VcVirtualMachineRelocateSpec</code>, <code>VcVirtualMachineConfigSpec</code> and <code>VcVirtualMachineCloneSpec</code> take the properties used, that <code>waitForTask</code> returns the new <code>VC:VirtualMachine</code> for <code>cloneVM_Task</code>, and that <code>vm.guest.ipAddress</code> is filled once VMware Tools runs. Record the event names the vSphere 9 Client shows for guest customization.</Verify>
+Checked on 9.1.1 against the lab vCenter, with the script of step 7 and no customization specification:
+
+- `VC:SdkConnection` has `customizationSpecManager`, and the manager has `doesCustomizationSpecExist` and `getCustomizationSpec`.
+- `VcVirtualMachineRelocateSpec`, `VcVirtualMachineConfigSpec` and `VcVirtualMachineCloneSpec` took every property used. The clone of a 1 vCPU template came up with 2 vCPU and 2048 MB, powered on, and VMware Tools started.
+- `task.info.result` of `cloneVM_Task` is the new `VC:VirtualMachine`, so `waitForTask` returns it.
+- Cloning a small Linux template on vSAN took several minutes. Allow for that in `timeoutSeconds`.
+- For the first minutes, `vm.guest.ipAddress` held only an IPv6 link-local address (`fe80:…`), which is why `waitForIp` skips those. On a network without DHCP, a clone without a customization specification never gets a usable address, and `waitForIp` times out as it should.
+
+<Verify>Run the clone with a Linux customization specification on a network with an IP pool or DHCP, and record the event names the vSphere 9 Client shows for guest customization.</Verify>
 
 </Recipe>
 
@@ -191,7 +199,9 @@ System.log("Clone finished: " + vm.name);
 
 **Templates in a content library.** VCF 9 environments often keep VM templates in a content library rather than as templates in a VM folder. `cloneVM_Task` and `listTemplates` only see templates in the inventory. To deploy from a content library item, call the vSphere Automation REST API through the REST plug-in (recipe 5.2): the `vcenter/vm-template/library-items` deploy operation takes the item's ID and a placement and returns the new VM's ID.
 
-<Verify>Check whether the vSphere plug-in on 9.1.1 has library workflows or scripting objects for deploying from a content library (search the library for <code>content library</code> and the API Explorer for <code>ContentLibrary</code>). If not, test the vSphere Automation REST deploy call from a REST host for <code>vc01.vmw.lab</code> and record the request body.</Verify>
+On 9.1.1 the vSphere plug-in has no workflows or scripting classes for deploying from a content library: `VC:ContentLibrary` is an unknown type, and the API reference has only `VcVirtualMachineContentLibraryItemInfo`, which describes where a VM came from. Deploy from a content library through the vSphere Automation API instead, with the **vAPI** plug-in in the inventory or a REST host for vCenter (recipe 5.2).
+
+<Verify>Test the vSphere Automation deploy call for a content library item (<code>POST /api/vcenter/vm-template/library-items/&#123;id&#125;?action=deploy</code>) from a REST host on 9.1.1 and record the request body.</Verify>
 
 **Linked clones.** For many short-lived VMs, a linked clone shares the template's disks and is created in seconds. The library has a **Linked Clone** folder with ready workflows. In your own spec, it's two more lines: set `spec.snapshot` to a snapshot of the source VM, and `relocate.diskMoveType` to `"createNewChildDiskBacking"`. The source must be a VM with a snapshot, not a template.
 
