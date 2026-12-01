@@ -4,6 +4,7 @@ description: Recipe 7.5 — stop runs that work at the same time from overwritin
 sidebar:
   label: 7.5 Locks
   order: 5
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -128,7 +129,7 @@ Run it. One entry names the lock `vcfguide-ch7-state` and the ID of the **Hold t
 <Figure n="7.15" caption="A lock left behind by a run that didn't release it."
   capture="Run of the action <b>listLocks</b>, <b>Logs</b> tab: one entry naming <code>vcfguide-ch7-state</code> and the token ID of the <b>Hold the lock</b> run as owner; behind it, the failed run of <b>Count a run</b> with <i>Gave up waiting for lock vcfguide-ch7-state after 60 seconds</i>." />
 
-<Verify>Confirm on 9.1.1 what <code>LockingSystem.retrieveAll()</code> returns and how each entry shows the lock ID and owner, and whether the library has standard workflows for locks, for example <b>Display all locks</b> and <b>Release all locks</b> in a <b>Locking</b> folder. If it does, mention them in steps 12 and 13. Also record whether a lock is freed when the run that holds it is cancelled from <b>Activity</b> > <b>Workflow Runs</b>.</Verify>
+On 9.1.1, `LockingSystem.retrieveAll()` returns an array of strings, one per lock, each the lock ID and the owner joined by a comma, such as `vcfguide-runcount,Count runs`. The library folder **Locking** has **Display all locks** and **Release all locks**, plus two test workflows, **Locking test** and **Locking test (x5)**, that take locks so you can see them listed.
 
 </Recipe>
 

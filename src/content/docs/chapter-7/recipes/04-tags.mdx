@@ -4,6 +4,7 @@ description: Recipe 7.4 — label your own content so you can find it, and tag p
 sidebar:
   label: 7.4 Tags
   order: 4
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -69,7 +70,7 @@ return result;
 
 8. Run `tagVm` on one VM in `vc01.vmw.lab` with `tagName` = `vcfguide-owner` and `tagValue` = `platform-team`. Then run `findVmsByTag` with `tagName` = `vcfguide-owner`. It returns that one VM.
 
-<Verify>Confirm the scripting signatures on 9.1.1 in the API Explorer: <code>Server.tag(object, tag, value)</code> for a private tag, <code>Server.tagGlobally(object, tag, value)</code> for a global one, <code>Server.queryByTags(tags, type)</code> with an array of objects that have a <code>tag</code> key (and optionally a <code>value</code> key), and what <code>queryByTags</code> returns: an array, or an object keyed by ID. A community example from vRO 7 queried global tags with a leading colon, as in <code>":vcfguide-owner"</code>; check whether 9.1.1 still needs it. Adjust steps 6 and 7 to match.</Verify>
+Checked on 9.1.1: `Server.tag(object, tag, value)` sets a private tag, and `Server.queryByTags` takes an array of objects with a `tag` key, with or without a `value` key, and returns an array of objects. A **global** tag set with `Server.tagGlobally(object, tag, value)` is only found when the name in the query starts with a colon: `[{ tag: ":vcfguide-owner" }]`. Without the colon, the same query returns nothing. Global tags can only be set by administrators.
 
 **Make a tag everyone can see**
 
@@ -80,12 +81,12 @@ Server.tagGlobally(vm, tagName, tagValue);
 ```
 
 10. Run `tagVmGlobally` as an administrator on two VMs, with `tagName` = `vcfguide-backup` and `tagValue` = `daily`.
-11. Log in as a different user, one who isn't the administrator from step 8 but can run actions, and run `findVmsByTag` with `tagName` = `vcfguide-backup`. It returns both VMs. Run it with `vcfguide-owner`. It returns nothing, because that tag was private to the administrator who set it.
+11. Log in as a different user, one who isn't the administrator from step 8 but can run actions, and run `findVmsByTag` with `tagName` = `:vcfguide-backup`, with the colon that marks a global tag. It returns both VMs. Without the colon it returns nothing. Run it with `vcfguide-owner`. It returns nothing either, because that tag was private to the administrator who set it.
 
 <Verify>Pick the second user for step 11 in the lab. <code>svc-vcfguide@vsphere.local</code> is in <code>OrchestratorAdmins</code>, which works for the test as long as it isn't the account that ran step 8. Confirm that a private tag set by one administrator is really invisible to another administrator on 9.1.1.</Verify>
 
 <Figure n="7.12" caption="A global tag query run by a different user."
-  capture="Run of the action <b>findVmsByTag</b> as <code>svc-vcfguide@vsphere.local</code>: input <code>tagName</code> = <code>vcfguide-backup</code>, <b>Logs</b> tab with <i>2 VMs carry the tag vcfguide-backup</i>, and the returned array showing two VM names from <code>vc01.vmw.lab</code>." />
+  capture="Run of the action <b>findVmsByTag</b> as <code>svc-vcfguide@vsphere.local</code>: input <code>tagName</code> = <code>:vcfguide-backup</code>, <b>Logs</b> tab with <i>2 VMs carry the tag vcfguide-backup</i>, and the returned array showing two VM names from <code>vc01.vmw.lab</code>." />
 
 **Read tags from outside**
 
@@ -93,10 +94,10 @@ Server.tagGlobally(vm, tagName, tagValue);
 
 ```bash
 . vro-env.sh
-vro GET '/tags/global/VC:VirtualMachine' | jq .
+vro GET '/tags/all/VC:VirtualMachine' | jq .
 ```
 
-<Verify>The <b>Tagging Service</b> in the 9.x REST API reference lists the operations <i>List global tags by type</i>, <i>List global and self tags</i>, <i>List tags by owner</i> and <i>Untag objects by tag name and owner</i>, but the reference pages don't show the paths. Find the real path of <i>List global tags by type</i> in the Swagger UI at <code>/vco/api/docs</code> on <code>vco01</code> (recipe 7.1), correct step 12, and record what the response looks like.</Verify>
+On 9.1.1, *List global tags by type* is `GET /vco/api/tags/all/{type}`. The answer is a `link` list with one entry per tag. Each entry has `name` and `owner` attributes (global tags have the owner `__GLOBAL__`), and an `href` such as `…/tags/__GLOBAL__/vcfguide-backup/` that lists the tagged objects. `GET /tags/{owner}/{tagName}` reads that list directly, and `DELETE /tags/{owner}` removes a tag from objects.
 
 </Recipe>
 
@@ -127,7 +128,7 @@ The tags you set with `Server.tag` and `Server.tagGlobally` live elsewhere: in a
   then="Tag objects in the Java client, or with the standard workflows in the library's <b>Tagging</b> folder, and search with the client's tag search."
   now="Type workflow tags into the <b>Tags</b> field of the browser client and filter the library on them. Tag plug-in objects from scripts, or through the REST API's <b>Tagging Service</b>." />
 
-<Verify>Check whether the 9.1.1 library still has standard tagging workflows, such as <b>Tag object</b>, <b>Untag object</b> and <b>Find objects by tag</b>, and in which folder. If it does, mention them in step 5 as the no-code way to set a tag.</Verify>
+The 9.1.1 library has no ready-made tagging workflows (no **Tag object** or **Untag object**), so tags are set from scripts, as in step 6, or on the **General** tab.
 
 </Recipe>
 
@@ -135,9 +136,8 @@ The tags you set with `Server.tag` and `Server.tagGlobally` live elsewhere: in a
 
 **Tags or vSphere tags?** If the label needs to be seen in the vSphere Client, used by a storage policy, or read by another tool, it must be a vSphere tag, set in vCenter through the vAPI plug-in. Use Orchestrator tags for labels that only Orchestrator content needs. Chapter 8's recipes on vCenter workflows cover vSphere tags.
 
-**Removing tags.** `Server.untag(object, tagName)` and `Server.untagGlobally(object, tagName)` take a tag off an object. Remove the tags a workflow set when it removes the object, for example in the same workflow that deletes a VM, so that queries don't return stale IDs.
+**Removing tags.** `Server.untag(object, tagNames)` and `Server.untagGlobally(object, tagNames)` take tags off an object. The second argument is an **array** of tag names, even for one tag: `Server.untag(vm, ["vcfguide-owner"])`. On 9.1.1, passing a plain string fails with *Unable to untag … java.lang.String cannot be cast to … Object[]*. Remove the tags a workflow set when it removes the object, for example in the same workflow that deletes a VM, so that queries don't return stale IDs.
 
-<Verify>Confirm the names and parameters of <code>Server.untag</code> and <code>Server.untagGlobally</code> in the 9.1.1 API Explorer.</Verify>
 
 **Tags as a work list.** A scheduled workflow (recipe 7.7) can run `findVmsByTag("vcfguide-backup")` each night and act on whatever it returns. Adding a VM to the job means tagging it, not editing the workflow.
 
