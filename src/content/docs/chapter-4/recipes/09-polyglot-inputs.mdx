@@ -15,8 +15,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Recipes 4.3 to 4.5 each build a useful action in one runtime. This recipe puts the three runtimes side by side and looks at the part people get wrong most often: **reading the inputs**. What does an `Array/string` input look like in Python? What happens if an input was left empty? Why does `"$inputs.myUrl"` print nonsense in PowerShell? <New since="2026-12-01" />
 
-The samples start from Tony Georgiev's *vro-polyglot-scripts*, a set of starter scripts written for vRO 8.1 and shared under the MIT licence (© 2020 Tony Georgiev). They're adapted here for Orchestrator 9.x and checked on 9.1.1; his AWS samples are left out.
-
 <Recipe type="ready">
 
 - Orchestrator 9.x with the Python, Node.js and PowerShell runtimes. On 9.1.1 they're `python:3.14`, `node:24` and `powershell:7.6` (recipe 4.3 shows how to list them).
