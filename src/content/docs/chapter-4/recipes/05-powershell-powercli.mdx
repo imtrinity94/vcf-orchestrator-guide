@@ -4,6 +4,7 @@ description: Recipe 4.5 — write an action in PowerShell, connect to vCenter fr
 sidebar:
   label: 4.5 PowerShell and PowerCLI actions
   order: 5
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -53,9 +54,9 @@ function Handler($context, $inputs) {
     $span.TotalHours
 ```
 
-6. Run it again. The run fails, or returns something other than the text: the action now returns two values, the number of hours and the text, as an array. Delete the line again. Whenever a command writes something you don't want, send it to `Out-Null`, or use `Write-Host` to log it.
+6. Run it again. It doesn't fail, but the result is wrong: the action now returns two values, the number of hours and the text. On 9.1.1, a run from the editor shows an empty result, and a JavaScript caller gets an array, `[76, "3 days, 4 hours, 0 minutes"]`, even though the return type says `string`. Nothing warns you. Delete the line again. Whenever a command writes something you don't want, send it to `Out-Null`, or use `Write-Host` to log it.
 
-<Verify>On 9.1.1, record exactly what step 6 does with a <code>string</code> return type: whether the run fails with a type error, or returns only the first or last value. Also confirm the runtime label <b>PowerShell 7.6</b> and the sample code the editor fills in.</Verify>
+<Verify>Checked on 9.1.1: the runtime label <b>PowerShell 7.6</b> and the results of steps 4 and 6. Still to check: the sample code the editor fills in for a new PowerShell action.</Verify>
 
 **A PowerCLI action that connects to vCenter**
 

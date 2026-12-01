@@ -1,0 +1,135 @@
+---
+title: Custom resources backed by workflows
+description: Recipe 8.8 — turn an Orchestrator object into a VCF Automation resource that users deploy, see in their deployments, and delete, with a create workflow, a destroy workflow, and a custom resource type.
+sidebar:
+  label: 8.8 Custom resources
+  order: 8
+added: 2026-12-01
+---
+import Recipe from '../../../../components/Recipe.astro';
+import Figure from '../../../../components/Figure.astro';
+import ThenNow from '../../../../components/ThenNow.astro';
+import Verify from '../../../../components/Verify.astro';
+
+A catalog item that runs a workflow (recipe 8.6) leaves nothing behind in VCF Automation: the workflow runs, and that's it. Often you want more. A user orders a VM folder, a DNS record or a load balancer pool, and expects to see it in their deployment afterwards, with its current properties, and to delete it when they're done. That's what a **custom resource** is: a resource type in VCF Automation whose life is run by Orchestrator workflows. One workflow creates the object, one destroys it, and the object in between is an Orchestrator object that VCF Automation keeps track of.
+
+This recipe uses a VM folder in vCenter, because the vSphere plug-in already has a type for it, `VC:VmFolder`, and creating and deleting one is quick and harmless.
+
+<Recipe type="ready">
+
+- The embedded Orchestrator of a VM Apps organization, as in the rest of this chapter, and a project you can deploy in.
+- The folder **VCF Orchestrator Guide/Chapter 8** in the Orchestrator library.
+- Rights to create custom resources in VCF Automation (an organization administrator).
+
+</Recipe>
+
+<Recipe type="how">
+
+**Write the create and destroy workflows**
+
+1. Create the workflow **Create a VM folder** in **VCF Orchestrator Guide/Chapter 8**. Give it one input, `folderName` (`string`), and one output, `folder` (`VC:VmFolder`). Add one scriptable task, **Create the folder**:
+
+```javascript title="Create a VM folder / Create the folder"
+if (!folderName) {
+    throw "Create a VM folder: folderName is required";
+}
+var datacenters = VcPlugin.getAllDatacenters(null, null);
+if (!datacenters || datacenters.length === 0) {
+    throw "Create a VM folder: no datacenter found";
+}
+var parent = datacenters[0].vmFolder;
+folder = parent.createFolder(folderName);
+System.log("Created VM folder " + folder.name + " in " + datacenters[0].name);
+```
+
+2. Create the workflow **Delete a VM folder** in the same folder, with one input, `folder` (`VC:VmFolder`), and no outputs. Add one scriptable task, **Delete the folder**:
+
+```javascript title="Delete a VM folder / Delete the folder"
+if (!folder) {
+    throw "Delete a VM folder: folder is required";
+}
+if (folder.childEntity && folder.childEntity.length > 0) {
+    throw "Delete a VM folder: " + folder.name + " isn't empty, so it was left alone";
+}
+var name = folder.name;
+var task = folder.destroy_Task();
+System.getModule("com.vmware.library.vc.basic").vim3WaitTaskEnd(task, false, 2);
+System.log("Deleted VM folder " + name);
+```
+
+3. Test both in Orchestrator before VCF Automation sees them. Run **Create a VM folder** with `folderName` = `vcfguide-test-folder`. The output `folder` is a VM folder in vCenter. Run **Delete a VM folder** with that folder as input; the log says `Deleted VM folder vcfguide-test-folder`, and the folder is gone from vCenter.
+
+**Define the custom resource type**
+
+4. In VCF Automation, go to **Design** > **Custom Resources** and click **New Custom Resource**.
+5. Fill in the form:
+
+| Field | Value |
+|---|---|
+| **Name** | `VCF Orchestrator Guide - VM folder` |
+| **Resource type** | `Custom.vcfguide.vmFolder` |
+| **Activate** | on, so the type appears in the cloud template palette |
+| **Scope** | your project, or shared across projects |
+| **Lifecycle actions: Create** | the workflow **Create a VM folder** |
+| **External type** | `VC:VmFolder`, offered once you pick the create workflow |
+| **Lifecycle actions: Destroy** | the workflow **Delete a VM folder** |
+
+6. Click **Create**. The inputs of the create workflow, here `folderName`, become the properties of the new resource type.
+
+**Deploy it**
+
+7. Create a cloud template in your project and use the new type, either from the palette or in YAML:
+
+```yaml title="Cloud template with a custom resource"
+formatVersion: 1
+inputs:
+  folderName:
+    type: string
+    title: Folder name
+resources:
+  folder:
+    type: Custom.vcfguide.vmFolder
+    properties:
+      folderName: ${input.folderName}
+```
+
+8. Deploy it with a folder name of your choice. VCF Automation runs **Create a VM folder** and keeps the returned folder as the resource. Open the deployment: the resource shows the properties of the `VC:VmFolder` object.
+9. Delete the deployment. VCF Automation runs **Delete a VM folder** with the stored folder, and the folder disappears from vCenter.
+
+<Verify>Run steps 4–9 on 9.1.1 and record the menu path, the labels of the custom resource form, the properties the deployment shows for a <code>VC:VmFolder</code>, and the run that the deletion starts in Orchestrator. Steps 1–3 were run in the lab on 9.1.1.</Verify>
+
+</Recipe>
+
+<Recipe type="works">
+
+VCF Automation stores the object that the create workflow returns, by its Orchestrator type and ID. That's why the rules are strict:
+
+- The create workflow must have an output of an Orchestrator plug-in type, and that type must match the **External type** of the custom resource. A workflow that returns a `string` or `Properties` can't back a custom resource.
+- The destroy workflow must take that same type as its input. VCF Automation passes it the stored object when the deployment, or just the resource, is deleted.
+- Each external type can back only one custom resource per project, or one shared across all projects. You can't have two create workflows that both return `VC:VmFolder` for the same project. If you need that, make the type shared once, or define it per project.
+- The inputs of the create workflow become the properties of the resource type, so keep them plain: `string`, `number` and `boolean` inputs map cleanly to cloud template properties.
+
+<ThenNow
+  then="vRealize Automation 7 called these XaaS blueprints. They could run any workflow, with or without a custom resource, and the provisioning and disposal options decided what happened to the resource."
+  now="A custom resource always has a create and a destroy workflow, and a workflow that doesn't return a plug-in object can't be a component of a cloud template. To run a workflow without a resource, publish it as a catalog item (recipe 8.6) or start it from an extensibility subscription (recipe 8.5)." />
+
+</Recipe>
+
+<Recipe type="more">
+
+**Day-2 actions on the custom resource.** On the custom resource type, **Additional actions** adds workflows that run on an existing resource: rename the folder, set its permissions, add a tag. Each one takes the external type, here `VC:VmFolder`, as an input. Its availability can depend on the resource's properties, for example only when it's in a certain state.
+
+**No plug-in type for your object?** Many things you want to offer, such as a DNS record or a ticket, have no Orchestrator plug-in type. The **Dynamic Types** plug-in lets you define one, with a namespace and an object type such as `Websites.Site`, backed by your own workflows or a REST API. Broadcom's *Extensibility Migration Guide* walks through a website example. Its create workflow takes string inputs and returns the dynamic type object; its delete workflow takes that object.
+
+**Resources you didn't create with a custom resource.** For VMs and other native resources, a *resource mapping* is an action that turns the resource's properties into an Orchestrator object, for example the library action `findVcVMByVcAndVMUuid`, which finds the `VC:VirtualMachine` from the `vcUuid` and `uuid` of a vSphere machine. With it, day-2 actions on native resources can run workflows that take a `VC:VirtualMachine`.
+
+</Recipe>
+
+<Recipe type="see">
+
+- [8.5 Extensibility subscriptions](../05-extensibility-subscriptions/)
+- [8.6 Workflows as catalog items](../06-workflows-as-catalog-items/)
+- [8.7 Calling VCF Automation from a workflow](../07-calling-vcf-automation/)
+- Broadcom: *VMware Aria Automation 8.18*, Extensibility Migration Guide, "Using Custom Resources" and "Using Dynamic Types with Custom Resources"
+
+</Recipe>

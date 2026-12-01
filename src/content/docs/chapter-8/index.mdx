@@ -17,6 +17,7 @@ import ComingSoon from '../../../components/ComingSoon.astro';
   { title: 'Extensibility subscriptions in VCF Automation', href: 'recipes/05-extensibility-subscriptions/' },
   { title: 'Workflows as catalog items', href: 'recipes/06-workflows-as-catalog-items/' },
   { title: 'Calling VCF Automation from a workflow', href: 'recipes/07-calling-vcf-automation/' },
+  { title: 'Custom resources backed by workflows', href: 'recipes/08-custom-resources/' },
 ]} />
 
 The first seven chapters built up the tools: the appliance, the canvas, scripting, plug-ins, packages, the API, and the server-side helpers. This chapter uses them for the job most people bring Orchestrator in for, which is automating the private cloud that VCF gives you.
@@ -25,9 +26,9 @@ Recipe 8.1 is the base for the rest. It looks at the vSphere plug-in from the in
 
 Recipe 8.4 turns to NSX. Orchestrator 9.x doesn't install an NSX plug-in, so it uses the NSX Policy API through the HTTP-REST plug-in to create a segment, wait until NSX has built it, tag a VM, and make a group whose members follow the tag. Recipes 8.5 and 8.6 connect Orchestrator to VCF Automation in its two directions. In 8.5, VCF Automation calls Orchestrator in the middle of a deployment, through extensibility subscriptions that name each VM and tag it in NSX. In 8.6, a workflow becomes an item in the VCF Automation catalog, with a custom form, ordered by users like any cloud template. Recipe 8.7 turns it around once more: a workflow calls the VCF Automation API through the plug-in that comes with the embedded Orchestrator, with the rights of the person running it.
 
-The rest of the chapter, still to come, covers custom resources with day 2 actions and the Orchestrator plug-in for the vSphere Client.
+Recipe 8.8 turns an Orchestrator object into a VCF Automation resource that users deploy and delete: a custom resource with a create and a destroy workflow. Still to come is the Orchestrator plug-in for the vSphere Client.
 
-<ComingSoon topics={["Custom resources and resource actions","The Orchestrator plug-in for the vSphere Client"]} />
+<ComingSoon topics={["The Orchestrator plug-in for the vSphere Client"]} />
 
 ## The examples
 
