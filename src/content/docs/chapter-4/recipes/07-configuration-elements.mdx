@@ -176,9 +176,14 @@ A `GET` never shows a password. A `SecureString` attribute comes back encrypted,
 }
 ```
 
-Sent back unchanged in a `PUT`, the encrypted value stays as it is.
+Sent back unchanged in a `PUT`, the encrypted value stays as it is. To set a new password from outside, send the plain text with `"isPlainText": true`:
 
-<Verify>Check on 9.1.1 that a <code>PUT</code> with <code>"isPlainText": true</code> and a plain-text value sets a new password, and that it's stored encrypted afterwards.</Verify>
+```json title="Setting a new SecureString value with PUT"
+{ "name": "password", "type": "SecureString",
+  "value": { "secure-string": { "value": "the-new-password", "isPlainText": true } } }
+```
+
+Both were checked on 9.1.1: after the plain-text `PUT`, a script read the new password, and a `GET` returned it encrypted with `"isPlainText": false`. The `PUT` body also takes `version`, so a pipeline can bump the element's version in the same call. Keep the plain-text password out of your shell history and logs: read it from a file or a secret store, not the command line.
 
 </Recipe>
 
