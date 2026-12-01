@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 0.9.0 — 2026-12-01
+
+- **Figure viewer.** Click (or press Enter on) any screenshot to open it full screen, fitted to the window. **+** and **−** zoom up to 400%, the percentage button fits it again, and drag pans a zoomed image. **‹** and **›** step through every figure on the page, as do the arrow keys; Esc closes. Motion is a short fade and is off for readers who ask for reduced motion.
+- **On this page** now lists a recipe's sections (Getting ready, How to do it, How it works, There's more, See also) and, under How to do it, each group of steps. It used to show only Overview, because recipe sections aren't Markdown headings.
+- **How to do it** and **How it works** have different icons on the workflow line: a numbered list and a cog.
+
 ## 0.8.2 — 2026-12-01
 
 - Orchestrator 9.1.2, from its release notes (not yet tested in the 9.1.1 lab, each marked with a Verify note):

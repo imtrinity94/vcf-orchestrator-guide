@@ -3,6 +3,7 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { getCollection } from 'astro:content';
 import { isNew } from './lib/new-content';
+import { recipeToc } from './lib/recipe-toc.mjs';
 
 type Badge = { text: string; variant: string };
 type Entry = {
@@ -49,6 +50,15 @@ function mark(entries: Entry[], map: Map<string, Badge>): Badge | undefined {
 }
 
 export const onRequest = defineRouteMiddleware(async (context) => {
+  // Recipe pages: list the recipe sections and their step groups in "On this page".
+  const route = context.locals.starlightRoute as any;
+  if (route.toc && route.entry?.body?.includes('<Recipe type=')) {
+    const items = recipeToc(route.entry.body);
+    if (items.length) {
+      route.toc.items = [...route.toc.items.filter((i: any) => i.slug === '_top'), ...items];
+      route.toc.maxHeadingLevel = Math.max(route.toc.maxHeadingLevel ?? 3, 3);
+    }
+  }
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const map = await collect(base);
   if (map.size === 0) return;

@@ -241,3 +241,60 @@ body:has(.home-hero) .content-panel:first-of-type:has(h1#_top) { display: none; 
 }
 .ob-new-title { font-size: 0.8rem; }
 .sl-markdown-content :is(h2, h3) .ob-new { margin-left: 0.5rem; }
+
+
+/* Figure lightbox */
+.ob-figure img[data-zoom] { cursor: zoom-in; }
+.ob-figure img[data-zoom]:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 3px; }
+html.ob-lb-open { overflow: hidden; }
+.ob-lb {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(10, 12, 16, 0.92);
+  display: grid; grid-template-rows: auto 1fr auto;
+  animation: ob-lb-fade 0.12s ease-out;
+}
+.ob-lb[hidden] { display: none; }
+@keyframes ob-lb-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ob-lb { animation: none; } }
+.ob-lb-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.6rem 1rem; color: #e6e8eb; font-size: 0.88rem;
+}
+.ob-lb-tools { display: flex; gap: 0.4rem; }
+.ob-lb button {
+  font: inherit; color: #e6e8eb; background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px;
+  min-width: 2.4rem; height: 2.4rem; padding: 0 0.6rem; cursor: pointer;
+  font-size: 1.05rem; line-height: 1;
+}
+.ob-lb button:hover { background: rgba(255, 255, 255, 0.16); }
+.ob-lb button:focus-visible { outline: 2px solid var(--sl-color-accent-high, #9cc2ff); outline-offset: 2px; }
+.ob-lb .ob-lb-level { font-size: 0.85rem; min-width: 4rem; }
+.ob-lb-stage {
+  position: relative; overflow: hidden; display: flex;
+  align-items: center; justify-content: center; padding: 0 4.5rem;
+  min-height: 0;
+}
+.ob-lb-img {
+  max-width: 100%; max-height: 100%; object-fit: contain;
+  border-radius: 4px; background: #fff; user-select: none;
+  transform-origin: center center; transition: transform 0.12s ease-out;
+}
+.ob-lb.is-zoomed .ob-lb-img { cursor: grab; }
+.ob-lb.is-dragging .ob-lb-img { cursor: grabbing; transition: none; }
+@media (prefers-reduced-motion: reduce) { .ob-lb-img { transition: none; } }
+.ob-lb-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 2.8rem; height: 3.6rem; font-size: 2rem !important;
+}
+.ob-lb-prev { left: 0.8rem; }
+.ob-lb-next { right: 0.8rem; }
+.ob-lb-nav[hidden] { display: none; }
+.ob-lb-cap {
+  margin: 0; padding: 0.6rem 1.25rem 1rem; text-align: center;
+  color: #c9cdd2; font-size: 0.9rem; line-height: 1.45;
+}
+@media (max-width: 640px) {
+  .ob-lb-stage { padding: 0 0.5rem; }
+  .ob-lb-nav { top: auto; bottom: 3.2rem; transform: none; }
+}

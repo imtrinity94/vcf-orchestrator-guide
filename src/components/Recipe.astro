@@ -3,6 +3,10 @@
 // type: ready (start node) | how | works (task nodes) | more (decision node) | see (end node)
 interface Props { type: 'ready' | 'how' | 'works' | 'more' | 'see'; title?: string }
 const { type, title } = Astro.props;
+// Repeated section types on one page get -2, -3… like recipeToc() in src/lib/recipe-toc.mjs.
+const counts = ((Astro.locals as any).__rsCounts ??= {}) as Record<string, number>;
+counts[type] = (counts[type] ?? 0) + 1;
+const id = counts[type] > 1 ? `rs-${type}-${counts[type]}` : `rs-${type}`;
 const meta = {
   ready: { label: 'Getting ready', node: 'start' },
   how: { label: 'How to do it', node: 'task' },
@@ -16,8 +20,11 @@ const meta = {
     {meta.node === 'start' && (
       <svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="var(--ob-start)" /><path d="M12 9.5 20 15l-8 5.5z" fill="var(--sl-color-black)" /></svg>
     )}
-    {meta.node === 'task' && (
-      <svg viewBox="0 0 30 30"><rect x="3" y="5" width="24" height="20" rx="3.5" fill="var(--sl-color-black)" stroke="var(--ob-task)" stroke-width="2.2" /><path d="M11.5 11.5 8.5 15l3 3.5M18.5 11.5l3 3.5-3 3.5" fill="none" stroke="var(--ob-task)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    {type === 'how' && (
+      <svg viewBox="0 0 30 30"><rect x="3" y="5" width="24" height="20" rx="3.5" fill="var(--sl-color-black)" stroke="var(--ob-task)" stroke-width="2.2" /><path d="M8.6 10.2h1.3v3.6M8.4 13.8h2.9M8.5 17.2c.3-.6 1-.9 1.6-.6.8.4.7 1.3-.1 1.9l-1.6 1.2h2.3" fill="none" stroke="var(--ob-task)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /><path d="M14 11.9h8M14 18.4h8" stroke="var(--ob-task)" stroke-width="2" stroke-linecap="round" /></svg>
+    )}
+    {type === 'works' && (
+      <svg viewBox="0 0 30 30"><rect x="3" y="5" width="24" height="20" rx="3.5" fill="var(--sl-color-black)" stroke="var(--ob-task)" stroke-width="2.2" /><g transform="translate(15 15)"><path d="M4.37 -1.07 L5.93 -0.90 L5.93 0.90 L4.37 1.07 L3.85 2.33 L4.83 3.56 L3.56 4.83 L2.33 3.85 L1.07 4.37 L0.90 5.93 L-0.90 5.93 L-1.07 4.37 L-2.33 3.85 L-3.56 4.83 L-4.83 3.56 L-3.85 2.33 L-4.37 1.07 L-5.93 0.90 L-5.93 -0.90 L-4.37 -1.07 L-3.85 -2.33 L-4.83 -3.56 L-3.56 -4.83 L-2.33 -3.85 L-1.07 -4.37 L-0.90 -5.93 L0.90 -5.93 L1.07 -4.37 L2.33 -3.85 L3.56 -4.83 L4.83 -3.56 L3.85 -2.33Z" fill="var(--ob-task)" /><circle r="2" fill="var(--sl-color-black)" /></g></svg>
     )}
     {meta.node === 'decision' && (
       <svg viewBox="0 0 30 30"><path d="M15 2.5 27.5 15 15 27.5 2.5 15z" fill="var(--sl-color-black)" stroke="var(--ob-decision)" stroke-width="2.2" stroke-linejoin="round" /><path d="M15 10v6" stroke="var(--ob-decision)" stroke-width="2.2" stroke-linecap="round" /><circle cx="15" cy="19.5" r="1.3" fill="var(--ob-decision)" /></svg>
@@ -26,6 +33,27 @@ const meta = {
       <svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="11.5" fill="var(--sl-color-black)" stroke="var(--ob-end)" stroke-width="2.2" /><circle cx="15" cy="15" r="6.5" fill="var(--ob-end)" /></svg>
     )}
   </div>
-  <h3 class="rs-title">{title ?? meta.label}</h3>
+  <h3 class="rs-title" id={id}>{title ?? meta.label}</h3>
   <div class="rs-body"><slot /></div>
 </section>
+
+<script>
+  // Give step-group lines (paragraphs holding only bold text) the ids that "On this page" links to.
+  // Same rule as recipeToc() in src/lib/recipe-toc.mjs.
+  import { slug } from '../lib/recipe-toc.mjs';
+  function stepIds() {
+    const seen = new Map<string, number>();
+    document.querySelectorAll<HTMLParagraphElement>('.rs-body p').forEach((p) => {
+      const kids = Array.from(p.childNodes).filter((k) => !(k.nodeType === 3 && !k.textContent!.trim()));
+      if (kids.length !== 1 || (kids[0] as HTMLElement).tagName !== 'STRONG') return;
+      const base = 'step-' + slug(kids[0].textContent || '');
+      const n = seen.get(base) || 0;
+      seen.set(base, n + 1);
+      if (!p.id) p.id = n ? `${base}-${n + 1}` : base;
+      p.classList.add('rs-step');
+    });
+    if (location.hash.startsWith('#step-')) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stepIds);
+  else stepIds();
+</script>
