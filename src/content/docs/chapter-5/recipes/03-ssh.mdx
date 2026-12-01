@@ -33,7 +33,7 @@ In this recipe you give Orchestrator its own key pair so that it can log in with
 <Figure n="5.7" caption="Generating Orchestrator's key pair."
   capture="Run dialog of <b>Generate key pair</b>: key type <b>RSA</b>, size <b>4096</b>, passphrase field filled in (hidden)." />
 
-<Verify>On 9.1.1, record the exact names of the key pair workflows (<b>Generate key pair</b>, and the one that registers the public key, called <b>Register vCO public key on host</b> in older releases), the key types and sizes offered, and the path where the private key is stored on the server. Check what the register workflow does if <code>~/.ssh</code> doesn't exist on the host.</Verify>
+On 9.1.1 the **SSH** folder of the library has **Generate key pair** and **Register VCF Operations Orchestrator server public key on host** (the old *Register vCO public key on host*), with **Change key pair passphrase** beside them. **Generate key pair** takes a key type, `rsa`, `dsa` or `ecdsa` (`rsa` if you leave it empty), a size (2048 for RSA and DSA, 521 for ECDSA if empty), a passphrase and a comment, and stores the key pair at `/var/lib/vco/app-server/conf/vco_key`, the path the action `com.vmware.constants/getDefaultSSHKeyPairPath` returns. The register workflow logs in with the password you give it, copies `vco_key.pub` to `/tmp` on the host, and runs `mkdir -p .ssh` and appends the key to `~/.ssh/authorized_keys`, so a missing `~/.ssh` is created. It doesn't set permissions on it, so check that `~/.ssh` is `700` and `authorized_keys` `600` if the key is refused.
 
 **Register the host in the inventory**
 
@@ -126,7 +126,9 @@ return firstLine;
 
 14. Run it. The result is the first line of the host's `/etc/os-release`, such as `NAME="Ubuntu"`. On the host, `cat /tmp/vcfguide-hello.txt` shows the line the action wrote.
 
-<Verify>Run step 13 on 9.1.1 and confirm that <code>/var/run/vco</code> is writable by <code>FileWriter</code> and by <code>getFile</code> without changes to <code>js-io-rights.conf</code> (recipe 2.8), the argument order of <code>getFile</code> (remote path, then local path), and that both methods return <code>0</code> on success.</Verify>
+Checked on the embedded 9.1.1 lab: a script can write to `/var/run/vco` with `FileWriter` without changes to `js-io-rights.conf`. The API reference gives `getFile(remoteFile, localFile)` and `putFile(localFile, remoteFile)`, both returning a number, and Broadcom's own register workflow treats anything but `0` from `putFile` as a failure, as step 13 does.
+
+<Verify>Run step 13 against an SSH host on 9.1.1 and confirm that <code>getFile</code> can write into <code>/var/run/vco</code> and that both calls return <code>0</code>.</Verify>
 
 </Recipe>
 
@@ -156,7 +158,9 @@ The SSH plug-in is an SSH client inside the Orchestrator server, built on the Ja
 
 **Hosts that reject the key.** Older SSH plug-ins signed key logins with SHA-1, which RHEL 9 and similar systems refuse by default; the login failed with *Too many authentication failures*. Broadcom fixed this in SSH plug-in 8.0.1. If key logins fail on 9.x, check the network first: with FIPS mode on, a blocked port can show up as *Your private key is encrypted with a non-compliant cipher* instead of a time-out (KB 454438).
 
-<Verify>Check which SSH plug-in version 9.1.1 ships, and whether key login to a RHEL 9 host with its default crypto policy works with the key from step 2.</Verify>
+The 9.1.1 appliance ships the SSH plug-in as version `9.1.1.0`, like every other built-in plug-in (`GET /vco/api/plugins`).
+
+<Verify>Check whether key login to a RHEL 9 host with its default crypto policy works with an RSA key from step 2.</Verify>
 
 **Password logins.** For a quick test, `connectWithPassword(password)` works, with the password read from a configuration element (recipe 4.7). Keys are better: there's no password to rotate in Orchestrator, and you can remove one host's access by deleting one line in its `authorized_keys`.
 

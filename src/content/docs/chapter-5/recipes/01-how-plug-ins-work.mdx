@@ -89,7 +89,9 @@ Checked on 9.1.1 with `VC:VirtualMachine`:
 
 12. Back in **System Settings** > **Plug-ins**, select **SSH** and change its log level to **DEBUG**. The SSH plug-in now writes more detail to the server log; the other plug-ins don't. Set it back when you've found what you were looking for.
 
-<Verify>Find where 9.1.1 sets the log level of a single plug-in (on the plug-in's entry in the list, or on <b>System Settings</b> > <b>Log Configuration</b>), the names of the levels, and whether the change needs a restart of the server.</Verify>
+On 9.1.1, `GET /vco/api/plugins` lists every plug-in with its `moduleName`, file name, version (`9.1.1.0` for the built-in ones), whether it's `enabled`, and its own `logLevel`, which is `DEFAULT` for all of them in the lab, meaning it follows the server's level from **Log Configuration** (recipe 4.6).
+
+<Verify>Find where the 9.1.1 client sets the log level of a single plug-in, the names of the levels, and whether the change needs a restart of the server.</Verify>
 
 **Install a third-party plug-in**
 

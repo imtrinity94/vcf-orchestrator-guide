@@ -103,7 +103,9 @@ System.log("Created " + accountName + " (" + displayName + ") in " + ou.name
 <Figure n="5.22" caption="A user created with a password and added to a group from one workflow."
   capture="Run of <b>Create lab user</b> for <code>jdoe</code>, <b>Logs</b> tab with <i>Created jdoe (Jane Doe) in VCF Guide and added it to vcfguide-users</i>; the <b>Variables</b> tab with <code>user</code> set; password hidden." />
 
-<Verify>On 9.1.1, check in the API Explorer: the arguments of <code>AD:OrganizationalUnit.createUserWithPassword</code> (VMware's API definitions show account name, password, domain name, display name), whether the domain name is <code>vmw.lab</code> or <code>@vmw.lab</code>, whether a <code>SecureString</code> input can be passed as the password, whether the new account is enabled or must be enabled with <b>Enable a user</b>, and that <code>searchExactMatch</code>, <code>getAttribute("sAMAccountName")</code>, <code>setChangePasswordAtNextLogon</code>, and <code>addElements</code> work as shown.</Verify>
+The API reference for 9.x gives `createUserWithPassword(accountName, password, domainName, displayName)`, returning nothing.
+
+<Verify>On 9.1.1, check whether the domain name is <code>vmw.lab</code> or <code>@vmw.lab</code>, whether a <code>SecureString</code> input can be passed as the password, whether the new account is enabled or must be enabled with <b>Enable a user</b>, and that <code>searchExactMatch</code>, <code>getAttribute("sAMAccountName")</code>, <code>setChangePasswordAtNextLogon</code>, and <code>addElements</code> work as shown.</Verify>
 
 </Recipe>
 
@@ -138,7 +140,9 @@ for (var i = 0; i < hosts.length; i++) {
 var users = ActiveDirectory.searchExactMatch("User", "jdoe", 10, lab2);
 ```
 
-<Verify>Check on 9.1.1 which property of an <code>AD_Host</code> holds the name shown in the inventory (<code>name</code>, or a host or ID property), and how the default server is chosen when several are registered.</Verify>
+On 9.1.1, `Server.findAllForType("AD:AdHost", null)` lists the registered servers, and each one's `name` is the configuration name shown in the inventory. `Url` holds the address the plug-in actually connects to.
+
+<Verify>Check how the default server is chosen on 9.1.1 when several are registered.</Verify>
 
 **More than one domain controller.** On the **Alternative hosts** tab of **Add an Active Directory server** or **Update an Active Directory server**, list the other domain controllers and choose **Round-Robin**, **Failover**, or **Round-Robin DNS Server**. If runs fail with *LDAPException(resultCode=91 (connect error))* and a timeout on port 636, raise the connection timeout on the **Advanced** tab of **Update an Active Directory server**, or add alternative hosts (KB 395023).
 
