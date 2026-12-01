@@ -4,6 +4,7 @@ Newest first.
 
 ## 0.8.1 — 2026-12-01
 
+- 71 links to cloudblogger.co.in posts, each in the *See also* list of the recipe that covers the same task (34 recipes), and the blog's topic index on the Learning path page.
 - Every link to the Orchestrator REST API reference now opens [developer.broadcom.com/xapis/vcf-operations-orchestrator-api/latest](https://developer.broadcom.com/xapis/vcf-operations-orchestrator-api/latest/), replacing version-pinned 9.1 links and old vRealize Orchestrator 8.x pages. Recipe 7.1 introduces it next to the server's own Swagger UI.
 - Recipe 2.8: `Command` is disabled and marked deprecated on 9.1.1, and the real `js-io-rights.conf` rules.
 - Recipe 5.3: the 9.1.1 SSH key workflows, key types and sizes, the key path, and what the register workflow does to `~/.ssh`.
