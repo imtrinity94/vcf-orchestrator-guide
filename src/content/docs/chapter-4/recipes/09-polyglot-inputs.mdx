@@ -15,7 +15,7 @@ import { Aside } from '@astrojs/starlight/components';
 
 Recipes 4.3 to 4.5 each build a useful action in one runtime. This recipe puts the three runtimes side by side and looks at the part people get wrong most often: **reading the inputs**. What does an `Array/string` input look like in Python? What happens if an input was left empty? Why does `"$inputs.myUrl"` print nonsense in PowerShell? <New since="2026-12-01" />
 
-The samples start from Tony Georgiev's [vro-polyglot-scripts](https://github.com/tgeorgiev/vro-polyglot-scripts), a set of starter scripts written for vRO 8.1 and shared under the MIT licence (© 2020 Tony Georgiev). They're adapted here for Orchestrator 9.x; his AWS samples are left out.
+The samples start from Tony Georgiev's *vro-polyglot-scripts*, a set of starter scripts written for vRO 8.1 and shared under the MIT licence (© 2020 Tony Georgiev). They're adapted here for Orchestrator 9.x and checked on 9.1.1; his AWS samples are left out.
 
 <Recipe type="ready">
 
@@ -100,10 +100,10 @@ exports.handler = function (context, inputs, callback) {
 $SecretInputs = @("myPassword")
 
 function Handler($context, $inputs) {
-    # Log every input without printing secrets.
+    # $inputs is a PSCustomObject, not a hashtable: list its fields with PSObject.Properties.
     $safe = @{}
-    foreach ($key in $inputs.Keys) {
-        if ($SecretInputs -contains $key) { $safe[$key] = "***" } else { $safe[$key] = $inputs[$key] }
+    foreach ($field in $inputs.PSObject.Properties) {
+        if ($SecretInputs -contains $field.Name) { $safe[$field.Name] = "***" } else { $safe[$field.Name] = $field.Value }
     }
     Write-Host "Inputs were $($safe | ConvertTo-Json -Compress)"
 
@@ -114,9 +114,8 @@ function Handler($context, $inputs) {
 
     # Return the .NET type of every input.
     $types = @{}
-    foreach ($key in $inputs.Keys) {
-        $value = $inputs[$key]
-        $types[$key] = if ($null -eq $value) { "null" } else { $value.GetType().FullName }
+    foreach ($field in $inputs.PSObject.Properties) {
+        $types[$field.Name] = if ($null -eq $field.Value) { "null" } else { $field.Value.GetType().FullName }
     }
     return $types
 }
@@ -124,7 +123,19 @@ function Handler($context, $inputs) {
 
 5. Run each action with the values from the table in step 1. Then run each one again with `myNum` and `myList` left empty, and compare the logs and results.
 
-<Verify>None of the three probe actions has been run on 9.1.1 yet. Run all three, twice each as in step 5, and record, per runtime: the type of each input; whether a <code>number</code> such as <code>42</code> arrives as a whole number or as <code>42.0</code>; whether an empty input is missing from <code>inputs</code> or present as <code>null</code>; whether <code>Properties</code> arrives in PowerShell as a hashtable or a <code>PSCustomObject</code> (which decides whether <code>$inputs.Keys</code> works); and that <code>SecureString</code> arrives as plain text in Python and Node.js as it does in PowerShell. Then fill in the table under How it works.</Verify>
+6. Compare what each runtime got. On 9.1.1 the three probes return:
+
+   | Input | Python | Node.js | PowerShell |
+   |---|---|---|---|
+   | `myUrl` (`string`) | `str` | `string` | `System.String` |
+   | `myNum` (`number`) | `float`: `42.0` | `number`: `42` | `System.Double` |
+   | `myFlag` (`boolean`) | `bool` | `boolean` | `System.Boolean` |
+   | `myList` (`Array/string`) | `list` | array | `System.Object[]` |
+   | `myProps` (`Properties`) | `dict` | `object` | `PSCustomObject` |
+   | `myPassword` (`SecureString`) | `str`, in plain text | `string`, in plain text | `System.String`, in plain text |
+   | any input left empty | present, `None` | present, `null` | present, `$null` |
+
+<Checked where="embedded" version="9.1.1" date="2026-12-01">All three probes run twice each, full and with <code>myNum</code>, <code>myList</code>, <code>myProps</code> and <code>myPassword</code> empty. The first PowerShell probe, written with <code>foreach ($key in $inputs.Keys)</code>, returned an empty result: <code>$inputs</code> itself is a <code>PSCustomObject</code>, which has no <code>Keys</code>. Reading single inputs as <code>$inputs.myUrl</code> works either way.</Checked>
 
 #### B. Return what the return type expects
 
@@ -137,7 +148,7 @@ function Handler($context, $inputs) {
    | `number` | `1234` | `1234` | `1234` |
    | `Properties` or a composite type | `{"status": "done"}` | `{ status: "done" }` | `@{ status = "done" }` |
 
-   In Node.js, "return" means the second argument of `callback`, or the value of an `async` handler (part C). If the value doesn't match the return type, the run fails when Orchestrator converts it, not inside your script.
+   In Node.js, "return" means the second argument of `callback`, or the value of an `async` handler (part C). Orchestrator doesn't check the value against the return type: a Python action with the return type `number` that returned `"not a number"` handed the text to its JavaScript caller without an error. Check what you return, or the mistake shows up later, in whatever uses the value.
 
 #### C. Three ways to finish a Node.js handler
 
@@ -198,7 +209,7 @@ exports.handler = async (context, inputs) => {
 
    These samples use arrow functions, `Promise` and `async`, as the originals do. That's fine in Node.js 24; it would not be in a JavaScript (Rhino) action (recipe 4.1). The second handler adds the `(err) => callback(err)` branch the original left out, so a rejected promise fails the run instead of leaving it waiting until its timeout.
 
-<Verify>The repository shows all three forms working on vRO 8.1. On 9.1.1, check the synchronous and <code>async</code> forms (the callback form is checked in recipe 4.4): that a value returned without a callback becomes the result, and what an <code>async</code> handler that throws shows in the run's log.</Verify>
+<Checked where="embedded" version="9.1.1" date="2026-12-01">All three handlers run as written in Node.js 24, each returning <code>myResult</code>, the synchronous one without a callback. An <code>async</code> handler that throws after its <code>await</code> fails the run: the run's log shows the error and its stack, but a JavaScript caller only gets <i>JavaException: java.lang.IllegalStateException: null</i>, so log what went wrong before you throw.</Checked>
 
 #### D. PowerShell: a module from the PowerShell Gallery, and PowerCLI
 
@@ -225,7 +236,7 @@ function Handler($context, $inputs) {
 
    Give the action a `password` input of type `SecureString`. Run it once with a value and once without: the second run fails with the assertion's error, which is the point. A PowerShell environment (recipe 4.5) is the other way to add `Assert`, and the better one when several actions use it.
 
-<Verify>Not yet tried on 9.1.1: importing this ZIP into a PowerShell 7.6 action, whether <code>Import-Module Assert</code> finds the module in <code>./Modules</code> without changing <code>$env:PSModulePath</code>, and the entry handler value the ZIP needs.</Verify>
+<Verify>Not yet tried on 9.1.1: the lab's tools can't reach the PowerShell Gallery to download <code>Assert</code>. On a workstation that can, import this ZIP into a PowerShell 7.6 action and check that <code>Import-Module Assert</code> finds the module in <code>./Modules</code> without changing <code>$env:PSModulePath</code>, and which entry handler value the ZIP needs.</Verify>
 
 9. **PowerCLI.** The original's vSphere sample connects to vCenter and lists powered-on VMs. Recipe 4.5 builds the same thing with the server, user and password as inputs and enough memory for PowerCLI, and explains when its `-InvalidCertificateAction Ignore` is acceptable. Use that one.
 
@@ -243,13 +254,11 @@ function Handler($context, $inputs) {
 
 **What each type becomes.** Because everything crosses as JSON, an input arrives as the nearest JSON type in your language: text as a string, `number` as a number, `boolean` as a boolean, an array as a list, and `Properties` or a composite type as a dictionary or object. Plug-in objects such as `VC:VirtualMachine` don't cross at all (recipe 4.3).
 
-<Checked where="embedded" version="9.1.1" date="2026-12-01">From recipe 4.5: a <code>SecureString</code> input arrives in PowerShell as a plain string, and a hashtable returned from PowerShell reaches a JavaScript caller as <code>Properties</code>.</Checked>
-
-The rest of the type table waits for the probe actions in part A to be run.
+The table in step 6 shows the result on 9.1.1. Two things in it catch people out. A `number` is always a floating-point number, even when you typed `42`: Python prints it as `42.0`, so convert with `int()` before you use it as a count or put it into text. And in PowerShell, `$inputs` and any `Properties` input are `PSCustomObject`s: read a field as `$inputs.myUrl`, and list them with `.PSObject.Properties`, not `.Keys`. A hashtable you *return* from PowerShell reaches a JavaScript caller as `Properties` (recipe 4.5).
 
 **Strings in PowerShell.** In a double-quoted string, PowerShell expands a variable, but not a property of it. `"Inputs were $inputs.myUrl"` expands `$inputs` and then prints `.myUrl` as plain text. Wrap the whole expression in `$( )`: `"Inputs were $($inputs.myUrl)"`. The original sample has this slip; the probe in step 4 uses `$( )` throughout.
 
-**Empty inputs.** An input left empty in the run dialog may reach your script as missing, or as `null`. Read optional inputs so that both are handled: `inputs.get("myNum")` in Python, `inputs.myNum || 0` in Node.js (careful: `||` also swaps a real `false` or an empty string for the default), and an explicit `$null` test in PowerShell.
+**Empty inputs.** An input left empty reaches your script as `None`, `null` or `$null`; it's still in `inputs`, so `inputs["myNum"]` doesn't raise a `KeyError` in Python. Read optional inputs with a default: `inputs.get("myNum") or 0` in Python, `inputs.myNum || 0` in Node.js (careful: `||` also swaps a real `false`, `0` or an empty string for the default), and an explicit `$null` test in PowerShell.
 
 **Secrets.** A `SecureString` input is masked in Orchestrator's run dialog, but the runtime gets the plain value. The original samples log the whole input map; with a password among the inputs, that writes the password to the run's log in clear. The probes mask the inputs listed in `SECRET_INPUTS` before logging.
 
@@ -257,13 +266,9 @@ The rest of the type table waits for the probe actions in part A to be run.
 
 <Recipe type="more">
 
-**Dates.** JSON has no date type, so expect a `Date` input to arrive as text rather than a date object, and parse it on arrival: `datetime.fromisoformat()` in Python, `new Date(inputs.when)` in Node.js, `[datetime]$inputs.when` in PowerShell.
+**Dates.** JSON has no date type, so a `Date` input arrives as text, such as `2026-12-01T09:30:00.000+00:00` on 9.1.1. Parse it on arrival: `datetime.fromisoformat()` in Python, `new Date(inputs.when)` in Node.js, `[datetime]$inputs.when` in PowerShell.
 
-<Verify>Run a probe with a <code>Date</code> input on 9.1.1 and record the exact text format it arrives in.</Verify>
-
-**Composite types.** Expect a composite type to arrive like `Properties`, with one key per field, and an array of composite types as a list of them.
-
-<Verify>Run a probe with a composite-type input and an <code>Array/CompositeType</code> input on 9.1.1 and record what arrives.</Verify>
+**Composite types.** A composite type arrives like `Properties`, with one key per field, and an array of composite types as a list of them. A `number` field is a float here too: `{"name": "disk", "count": 2.0}` in Python.
 
 **Validate first.** Inputs from a form or another workflow can be empty, the wrong type, or text with spaces round it. Check them at the top of the handler and fail with a message that names the input, as recipe 4.8 does for JavaScript. The `Assert` module in step 8 is one way to do that in PowerShell.
 
@@ -276,6 +281,6 @@ The rest of the type table waits for the probe actions in part A to be run.
 - [4.3 Python actions and environments](../03-python-actions/), [4.4 Node.js actions](../04-nodejs-actions/), and [4.5 PowerShell and PowerCLI actions](../05-powershell-powercli/), for full examples in each runtime.
 - [4.6 Logging from scripts](../06-logging/), for log levels in each runtime.
 - [4.7 Working with configuration elements in code](../07-configuration-elements/), for passing secrets in from a configuration element.
-- Tony Georgiev: [vro-polyglot-scripts](https://github.com/tgeorgiev/vro-polyglot-scripts) on GitHub (MIT licence), the starter scripts this recipe adapts.
+- Tony Georgiev, *vro-polyglot-scripts* (MIT licence, © 2020 Tony Georgiev), the starter scripts this recipe adapts.
 
 </Recipe>

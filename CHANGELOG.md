@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.17.1 — 2026-12-01
+
+- Recipe 4.9 run on 9.1.1: the three probe actions (twice each), the three Node.js handler forms, a `Date` and composite-type input, and return types. New type table in step 6. Fixes from the run: the PowerShell probe now lists inputs with `$inputs.PSObject.Properties` (`$inputs` is a `PSCustomObject`, so `.Keys` returned nothing); a `number` arrives as a float (`42.0` in Python); empty inputs are present as null, not missing; Orchestrator does **not** reject a return value of the wrong type; an `async` handler that throws shows only `IllegalStateException: null` to a JavaScript caller. Part D (PowerShell Gallery module in a ZIP) still to verify.
+- Recipe 4.9 and the changelog no longer link to the original repository, which is being removed; the MIT credit to Tony Georgiev stays.
+
 ## 0.17.0 — 2026-12-01
 
 - Chapter 9 complete, from the *Coding Design Guide*, each recipe built and run in the 9.1.1 lab:
@@ -51,7 +56,7 @@ Newest first.
 
 ## 0.13.0 — 2026-12-01
 
-- **New recipe 4.9, *Reading inputs in Python, Node.js and PowerShell*.** Adapted from Tony Georgiev's MIT-licensed [vro-polyglot-scripts](https://github.com/tgeorgiev/vro-polyglot-scripts) (AWS samples left out): a probe action per runtime that logs its inputs without printing secrets and returns the type each input arrived as; reading required and optional inputs in each runtime; what to return for `boolean`, `string`, `number` and `Properties`; the three ways to finish a Node.js handler (synchronous, callback with a promise, `async`/`await`); a PowerShell Gallery module packed into a ZIP action; and the PowerShell `"$inputs.myUrl"` interpolation slip. Lab runs of the probes are still to do, and marked as such.
+- **New recipe 4.9, *Reading inputs in Python, Node.js and PowerShell*.** Adapted from Tony Georgiev's MIT-licensed *vro-polyglot-scripts* (AWS samples left out): a probe action per runtime that logs its inputs without printing secrets and returns the type each input arrived as; reading required and optional inputs in each runtime; what to return for `boolean`, `string`, `number` and `Properties`; the three ways to finish a Node.js handler (synchronous, callback with a promise, `async`/`await`); a PowerShell Gallery module packed into a ZIP action; and the PowerShell `"$inputs.myUrl"` interpolation slip. Lab runs of the probes are still to do, and marked as such.
 - Recipes 4.3, 4.4 and 4.5 link to 4.9. The chapter 4 opener now lists recipes 4.8 and 4.9.
 - **Step numbers fixed across the book.** Steps that follow a code block, figure or note were numbered from 1 again on the page (the step badges ignored the list's start number). They now keep their real numbers.
 
