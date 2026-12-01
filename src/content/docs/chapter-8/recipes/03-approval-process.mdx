@@ -168,7 +168,9 @@ System.log(outcome);
 
 **Requests from the VCF Automation catalog.** When users order VMs from the VCF Automation catalog, don't build the approval in Orchestrator. Use VCF Automation's approval policies, which decide which requests need approval and who answers, and are answered in VCF Automation. In 9.1 they also have an API: the VM Apps organization's **Approval Service** lists, approves, and rejects approval requests and manages approval policies. An Orchestrator workflow in that setup does the build and the steps around it, and the approval stays in one place. Broadcom KB 438602 is a warning for workflows that create approval policies themselves during a request: on 8.x the policy could take effect too late for the request that created it, and the KB adds a pause after the call.
 
-<Verify>Check the VCF Automation 9.1 approval policies at <code>auto.vmw.lab</code>: where they're created in the VM Apps organization, which request types and criteria they support, and whether a catalog item backed by an Orchestrator workflow can have one. The planned recipe on workflows as catalog items will build on this.</Verify>
+The policy service of a VCF Automation 9.1 VM Apps organization (`GET /policy/api/policyTypes`) lists six policy types: **Approval Policy** (`com.vmware.policy.approval`), **Lease Policy**, **Day 2 Actions Policy**, **Content Sharing Policy**, **Deployment Limit Policy** and **Resource Quota Policy**. So approvals in VCF Automation are there, as their own policy type, next to the approvals you build in Orchestrator.
+
+<Verify>On VCF Automation 9.1, record where approval policies are created in the VM Apps organization, which request types and criteria they support, and whether a catalog item backed by an Orchestrator workflow (recipe 8.6) can have one.</Verify>
 
 **Remind and escalate.** A request that expires because the only approver is on holiday isn't a good outcome. Instead of one long wait, wait half the time, then mail a reminder to the same group or a manager's group, and wait again with a second user interaction. The second interaction can have a different `security.assignee.groups`.
 
