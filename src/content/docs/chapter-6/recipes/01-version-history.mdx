@@ -104,12 +104,15 @@ System.log(reportPrefix + ": " + poweredOn + " of " + total + " VMs powered on")
 **Delete and bring back a workflow**
 
 15. In **Library** > **Workflows**, select **Report powered-on VMs** and delete it. It disappears from the folder.
-16. Go to **Deleted Items**. The workflow is listed with the time it was deleted. Select it and restore it. It goes back to **VCF Orchestrator Guide/Chapter 6** with its version history intact.
+16. Click **Deleted Items** at the bottom of the client's menu. It lists what was deleted in the period chosen at the top right, **Show last 1 day**, **7 days** or **30 days**, with each item's **Name**, **Type**, **Path** and **Deleted on**. Open the ⋮ menu at the start of the row for **Report powered-on VMs** and choose **Restore**.
 
-<Figure n="6.4" caption="A deleted workflow waiting to be restored."
-  capture="<b>Deleted Items</b> on <code>vco01</code> with <b>Report powered-on VMs</b> listed (type, deletion time), selected, and the restore button visible." />
+<Figure n="6.4" added="2026-12-01" caption="Deleted Items, with an action deleted in the lab. Deleted workflows are listed the same way, and the ⋮ menu at the start of a row holds Restore."
+  src="screenshots/ch06/fig-6-4.png"
+  alt="Deleted Items, 1 of 1, period Show last 1 day. The table has the columns Name, Type, Path and Deleted on; one row, the action checkFolders, type Action, path Actions/com/vcfguide/scratch, deleted Dec 1, 2026 6:28:05 PM." />
 
-<Verify>Find <b>Deleted Items</b> in the 9.1.1 client (the 8.18 documentation lists it among the client's pages, beside <b>Audit Logs</b> and <b>Git Repositories</b>) and record its path, its columns, and the name of the restore button. Check whether a restored workflow goes back to its original folder, and how long deleted items are kept.</Verify>
+Checked on 9.1.1 (embedded), with a deleted action: the page is **Deleted Items** in the main menu, with the columns and periods above, and **Restore** is the only choice in the row menu.
+
+<Verify>Still to check on 9.1.1: that a restored workflow goes back to its original folder with its version history, and how long deleted items are kept beyond the 30-day view.</Verify>
 
 </Recipe>
 

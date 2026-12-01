@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.15.2 — 2026-12-01
+
+- Recipe 9.1 checked in the lab (read-only test action on 9.1.1): VM folders are listed through `childEntity` filtered with `instanceof VcVirtualMachine`, since `VcVmFolder.vm` is deprecated in the vSphere API; the ISO date round-trip, tools status and empty notes behave as the code expects. Code updated.
+- Recipe 6.1: **Deleted Items** steps rewritten from the 9.1.1 client (columns, 1/7/30-day periods, the ⋮ menu with **Restore**), with Figure 6.4 from the lab.
+
 ## 0.15.1 — 2026-12-01
 
 - Recipe 5.2: changing a saved REST host's OAuth 2.0 token from a script (`RESTAuthenticationManager.createAuthentication` with a token sending strategy, `RESTHostManager.updateHost`), why the Authorization header beats the query parameter, and that the old one-item form still means query parameter. Lab run marked to verify.

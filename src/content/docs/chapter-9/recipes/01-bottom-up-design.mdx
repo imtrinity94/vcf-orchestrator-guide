@@ -10,6 +10,7 @@ updated: 2026-12-01
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import Verify from '../../../../components/Verify.astro';
+import Checked from '../../../../components/Checked.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import New from '../../../../components/New.astro';
 
@@ -160,7 +161,13 @@ if (!/^[A-Z]+-\d+$/.test(ticketId)) {
 
 ```javascript title="VCFG - VM - Delete Retired VMs — Delete old ones"
 var cutoff = new Date().getTime() - graceDays * 24 * 3600 * 1000;
-var vms = retireFolder.vm;           // the VMs directly in the folder
+var vms = [];                        // the VMs directly in the folder
+var children = retireFolder.childEntity;
+for (var c = 0; c < children.length; c++) {
+    if (children[c] instanceof VcVirtualMachine) {
+        vms.push(children[c]);
+    }
+}
 var deleted = 0;
 
 for (var i = 0; i < vms.length; i++) {
@@ -187,12 +194,16 @@ for (var i = 0; i < vms.length; i++) {
 System.log("[VCFG][Delete Retired VMs] " + deleted + " VM(s) deleted");
 ```
 
+   The folder's `vm` property would be shorter, but the vSphere API marks it as deprecated, so the script filters `childEntity` instead.
+
    Schedule it once a day (recipe 7.7). A VM someone powered on again is never deleted: that's how a person says "wait".
 
 <Figure n="9.2" caption="The solution in the Orchestrator Client: thin entry workflows, one library workflow, and actions."
   capture="<b>Library</b> > <b>Workflows</b>, tree view of <b>VCF Orchestrator Guide/Chapter 9</b> with <b>VCFG - VM - Decommission VM</b> in 01 Catalog/VM, <b>VCFG - LIB - Retire VM</b> in 04 Library/VM, <b>VCFG - VM - Delete Retired VMs</b> in 05 Utilities; beside it, the schema of <b>VCFG - LIB - Retire VM</b> with its three action elements." />
 
-<Verify>None of part B to D has been run on 9.1.1 yet. Check in the lab: that <code>vm.runtime.powerState</code> and <code>vm.guest.toolsRunningStatus</code> are read again on each access inside the loop (as <code>task.info</code> is, recipe 8.1); that <code>retireFolder.vm</code> lists the VMs of a <code>VC:VmFolder</code>; that <code>Date.toISOString()</code> and <code>new Date(isoString)</code> round-trip in Rhino 1.9.1; and that a configuration variable of type <code>VC:VmFolder</code> can be bound to a workflow variable. Then take Figures 9.1 and 9.2.</Verify>
+<Checked where="embedded" version="9.1.1" date="2026-12-01">With a read-only test action: a VM's <code>parent</code> is a <code>VC:VmFolder</code>; its <code>childEntity</code> lists folders and VMs, and <code>instanceof VcVirtualMachine</code> keeps the VMs (13 of 21 children in the lab); <code>vm.guest.toolsRunningStatus</code> reads as text such as <code>guestToolsNotRunning</code>; an empty <code>vm.config.annotation</code> is an empty string; and <code>new Date(d.toISOString())</code> gives back exactly the same time in Rhino 1.9.1.</Checked>
+
+<Verify>Still to run on 9.1.1 with a disposable VM: the three actions and the workflows end to end; that <code>vm.runtime.powerState</code> is read again on each pass of the loop in <code>powerOffVm</code> (as <code>task.info</code> is, recipe 8.1); and that a configuration variable of type <code>VC:VmFolder</code> can be bound to a workflow variable. Then take Figures 9.1 and 9.2.</Verify>
 
 </Recipe>
 
