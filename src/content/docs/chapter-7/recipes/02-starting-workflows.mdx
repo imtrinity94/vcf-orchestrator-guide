@@ -4,6 +4,7 @@ description: Recipe 7.2 — start an Orchestrator workflow from outside Orchestr
 sidebar:
   label: 7.2 Starting workflows from scripts
   order: 2
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -43,7 +44,7 @@ cat > run-input.json <<'EOF'
 EOF
 ```
 
-2. Start the run. The server answers `202 Accepted` with no body, and a `Location` header that points at the new run. `--dump-header` writes the headers to a file so you can read it:
+2. Start the run. The server answers `202 Accepted`, with a `Location` header that points at the new run. On 9.1.1 the body isn't empty: it already holds the run as JSON, with its `id` and the `state` `running`. `--dump-header` writes the headers to a file so you can read it:
 
 ```bash
 vro POST "/workflows/$WF_ID/executions" \
@@ -60,7 +61,7 @@ RUN_ID="$(grep -i '^location:' run-headers.txt | tr -d '\r' | sed 's#/*$##; s#.*
 echo "$RUN_ID"
 ```
 
-<Verify>Run steps 2 and 3 on 9.1.1 and record the status code, and the exact <code>Location</code> header (in 8.x, <code>https://…/vco/api/workflows/&#123;workflowId&#125;/executions/&#123;executionId&#125;/</code>, with a trailing slash). Check whether a <code>200</code> with the run in the body is ever returned instead, as the 8.x reference also lists.</Verify>
+On 9.1.1 the `Location` header has the form `https://vcfa.example.com:443/vco/api/workflows/{workflowId}/executions/{executionId}/`, with the port and a trailing slash, which the `sed` in step 3 removes. Because the body also carries the run, `jq -r .id` on the answer gives the same ID without reading the headers.
 
 **B. Wait for it, and read the result**
 
@@ -96,7 +97,7 @@ vro GET "/workflows/$WF_ID/executions/$RUN_ID/syslogs" \
 <Figure n="7.4" caption="A workflow started, watched, and read from the shell."
   capture="Terminal: the <code>POST …/executions</code> call and the <code>Location</code> line, three or four state lines ending in <code>completed</code>, the <code>vmNames</code> values, and the log lines from <code>/syslogs</code>." />
 
-<Verify>Record the 9.1.1 JSON of a finished run (the names <code>state</code> and <code>output-parameters</code>, and the shape of an <code>Array/string</code> value), and of <code>/syslogs</code> (8.x wraps each line in <code>entry</code> with <code>time-stamp</code>, <code>severity</code>, and <code>short-description</code>). Adjust the <code>jq</code> filters in steps 5 and 6 to match. Recipe 4.6 has the same open question about where logs appear.</Verify>
+Checked on 9.1.1: a finished run has `state`, `start-date`, `end-date`, `started-by`, `input-parameters` and `output-parameters`, and an `Array/string` value is `{"array":{"elements":[{"string":{"value":"…"}}]}}`, as the filter in step 5 expects. `/syslogs` wraps each line in `entry`, with `time-stamp`, `severity`, `origin` and `short-description`, as the filter in step 6 expects.
 
 7. In the Orchestrator Client, go to **Activity** > **Workflow Runs**. The run is there like any other, with `svc-vcfguide@vsphere.local` as the user who started it, and the same **Variables** and **Logs** tabs.
 

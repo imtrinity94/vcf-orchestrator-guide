@@ -4,6 +4,7 @@ description: Recipe 7.1 — find your way around the Orchestrator REST API. Open
 sidebar:
   label: 7.1 The REST API
   order: 1
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -94,7 +95,7 @@ WF_ID='paste-the-id-here'
 <Figure n="7.2" caption="Finding a workflow by name from the shell."
   capture="Terminal: <code>. vro-env.sh</code> with the user prompt, <code>vro GET /about | jq .</code> showing version 9.1.1, then the <code>/workflows?conditions=name=…</code> call printing the ID of <b>List VMs by name</b> and <code>Chapter 3</code>." />
 
-<Verify>Check on 9.1.1 that <code>conditions=name=…</code> matches the exact name, that <code>conditions=name~List</code> matches part of a name as it did in 8.x, and that each link's <code>attributes</code> list includes <code>id</code>, <code>name</code>, and <code>categoryName</code>.</Verify>
+On 9.1.1, `conditions=name=List VMs by name` matches the exact name, `conditions=name~List VMs` matches part of it, and each link's `attributes` include `id`, `name` and `categoryName`. Add `keys=id&keys=name&keys=categoryName` to get only those three attributes.
 
 7. Read the workflow's inputs and outputs. These are what a script must send when it starts the workflow (recipe 7.2):
 
@@ -112,19 +113,18 @@ vro GET "/workflows/$WF_ID" \
 }
 ```
 
-8. List the workflow's runs, newest first, with their state:
+8. List the workflow's runs with their state, newest first:
 
 ```bash
-vro GET "/workflows/$WF_ID/executions?maxResult=5" \
-  | jq -r '.relations.link[]? // .link[]?
-           | [(.attributes[]? | select(.name == "id") | .value),
-              (.attributes[]? | select(.name == "state") | .value),
-              (.attributes[]? | select(.name == "startDate") | .value)] | @tsv'
+vro GET "/workflows/$WF_ID/executions" \
+  | jq -r '[.relations.link[] | select(.rel == "down") | .attributes | from_entries]
+           | sort_by(.startDate) | reverse | .[:5][]
+           | [.id, .state, .startDate] | @tsv'
 ```
 
 The run you started in the client is there, `completed`, with its ID and start time.
 
-<Verify>Run step 8 on 9.1.1 and record the shape of the executions list (whether the links are under <code>relations.link</code> or <code>link</code>), the attribute names for state and start date, whether <code>maxResult</code> is honoured, and the sort order. Simplify the <code>jq</code> filter to match.</Verify>
+On 9.1.1 the runs are under `relations.link`, as links with `rel` = `down`, next to two links that aren't runs (`up` and `add`). Each run has the attributes `id`, `name`, `state`, `startDate`, `endDate`, `startedBy` and `currentItemDisplayName`, and `relations.total` counts them. The list comes oldest first, and `sortOrder` didn't change that in the lab, so the filter sorts by `startDate` itself. `maxResult` is honoured, but it keeps the *oldest* runs, so don't use it to get the latest ones.
 
 **C. The Orchestrator embedded in VCF Automation**
 
