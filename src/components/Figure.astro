@@ -6,7 +6,18 @@ interface Props { n: string; caption: string; src?: string; alt?: string; captur
 const { n, caption, src, alt, capture, added } = Astro.props;
 const fresh = await isNew(added);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const url = src ? `${base}/${src.replace(/^\//, '')}` : null;
+// ?v=<hash of the file> makes browsers fetch a screenshot again whenever it changes.
+let url: string | null = null;
+if (src) {
+  const rel = src.replace(/^\//, '');
+  let v = '';
+  try {
+    const { readFileSync } = await import('node:fs');
+    const { createHash } = await import('node:crypto');
+    v = createHash('md5').update(readFileSync(`public/${rel}`)).digest('hex').slice(0, 8);
+  } catch { v = ''; }
+  url = `${base}/${rel}${v ? `?v=${v}` : ''}`;
+}
 ---
 <figure class="ob-figure not-content">
   {url ? (
