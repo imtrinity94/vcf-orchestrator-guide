@@ -15,8 +15,8 @@ Lab: VCF 9.1, Orchestrator 9.1.1. Save PNGs at roughly 1400 px wide, crop to the
 | 1.7 | `ch01/fig-1-7.png` | `vracli service status`, all services Started and Healthy | Captured (hostname redacted to vco01) |
 | 1.8 | `ch01/fig-1-8.png` | `kubectl -n prelude get pods`, all Running | Captured (hostname redacted to vco01) |
 | 1.9 | `ch01/fig-1-9.png` | vSphere SSO, Users and Groups > Groups > Add, group `OrchestratorAdmins` | LDAP/SSO configuration pages |
-| 1.10 | `ch01/fig-1-10.png` | `vracli vro authentication set -p tm` for an All Apps org, then `vracli vro authentication` | Captured (secrets and IDs redacted) |
-| 1.11 | `ch01/fig-1-11.png` | Browser DevTools, Network tab, Authorization request header | Captured (token and user name blurred) |
+| 1.10 | `ch01/fig-1-10.png` | Browser DevTools, Network tab, Authorization request header | Captured (token and user name blurred) |
+| 1.11 | `ch01/fig-1-11.png` | `vracli vro authentication set -p tm` for an All Apps org, then `vracli vro authentication` | Captured (secrets and IDs redacted) |
 | 1.12 | `ch01/fig-1-12.png` | Provider Management, Feature Flags, Advanced Rights Bundle Mode enabled | Captured |
 | 1.13 | `ch01/fig-1-13.png` | Provider Management, Rights Bundles, publish Orchestrator Rights Bundle to the org | Captured (other org names hidden) |
 | 1.14 | `ch01/fig-1-14.png` | All Apps org, New Integration of type Orchestrator after Validate | Captured |
