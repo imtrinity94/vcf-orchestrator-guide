@@ -23,7 +23,7 @@ vSphere authentication is the classic setup: infrastructure teams log in to Orch
 1. In the vSphere Client, go to **Menu** > **Administration** > **Single Sign On** > **Users and Groups** and open the **Groups** tab.
 2. Click **Add**, enter a group name such as `OrchestratorAdmins`, keep the domain `vsphere.local`, add yourself under **Add Members**, and click **Add**. Using the built-in `Administrators` group also works, but a dedicated group is easier to audit.
 
-<Figure n="1.6" caption="Creating a dedicated SSO group for Orchestrator administrators."
+<Figure n="1.9" caption="Creating a dedicated SSO group for Orchestrator administrators."
   capture="vSphere Client 9, <b>Administration > Single Sign On > Users and Groups > Groups > Add</b> with the group name <code>OrchestratorAdmins</code> and one member." />
 
 3. SSH to the appliance as `root` and set vSphere as the provider. You'll be asked for the SSO administrator's password and to accept vCenter's certificate:

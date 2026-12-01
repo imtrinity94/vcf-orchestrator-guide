@@ -9,14 +9,23 @@ Lab: VCF 9.1, Orchestrator 9.1.1. Save PNGs at roughly 1400 px wide, crop to the
 | 1.1 | `ch01/fig-1-1.svg` | Diagram (to be drawn): embedded and standalone Orchestrator, auth providers, plug-in targets | Drawn 2026-11-30 |
 | 1.2 | `ch01/fig-1-2.png` | Provider Consumption org portal, **Orchestrate** tab showing the client dashboard | vCenter Orchestrator Client login |
 | 1.3 | `ch01/fig-1-3.png` | VM Apps org, Integrations > Add Integration > Orchestration, **Embedded** selected | Captured 2026-11-30 |
-| 1.4 | `ch01/fig-1-4.png` | vSphere Client, Deploy OVF Template, **Customize template** for the 9.1 appliance | OVF Customize template (vCO 5.5) |
-| 1.5 | `ch01/fig-1-5.png` | Appliance VM console after first boot, showing the FQDN | Appliance blue console screen |
-| 1.6 | `ch01/fig-1-6.png` | vSphere SSO, Users and Groups > Groups > Add, group `OrchestratorAdmins` | LDAP/SSO configuration pages |
-| 1.7 | `ch01/fig-1-7.png` | All Apps org, Administer > Connections > Integrations > Orchestrator form after Validate | vRA endpoint configuration |
-| 1.8 | `ch01/fig-1-8.png` | VCF Operations, Fleet Management > Identity & Access > VCF Other Components, new OIDC client | — |
-| 1.9 | `ch01/fig-1-9.png` | Orchestrator Client dashboard with the navigation fully expanded | Captured 2026-11-30 |
-| 1.10 | `ch01/fig-1-10.png` | Run dialog of **Add a vCenter Server instance**, connection properties page | Captured 2026-11-30 |
-| 1.11 | `ch01/fig-1-11.png` | Administration > Inventory > vSphere vCenter Server, `vc01.vmw.lab` expanded | Captured 2026-11-30 |
+| 1.4 | `ch01/fig-1-4.png` | vSphere Client, data center Actions menu with **Deploy OVF Template** | Captured (9.0.2 lab deployment, data center name redacted) |
+| 1.5 | `ch01/fig-1-5.png` | Deploy OVF Template, **Ready to complete** with all Customize template properties | Captured (9.0.2 lab deployment) |
+| 1.6 | `ch01/fig-1-6.png` | Appliance VM Summary, powered on, VMware Tools running, FQDN | Captured (9.0.2 lab deployment) |
+| 1.7 | `ch01/fig-1-7.png` | `vracli service status`, all services Started and Healthy | Captured (hostname redacted to vco01) |
+| 1.8 | `ch01/fig-1-8.png` | `kubectl -n prelude get pods`, all Running | Captured (hostname redacted to vco01) |
+| 1.9 | `ch01/fig-1-9.png` | vSphere SSO, Users and Groups > Groups > Add, group `OrchestratorAdmins` | LDAP/SSO configuration pages |
+| 1.10 | `ch01/fig-1-10.png` | `vracli vro authentication set -p tm` for an All Apps org, then `vracli vro authentication` | Captured (secrets and IDs redacted) |
+| 1.11 | `ch01/fig-1-11.png` | Browser DevTools, Network tab, Authorization request header | Captured (token and user name blurred) |
+| 1.12 | `ch01/fig-1-12.png` | Provider Management, Feature Flags, Advanced Rights Bundle Mode enabled | Captured |
+| 1.13 | `ch01/fig-1-13.png` | Provider Management, Rights Bundles, publish Orchestrator Rights Bundle to the org | Captured (other org names hidden) |
+| 1.14 | `ch01/fig-1-14.png` | All Apps org, New Integration of type Orchestrator after Validate | Captured |
+| 1.15 | `ch01/fig-1-15.png` | The integration reopened: Running, data collection completed | Captured |
+| 1.16 | `ch01/fig-1-16.png` | Org portal, Orchestrate tab with the client dashboard | Captured |
+| 1.17 | `ch01/fig-1-17.png` | VCF Operations, Fleet Management > Identity & Access > VCF Other Components, new OIDC client | — |
+| 1.18 | `ch01/fig-1-18.png` | Orchestrator Client dashboard with the navigation fully expanded | Captured 2026-11-30 |
+| 1.19 | `ch01/fig-1-19.png` | Run dialog of **Add a vCenter Server instance**, connection properties page | Captured 2026-11-30 |
+| 1.20 | `ch01/fig-1-20.png` | Administration > Inventory > vSphere vCenter Server, `vc01.vmw.lab` expanded | Captured 2026-11-30 |
 
 ## Chapter 2
 

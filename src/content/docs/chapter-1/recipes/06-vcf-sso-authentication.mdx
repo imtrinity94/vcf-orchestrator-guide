@@ -24,7 +24,7 @@ VCF 9 introduced **VCF SSO**: one identity broker in front of vCenter, NSX, VCF 
 1. Log in to VCF Operations as an administrator and go to **Fleet Management** > **Identity & Access** > **VCF Other Components**.
 2. Create an OIDC client for Orchestrator: give it a name, choose the identity broker and VCF instance, leave both redirect URLs empty, generate the client, and click **Save**. Copy the **client ID** and **client secret**.
 
-<Figure n="1.8" caption="Creating an OIDC client for Orchestrator in VCF Operations."
+<Figure n="1.17" caption="Creating an OIDC client for Orchestrator in VCF Operations."
   capture="VCF Operations 9.1, <b>Fleet Management > Identity & Access > VCF Other Components</b>, new OIDC client form. Mask the secret." />
 
 3. SSH to the appliance as `root` and set VCF SSO as the provider. The hostname is the identity broker's URL, including the `/acs/t/<tenant>` path:

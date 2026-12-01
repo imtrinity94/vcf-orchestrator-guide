@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 0.10.0 — 2026-12-01
+
+- **Standalone appliance, from a real deployment.** Recipes 1.2 and 1.5 now follow a full 9.0.2 lab deployment, with 12 new screenshots (figures 1.4–1.8 and 1.10–1.16; customer and secret values redacted):
+  - 1.2: the Deploy OVF Template menu, **Ready to complete** with every property (NTP, FIPS mode, CEIP and domain search path added to step 10), the powered-on VM, and a new step 15 that checks `vracli status`, `vracli service status` and `kubectl -n prelude get pods`.
+  - 1.5: binding to an All Apps organization (a password failed, a bearer token worked, and the service-account warning), reading back `vracli vro authentication`, taking a bearer token from the browser, the **Advanced Rights Bundle Mode** feature flag that must be on before the **Orchestrator Rights Bundle** is published, adding and checking the integration, and the **Orchestrate** tab. VM Apps organizations follow the same steps; the differences are noted.
+  - 1.5: what to do when the **Orchestrate** tab doesn't load.
+- Chapter 1 figures renumbered in page order (old 1.6–1.11 are now 1.9 and 1.17–1.20).
+
 ## 0.9.0 — 2026-12-01
 
 - **Figure viewer.** Click (or press Enter on) any screenshot to open it full screen, fitted to the window. **+** and **−** zoom up to 400%, the percentage button fits it again, and drag pans a zoomed image. **‹** and **›** step through every figure on the page, as do the arrow keys; Esc closes. Motion is a short fade and is off for readers who ask for reduced motion.

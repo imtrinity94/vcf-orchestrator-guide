@@ -4,9 +4,12 @@ description: Recipe 1.5 — tie a standalone Orchestrator to a VM Apps or All Ap
 sidebar:
   label: 1.5 VCF Automation authentication
   order: 5
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
+import New from '../../../../components/New.astro';
+import Verify from '../../../../components/Verify.astro';
 
 When Orchestrator does extensibility work for VCF Automation, such as subscriptions, custom resources, or catalog workflows, it should authenticate against the VCF Automation organization it serves. This gives you the full role model: administrators, workflow designers, viewers, and group permissions.
 
@@ -20,9 +23,18 @@ When Orchestrator does extensibility work for VCF Automation, such as subscripti
 
 <Recipe type="how">
 
+The walkthrough and screenshots below come from a real setup in the author's lab <New since="2026-12-01" />: a standalone 9.0.2 appliance (`orchestrator2.vmw.lab`, the book's `vco01`) bound to an **All Apps** organization, `all-apps-mg`, that doesn't use VPC networking. A **VM Apps** organization is set up the same way: the same `vracli` command with the VM Apps organization's name, the same `deploy.sh`, and an Orchestrator integration in that organization. The differences are noted where they come up.
+
 #### A. Bind Orchestrator to the organization
 
-1. SSH to the appliance as `root` and run the command for your organization type. You'll be asked for the password. An API token also works.
+1. SSH to the appliance as `root` and run the command for your organization type. Accept the certificates it shows, then enter a credential. The prompt asks for an *API token, Bearer Token, Password*, and any of the three is accepted.
+
+```bash title="root@vco01 — All Apps organization"
+vracli vro authentication set -p tm \
+  -u admin \
+  -hn https://auto.vmw.lab/ \
+  --tenant all-apps-mg
+```
 
 ```bash title="root@vco01 — VM Apps organization"
 vracli vro authentication set -p tm \
@@ -31,39 +43,73 @@ vracli vro authentication set -p tm \
   --tenant my-vm-apps-org
 ```
 
-```bash title="root@vco01 — All Apps organization"
-vracli vro authentication set -p tm \
-  -u provideradmin \
-  -hn https://auto.vmw.lab \
-  --tenant my-all-apps-org
+   In the lab, the administrator's **password** didn't work for the All Apps organization: the command ended with *pod prelude/vro-cli-… terminated (Error)*. A **bearer token** copied from the browser did. The command then warned *Could not create a Service Account. Some functionality may be impacted. Continue with configuration? [y/N]*; answering `y` finished with *The authentication provider has been successfully registered.*
+
+2. Check what was stored:
+
+```bash title="root@vco01"
+vracli vro authentication
 ```
 
-2. Redeploy the Orchestrator services:
+<Figure n="1.10" added="2026-12-01" caption="Binding the appliance to an All Apps organization, and the stored configuration."
+  src="screenshots/ch01/fig-1-10.png"
+  alt="SSH session as root on the appliance. vracli vro authentication set -p tm -u admin -hn https://auto.vmw.lab/ --tenant all-apps-mg shows the certificates of auto.vmw.lab and the VMW-CA root and asks to accept them. Two attempts with a password end in pod prelude/vro-cli terminated (Error); the third, with a bearer token, warns that a service account could not be created and registers the provider. vracli vro authentication then prints JSON with the authentication provider csp, the external URL https://auto.vmw.lab/tm, the redirect URI on the appliance's FQDN, and redacted tenant and service account values." />
+
+   The answer names the provider `csp`, points `vco.csp.external.url` at `https://auto.vmw.lab/tm`, and registers a redirect URI on the appliance's own FQDN. If that FQDN is wrong, logins will fail later, so check it here.
+
+3. Redeploy the Orchestrator services. This step isn't optional: the new provider is only used after it.
 
 ```bash title="root@vco01"
 /opt/scripts/deploy.sh
 ```
 
-#### B. Add the integration in VCF Automation
+**Get a bearer token from the browser**
 
-For a **VM Apps** organization:
+4. Log in to the organization's portal, open the browser's developer tools on the **Network** tab, and click any request to the VCF Automation API. Under **Request Headers**, the value of **Authorization** after `Bearer ` is your token. Paste it at the prompt in step 1 straight away: it's short-lived, and it carries your rights, so don't save it anywhere.
 
-1. Log in to the organization as an organization administrator.
-2. Go to **Infrastructure** > **Integrations** > **Add Integration** > **Orchestration**.
-3. Enter a name, choose **User-deployed VCF Operations Orchestrator**, enter `https://vco01.vmw.lab`, and click **Add**.
-4. Click **Start Data Collection**, then check that workflows appear under **Orchestrator** > **Library** > **Workflows**.
+<Figure n="1.11" added="2026-12-01" caption="Copying a bearer token from the browser's developer tools."
+  src="screenshots/ch01/fig-1-11.png"
+  alt="VCF Automation All Apps organization portal at auto.vmw.lab/tenant/all-apps-mg, Administer > Access Control, with Chrome developer tools open on the Network tab. A request is selected and its Request Headers show the Authorization header highlighted; the token value is blurred." />
 
-For an **All Apps** organization:
+#### B. Publish the Orchestrator rights (All Apps)
 
-1. Log in to the organization portal with provider administrator credentials.
-2. Go to **Administer** > **Connections** > **Integrations** and select **Orchestrator**.
-3. Enter a name, set **VCF Operations Orchestrator URL** to `https://vco01.vmw.lab:443` (or the load balancer address, for a cluster), click **Validate**, then **Add**.
-4. In the **Provider Management** portal, go to **Administer** > **Access Control** > **Rights Bundles**, open the **Orchestrator** rights bundle, click **Publish**, and select the organization.
+5. In the **Provider Management** portal, go to **Administration** > **Feature Flags** and check that **Advanced Rights Bundle Mode** is **Enabled**. Do this before step 6. If you publish the rights bundle first, it looks published, but the **Orchestrate** tab in the organization never loads.
 
-<Figure n="1.7" caption="Adding a standalone Orchestrator to an All Apps organization."
-  capture="VCF Automation 9.1, All Apps organization, <b>Administer > Connections > Integrations > Orchestrator</b> form with the URL filled in and <b>Validate</b> succeeded." />
+<Figure n="1.12" added="2026-12-01" caption="The Advanced Rights Bundle Mode feature flag, enabled."
+  src="screenshots/ch01/fig-1-12.png"
+  alt="Provider Management, Feature Flags: Advanced Rights Bundle Mode, usage Alpha, state Enabled, description This feature enables custom management of rights bundles." />
 
-#### C. Give people roles
+6. Go to **Administration** > **Access Control** > **Rights Bundles**, open the menu of **Orchestrator Rights Bundle**, and click **Publish**. Switch on **Publish to Tenants**, select your organization (or switch on **Publish to All Tenants**), and click **Save**.
+
+<Figure n="1.13" added="2026-12-01" caption="Publishing the Orchestrator Rights Bundle to one organization."
+  src="screenshots/ch01/fig-1-13.png"
+  alt="Provider Management at auto.vmw.lab/provider/access-control/rights-bundles. Administration > Access Control is selected; the list shows Default Tenant Rights Bundle, Orchestrator Rights Bundle (highlighted) and System Rights Bundle. The dialog Publish Rights Bundle Orchestrator Rights Bundle has Publish to Tenants on and the organization all-apps-mg selected; the other organization names are hidden." />
+
+<Verify>The lab walked steps 5 and 6 for an All Apps organization. Check whether a VM Apps organization needs the feature flag and the rights bundle too, or only the integration in part C.</Verify>
+
+#### C. Add the integration
+
+7. In the organization's portal, go to **Administer** > **Connections** > **Integrations** and add a new integration of type **Orchestrator**. Enter a **Name** and a **Description**, set **VCF Operations Orchestrator URL** to `https://vco01.vmw.lab:443` (or the load balancer address, for a cluster), click **Validate**, and wait for *Credentials validated successfully*. Click **Add**.
+
+<Figure n="1.14" added="2026-12-01" caption="A standalone Orchestrator added to an All Apps organization."
+  src="screenshots/ch01/fig-1-14.png"
+  alt="New Integration form: Type Orchestrator, Name Orchestrator2, Description External, VCF Operations Orchestrator URL https://orchestrator2.vmw.lab:443, and after Validate the message Credentials validated successfully. Add and Cancel buttons." />
+
+8. Close the integration and open it again. Its status is **Running**, with gauges for CPU, heap, non-heap memory and the root file system, and *Data collection completed* once the first collection has run. **Start Data Collection** runs one now.
+
+<Figure n="1.15" added="2026-12-01" caption="The integration running, after its first data collection."
+  src="screenshots/ch01/fig-1-15.png"
+  alt="The Orchestrator integration reopened: a check mark and RUNNING, gauges CPU 2%, Heap 21%, Non-Heap 27%, Root FS 9%, View More and Start Data Collection buttons, and Status Data collection completed 3 minutes ago. Name Orchestrator2, Description External, URL https://orchestrator2.vmw.lab:443." />
+
+   In a **VM Apps** organization, the integration is added from the organization's **Integrations** page in the same way: pick **Orchestration** (or **Orchestrator**), choose the user-deployed instance rather than the embedded one, and enter the same URL.
+
+9. Click the **Orchestrate** tab at the top of the portal. The Orchestrator Client opens on its dashboard.
+
+<Figure n="1.16" added="2026-12-01" caption="The standalone Orchestrator, opened from the organization's Orchestrate tab."
+  src="screenshots/ch01/fig-1-16.png"
+  alt="VCF Automation organization portal with the top tabs Overview, Build & Deploy, Manage & Govern, Orchestrate (selected), Administer and Inbox. The Orchestrator Client dashboard shows Workflow Runs N/A, Favorite Workflows (0), Waiting for Input (0), an empty Recent Workflow Runs list and Requiring Attention, with the navigation Library, Activity, Assets and Administration." />
+
+#### D. Give people roles
 
 In a VM Apps organization, go to **Infrastructure** > **Access Control** > **Users**, edit a user, and assign **Orchestrator Workflow Designer** (or **Orchestrator Viewer**). In an All Apps organization, assign the Orchestrator rights from the published bundle to the roles that need them.
 
@@ -78,6 +124,16 @@ VCF Automation collects workflows from Orchestrator every **10 minutes**. It onl
 </Recipe>
 
 <Recipe type="more">
+
+**The Orchestrate tab doesn't load** <New since="2026-12-01" />. First check the feature flag and the rights bundle (steps 5 and 6). Then make sure the appliance advertises its own FQDN, and redeploy:
+
+```bash title="root@vco01"
+vracli load-balancer set vco01.vmw.lab
+/opt/scripts/deploy.sh
+```
+
+Finally, open `https://vco01.vmw.lab` in the same browser and accept its certificate if the browser asks. In the lab, these steps together brought the tab back.
+
 
 **Upgraded from Aria Automation 8.x?** Existing Orchestrator integrations and their content carry over into the corresponding VM Apps organization automatically. There's nothing to redo.
 
