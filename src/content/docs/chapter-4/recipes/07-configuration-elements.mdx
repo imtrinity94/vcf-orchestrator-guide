@@ -123,7 +123,7 @@ settings.setAttributeWithKey("lastSnapshotReport", new Date());
 <Figure n="4.21" caption="The values from the configuration elements in a run, and the value the run wrote back."
   capture="Two panes: the run of <b>Report old snapshots</b>, <b>Variables</b> tab with <code>vcenterName</code> = <code>vc01.vmw.lab</code>, <code>maxAgeDays</code> = <code>7</code>, and <code>report</code>; and element <code>vcfguide-settings</code>, <b>Variables</b> tab, with <code>lastSnapshotReport</code> set to the run's time." />
 
-<Verify>Check on 9.1.1 that <code>setAttributeWithKey</code> on an existing variable saves the new value at once, without a separate save call, and that it keeps the type <code>Date</code>. Also check how a <code>SecureString</code> value read with <code>getAttributeWithKey</code> arrives in the script and in the PowerCLI action.</Verify>
+Checked on 9.1.1 in the lab: `setAttributeWithKey` on an existing variable saves the new value at once, with no separate save call, and `lastSnapshotReport` keeps the type `Date`. The password read with `getAttributeWithKey` is an attribute of type `SecureString` whose `value` is the plain text, and the PowerCLI action receives it as a plain string and connects with it.
 
 </Recipe>
 
@@ -134,9 +134,11 @@ A configuration element is a named list of typed variables, which the scripting 
 There are two ways to get at the values, and they suit different jobs:
 
 - **Binding**, as in step 8, links a workflow variable to one variable of one element. You choose both when you design the workflow. The workflow shows the link, and when you put the workflow in a package, Orchestrator adds the configuration element automatically. Use it for settings that every run uses, such as `snapshotMaxAgeDays`.
-- **Scripting**, as in steps 9 to 11, finds the element by its folder and name while the run is going. `Server.getConfigurationElementCategoryWithPath` returns the category, or `null` if there's none. Its `configurationElements` property lists the elements in it, and an element's `getAttributeWithKey` returns the attribute, whose `value` holds the value. Use it when the run decides which element it needs, as with one element per vCenter. A package doesn't know about elements that a script finds by name, so add them to the package yourself (Chapter 6).
+- **Scripting**, as in steps 9 to 11, finds the element by its folder and name while the run is going. `Server.getConfigurationElementCategoryWithPath` returns the category, or `null` if there's none. Its `configurationElements` property lists the elements in it, or is `null` when the folder is empty (checked on 9.1.1), which is why step 9 writes `category.configurationElements || []`. An element's `getAttributeWithKey` returns the attribute, whose `value` holds the value. Use it when the run decides which element it needs, as with one element per vCenter. A package doesn't know about elements that a script finds by name, so add them to the package yourself (Chapter 6).
 
 `setAttributeWithKey` writes a value back. It changes the element on the server for everyone: the next run, and any run going on at the same time, sees the new value. It's meant for occasional state, like the time of the last report, not for something many runs change at once.
+
+When the variable doesn't exist yet, `setAttributeWithKey(key, value)` creates it with a type guessed from the value, and a password becomes a plain `string`. Pass the type as a third argument to get it right: `element.setAttributeWithKey("password", secret, "SecureString")`. On 9.1.1, a password added without that third argument showed up in the client as a readable string.
 
 **SecureString.** A `SecureString` value is stored encrypted and hidden in the client. Inside a script it's an ordinary string, because the script needs the real value to use it. That's why the script logs the user and never the password (recipe 4.6). Anyone who can run a script that reads the element can read the password, so protect the folder with permissions, and give the account no more rights in vCenter than the workflow needs.
 
@@ -162,7 +164,21 @@ There are two ways to get at the values, and they suit different jobs:
 
 **Changing values from outside.** The Orchestrator REST API can read and update configuration elements, so a pipeline or another tool can set values without the client. That's how you'd load the production values after importing a package without them.
 
-<Verify>Check the 9.1 REST API calls for configuration elements (<code>GET</code> and <code>PUT</code> on <code>/vco/api/configurations/&#123;id&#125;</code> in 8.x) and whether a <code>SecureString</code> value can be set through them.</Verify>
+On 9.1.1, `GET /vco/api/configurations/{id}` returns the element with its attributes, and `PUT` on the same path saves it. The `PUT` replaces the whole list of attributes, so send every attribute back, not just the one you change, or the others are deleted. Read the element, change the one value, and put the whole thing back.
+
+A `GET` never shows a password. A `SecureString` attribute comes back encrypted, with a flag that says so:
+
+```json title="A SecureString attribute from GET /vco/api/configurations/{id} (9.1.1)"
+{
+  "name": "password",
+  "type": "SecureString",
+  "value": { "secure-string": { "value": "14BI43U6FO64…", "isPlainText": false } }
+}
+```
+
+Sent back unchanged in a `PUT`, the encrypted value stays as it is.
+
+<Verify>Check on 9.1.1 that a <code>PUT</code> with <code>"isPlainText": true</code> and a plain-text value sets a new password, and that it's stored encrypted afterwards.</Verify>
 
 </Recipe>
 

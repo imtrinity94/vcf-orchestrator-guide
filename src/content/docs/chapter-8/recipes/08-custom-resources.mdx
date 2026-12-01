@@ -93,10 +93,30 @@ resources:
       folderName: ${input.folderName}
 ```
 
-8. Deploy it with a folder name of your choice. VCF Automation runs **Create a VM folder** and keeps the returned folder as the resource. Open the deployment: the resource shows the properties of the `VC:VmFolder` object.
+8. Deploy it with a folder name of your choice. VCF Automation runs **Create a VM folder** and keeps the returned folder as the resource. Open the deployment: the resource `folder` has the state **OK**, and its properties hold your input and the stored object:
+
+```json title="Properties of the deployed resource (9.1.1 lab)"
+{
+  "resourceName": "vcfguide-cr-test",
+  "folderName": "vcfguide-cr-test",
+  "folder": {
+    "id": "group-v2271",
+    "name": "vcfguide-cr-test",
+    "type": "VmFolder",
+    "sdkId": "vc01.example.com/group-v2271",
+    "dunesId": "vc01.example.com,id:group-v2271",
+    "@fullType": "VC:VmFolder"
+  }
+}
+```
+
+`dunesId` is the Orchestrator ID of the object, the one VCF Automation hands back to the destroy workflow.
+
 9. Delete the deployment. VCF Automation runs **Delete a VM folder** with the stored folder, and the folder disappears from vCenter.
 
-<Verify>Run steps 4–9 on 9.1.1 and record the menu path, the labels of the custom resource form, the properties the deployment shows for a <code>VC:VmFolder</code>, and the run that the deletion starts in Orchestrator. Steps 1–3 were run in the lab on 9.1.1.</Verify>
+In the 9.1.1 lab, the run of **Create a VM folder** in Orchestrator shows the user who requested the deployment under **Started by**, and its inputs carry extra `__metadata_` values that VCF Automation adds: `__metadata_userName`, `__metadata_projectId`, `__metadata_deploymentId`, `__metadata_requestId` and `__metadata_orgId`. You don't declare them. Workflows written for Aria Automation 8.x read them with `System.getContext().getParameter("__metadata_userName")`, for example to tag or log what they build; this book didn't test that call on 9.1.1.
+
+<Verify>Steps 1–3 and the deployment and deletion in steps 7–9 were run in the 9.1.1 lab, with the custom resource type created through the API. Record the menu path and the labels of the <b>New Custom Resource</b> form in steps 4–6 from the UI.</Verify>
 
 </Recipe>
 
@@ -108,6 +128,7 @@ VCF Automation stores the object that the create workflow returns, by its Orches
 - The destroy workflow must take that same type as its input. VCF Automation passes it the stored object when the deployment, or just the resource, is deleted.
 - Each external type can back only one custom resource per project, or one shared across all projects. You can't have two create workflows that both return `VC:VmFolder` for the same project. If you need that, make the type shared once, or define it per project.
 - The inputs of the create workflow become the properties of the resource type, so keep them plain: `string`, `number` and `boolean` inputs map cleanly to cloud template properties.
+- The outputs of the create workflow become **computed** properties: read-only, filled in after the create run. If you define the type through the API (`POST /form-service/api/custom/resource-types`) instead of the UI, list each output in the properties schema with `"computed": true` and `"readOnly": true`. Leave one out and the API answers `400` with *[folder] are computed. Cannot be removed from the schema.*
 
 <ThenNow
   then="vRealize Automation 7 called these XaaS blueprints. They could run any workflow, with or without a custom resource, and the provisioning and disposal options decided what happened to the resource."

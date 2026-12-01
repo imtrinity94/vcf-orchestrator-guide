@@ -111,7 +111,13 @@ function Handler($context, $inputs) {
 <Figure n="4.15" caption="The PowerCLI action's result: old snapshots on vc01.vmw.lab."
   capture="Run of action <code>getSnapshotReport</code> against <code>vc01.vmw.lab</code> with <code>maxAgeDays</code> = <code>7</code>: result with <code>vcenter</code>, <code>maxAgeDays</code>, <code>count</code>, and a multi-line <code>report</code>, and the <code>Write-Host</code> line in the log. Blur the password." />
 
-<Verify>Run steps 7–11 on 9.1.1: confirm the runtime label (the 9.0 docs say <b>PowerCLI 9.1.1 (PowerShell 7.6)</b>; 9.1 may ship VCF PowerCLI 9 instead), that 512 MB is enough to connect, how a <code>SecureString</code> input arrives in PowerShell (plain string or <code>SecureString</code> object, since <code>Connect-VIServer -Password</code> expects a string), and that the hashtable arrives as <code>Properties</code>.</Verify>
+Checked on 9.1.1 in the lab:
+
+- The runtime is **PowerCLI 9.1.1 (PowerShell 7.6)**; in the action's REST definition it's `powercli:9.1.1-powershell-7.6`.
+- 512 MB is enough to load PowerCLI, connect, list snapshots and disconnect. A run took 15 to 20 seconds.
+- A `SecureString` input arrives in PowerShell as a plain string, so `Connect-VIServer -Password $inputs.password` works as written.
+- The hashtable comes back to a JavaScript caller as `Properties`: `report.get("count")` works, as in step 12.
+- PowerCLI still prints its CEIP notice, about ten lines, to the log on every run, even with `-ParticipateInCeip $false` at session scope. The notice is printed while the module loads, before your script can change the setting. It's harmless.
 
 **Call it from JavaScript**
 
