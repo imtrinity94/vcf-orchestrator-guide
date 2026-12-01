@@ -41,18 +41,11 @@ The example is one most teams need: **decommissioning a VM**. Someone asks for a
    | **What information?** | The VM, a ticket number, who asked, the holding folder, the grace period in days. |
    | **Where does it come from?** | VM and ticket: inputs. Who asked: the user running the workflow. Folder and grace period: a configuration element, so they can change without touching code. |
 
-2. Split the steps into **automation** and **orchestration**. Automation pieces each do one thing to one object: power off a VM, write a note, move a VM. Orchestration pieces put them in order and decide what happens when one fails. Draw it:
+2. Split the steps into **automation** and **orchestration**. Automation pieces each do one thing to one object: power off a VM, write a note, move a VM. Orchestration pieces put them in order and decide what happens when one fails. Figure 9.1 shows the result, one layer per row.
 
-```text title="The decommissioning solution, top to bottom"
-Entry workflows (who starts it)       VCFG - VM - Decommission VM          VCFG - VM - Delete Retired VMs
-                                      (01 Catalog: people, ticket tool)   (05 Utilities: scheduled)
-                                                  │                                   │
-Library workflow (the use case)       VCFG - LIB - Retire VM                          │
-                                       │          │          │                        │
-Actions (one job each)            powerOffVm  markVmRetired  moveVmToFolder     deleteVm, waitForTask
-                                       │          │          │                        │
-Shared building block                 └──────────┴──── waitForTask (com.vcfguide.core.vc) ┘
-```
+<Figure n="9.1" added="2026-12-01" caption="The decommissioning solution, layer by layer."
+  src="screenshots/ch09/fig-9-1.svg"
+  alt="Four layers. Entry workflows: VCFG - VM - Decommission VM, started by people or a ticket tool, and VCFG - VM - Delete Retired VMs, started by a daily schedule; the configuration element VCFG_Decommission_Lab gives both the retire folder and the grace period. Library workflow: VCFG - LIB - Retire VM, called by Decommission VM. Actions in com.vcfguide.vm: powerOffVm, markVmRetired and moveVmToFolder. Shared: waitForTask in com.vcfguide.core.vc, used by the three actions and by the delete script." />
 
 #### B. Build the bottom: one action per job
 
@@ -123,7 +116,7 @@ System.log("[VCFG][moveVmToFolder] " + vm.name + " moved to " + folder.name);
 
 7. **Test each action on its own** before you go on, with **Run** on the action itself: `powerOffVm` on `vcfguide-test-01` (run it twice; the second run returns `already`), `markVmRetired` with the ticket `CHG-0001`, and `moveVmToFolder` into `vcfguide-retired`. Check each result in the vSphere Client. Then move the VM back and power it on for part C.
 
-<Figure n="9.1" caption="An action tested on its own before anything calls it."
+<Figure n="9.2" caption="An action tested on its own before anything calls it."
   capture="Run of the action <code>com.vcfguide.vm/markVmRetired</code> on <code>vcfguide-test-01</code> with <code>ticketId</code> = <code>CHG-0001</code>: the result <i>RETIRED 2026-…Z ticket CHG-0001 by …</i>, and the VM's <b>Notes</b> in the vSphere Client showing the same line." />
 
 #### C. The middle: one library workflow for the use case
@@ -198,12 +191,12 @@ System.log("[VCFG][Delete Retired VMs] " + deleted + " VM(s) deleted");
 
    Schedule it once a day (recipe 7.7). A VM someone powered on again is never deleted: that's how a person says "wait".
 
-<Figure n="9.2" caption="The solution in the Orchestrator Client: thin entry workflows, one library workflow, and actions."
+<Figure n="9.3" caption="The solution in the Orchestrator Client: thin entry workflows, one library workflow, and actions."
   capture="<b>Library</b> > <b>Workflows</b>, tree view of <b>VCF Orchestrator Guide/Chapter 9</b> with <b>VCFG - VM - Decommission VM</b> in 01 Catalog/VM, <b>VCFG - LIB - Retire VM</b> in 04 Library/VM, <b>VCFG - VM - Delete Retired VMs</b> in 05 Utilities; beside it, the schema of <b>VCFG - LIB - Retire VM</b> with its three action elements." />
 
 <Checked where="embedded" version="9.1.1" date="2026-12-01">With a read-only test action: a VM's <code>parent</code> is a <code>VC:VmFolder</code>; its <code>childEntity</code> lists folders and VMs, and <code>instanceof VcVirtualMachine</code> keeps the VMs (13 of 21 children in the lab); <code>vm.guest.toolsRunningStatus</code> reads as text such as <code>guestToolsNotRunning</code>; an empty <code>vm.config.annotation</code> is an empty string; and <code>new Date(d.toISOString())</code> gives back exactly the same time in Rhino 1.9.1.</Checked>
 
-<Verify>Still to run on 9.1.1 with a disposable VM: the three actions and the workflows end to end; that <code>vm.runtime.powerState</code> is read again on each pass of the loop in <code>powerOffVm</code> (as <code>task.info</code> is, recipe 8.1); and that a configuration variable of type <code>VC:VmFolder</code> can be bound to a workflow variable. Then take Figures 9.1 and 9.2.</Verify>
+<Verify>Still to run on 9.1.1 with a disposable VM: the three actions and the workflows end to end; that <code>vm.runtime.powerState</code> is read again on each pass of the loop in <code>powerOffVm</code> (as <code>task.info</code> is, recipe 8.1); and that a configuration variable of type <code>VC:VmFolder</code> can be bound to a workflow variable. Then take Figures 9.2 and 9.3.</Verify>
 
 </Recipe>
 

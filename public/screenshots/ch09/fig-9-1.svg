@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 730" width="1600" height="730" role="img" aria-labelledby="t d">
+  <title id="t">The decommissioning solution, layer by layer</title>
+  <desc id="d">Four layers. Entry workflows: VCFG - VM - Decommission VM, started by people or a ticket tool, and VCFG - VM - Delete Retired VMs, started by a daily schedule. Library workflow: VCFG - LIB - Retire VM, called by Decommission VM. Actions: powerOffVm, markVmRetired and moveVmToFolder, called by Retire VM. Shared building block: waitForTask in com.vcfguide.core.vc, used by the three actions and by the delete script. The configuration element VCFG_Decommission_Lab gives both entry workflows the retire folder and the grace period.</desc>
+  <defs>
+    <style>
+      text { font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; fill: #24292f; }
+      .h { font-size: 21px; font-weight: 600; }
+      .h3 { font-size: 18px; font-weight: 600; }
+      .s { font-size: 15px; fill: #57606a; }
+      .sec { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; fill: #6e7781; }
+      .mono { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 17px; fill: #24292f; }
+      .monos { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 14px; fill: #57606a; }
+      .line { stroke: #6e7781; stroke-width: 2; fill: none; }
+      .cfg { stroke: #23804f; stroke-width: 2; fill: none; stroke-dasharray: 7 6; }
+      .band { fill: #f3f1ed; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#23804f"/></marker>
+  </defs>
+  <rect width="1600" height="740" fill="#fbfaf8"/>
+
+  <!-- layer bands and labels -->
+  <rect class="band" x="30" y="70" width="1540" height="150" rx="12"/>
+  <rect class="band" x="30" y="250" width="1540" height="130" rx="12"/>
+  <rect class="band" x="30" y="410" width="1540" height="130" rx="12"/>
+  <rect class="band" x="30" y="570" width="1540" height="130" rx="12"/>
+  <text class="sec" x="52" y="132">ENTRY WORKFLOWS</text>
+  <text class="s" x="52" y="156">who starts it</text>
+  <text class="sec" x="52" y="306">LIBRARY WORKFLOW</text>
+  <text class="s" x="52" y="330">the use case</text>
+  <text class="sec" x="52" y="466">ACTIONS</text>
+  <text class="s" x="52" y="490">one job each</text>
+  <text class="sec" x="52" y="626">SHARED</text>
+  <text class="s" x="52" y="650">any solution may use it</text>
+
+
+  <!-- entry workflows -->
+  <rect x="290" y="90" width="430" height="110" rx="10" fill="#fff4ee" stroke="#b84a12" stroke-width="2.5"/>
+  <text class="h" x="310" y="128" style="fill:#b84a12">VCFG - VM - Decommission VM</text>
+  <text class="s" x="310" y="156">01 Catalog/VM</text>
+  <text class="s" x="310" y="180">started by people or a ticket tool</text>
+
+  <rect x="800" y="90" width="430" height="110" rx="10" fill="#fff4ee" stroke="#b84a12" stroke-width="2.5"/>
+  <text class="h" x="820" y="128" style="fill:#b84a12">VCFG - VM - Delete Retired VMs</text>
+  <text class="s" x="820" y="156">05 Utilities</text>
+  <text class="s" x="820" y="180">started by a daily schedule</text>
+
+  <!-- configuration element -->
+  <rect x="1290" y="90" width="260" height="110" rx="10" fill="#eef7f1" stroke="#23804f" stroke-width="2"/>
+  <text class="sec" x="1308" y="118" style="fill:#23804f">CONFIGURATION</text>
+  <text class="monos" x="1308" y="146" style="fill:#24292f">VCFG_Decommission_Lab</text>
+  <text class="s" x="1308" y="176">retireFolder, graceDays</text>
+  <path class="cfg" d="M1290,145 L1240,145" marker-end="url(#g)"/>
+  <path class="cfg" d="M1420,90 L1420,50 L505,50 L505,82" marker-end="url(#g)"/>
+
+  <!-- library workflow -->
+  <rect x="290" y="270" width="430" height="90" rx="10" fill="#ffffff" stroke="#6e7781" stroke-width="2"/>
+  <text class="h" x="310" y="306">VCFG - LIB - Retire VM</text>
+  <text class="s" x="310" y="334">04 Library/VM · no form, called by other workflows</text>
+  <path class="line" d="M505,200 L505,262" marker-end="url(#a)"/>
+
+  <!-- actions -->
+  <rect x="240" y="430" width="200" height="90" rx="10" fill="#ffffff" stroke="#6e7781" stroke-width="2"/>
+  <text class="mono" x="258" y="470">powerOffVm</text>
+  <text class="s" x="258" y="496">guest first, then hard</text>
+  <rect x="455" y="430" width="180" height="90" rx="10" fill="#ffffff" stroke="#6e7781" stroke-width="2"/>
+  <text class="mono" x="473" y="470">markVmRetired</text>
+  <text class="s" x="473" y="496">note on the VM</text>
+  <rect x="650" y="430" width="190" height="90" rx="10" fill="#ffffff" stroke="#6e7781" stroke-width="2"/>
+  <text class="mono" x="668" y="470">moveVmToFolder</text>
+  <text class="s" x="668" y="496">park it</text>
+  <text class="monos" x="52" y="516">com.vcfguide.vm</text>
+  <path class="line" d="M505,360 L505,390 L340,390 L340,422" marker-end="url(#a)"/>
+  <path class="line" d="M505,390 L545,390 L545,422" marker-end="url(#a)"/>
+  <path class="line" d="M545,390 L745,390 L745,422" marker-end="url(#a)"/>
+
+  <!-- shared building block -->
+  <rect x="560" y="590" width="440" height="90" rx="10" fill="#ffffff" stroke="#6e7781" stroke-width="2"/>
+  <text class="mono" x="580" y="630">waitForTask</text>
+  <text class="s" x="580" y="658">com.vcfguide.core.vc · waits for a vCenter task</text>
+  <path class="line" d="M340,520 L340,555 L1015,555"/>
+  <path class="line" d="M545,520 L545,555"/>
+  <path class="line" d="M745,520 L745,555"/>
+  <path class="line" d="M1015,200 L1015,555"/>
+  <path class="line" d="M780,555 L780,582" marker-end="url(#a)"/>
+  <text class="s" x="1030" y="400">its script deletes old VMs</text>
+  <text class="s" x="1030" y="422">and waits with waitForTask</text>
+</svg>

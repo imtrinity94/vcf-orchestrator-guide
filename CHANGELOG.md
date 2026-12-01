@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.15.3 — 2026-12-01
+
+- Recipe 9.1: the text layer diagram is replaced by a drawn figure (Figure 9.1) showing the entry workflows, the library workflow, the actions and the shared `waitForTask`, with the configuration element both entry workflows read. The other chapter 9 figures are renumbered (9.2 to 9.4).
+
 ## 0.15.2 — 2026-12-01
 
 - Recipe 9.1 checked in the lab (read-only test action on 9.1.1): VM folders are listed through `childEntity` filtered with `instanceof VcVirtualMachine`, since `VcVmFolder.vm` is deprecated in the vSphere API; the ISO date round-trip, tools status and empty notes behave as the code expects. Code updated.
