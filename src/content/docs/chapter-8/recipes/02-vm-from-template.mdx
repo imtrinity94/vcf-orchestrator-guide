@@ -99,7 +99,7 @@ if (specName) {
     var manager = template.sdkConnection.customizationSpecManager;
     if (!manager.doesCustomizationSpecExist(specName)) {
         throw "No customization specification called " + specName +
-              " in " + template.sdkConnection.name;
+              " in " + template.sdkConnection.id;
     }
     spec.customization = manager.getCustomizationSpec(specName).spec;
 }
