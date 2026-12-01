@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 0.17.0 — 2026-12-01
+
+- Chapter 9 complete, from the *Coding Design Guide*, each recipe built and run in the 9.1.1 lab:
+  - 9.4 *Setup workflows*: **VCFG - VM - Configure Decommissioning** fills in `VCFG_Decommission` on each Orchestrator, checks the values, and can be run again. Why the element ships in the package empty (bindings follow its ID; a `VC:VmFolder` value only means something to its own vCenter).
+  - 9.5 *Packaging by use case*: `com.vcfguide.core`, `com.vcfguide.vm.decommission` and a separate test package; what Orchestrator adds on its own (shared actions, bound elements) and what it misses (actions called through a variable).
+  - 9.6 *Testing workflows and actions*: the note parsing moved into `getRetiredInfo`, a unit test of 7 plain-string cases, a read-only integration check, and an end-to-end run on three empty test VMs.
+- The configuration element is now `VCFG_Decommission` (no environment suffix), in recipes 9.1, 9.4 to 9.6 and Figure 9.1.
+- Lab finding: `typeof System.getModule("…").someAction` is `"object"` on 9.1.1, so check for an action with the module's `actionDescriptions`.
+
 ## 0.16.0 — 2026-12-01
 
 - Recipe 9.1 built and run end to end in the 9.1.1 lab on a disposable VM: the actions on their own, **Decommission VM** (ticket check, guest shutdown, note, move) and **Delete Retired VMs** (kept within the grace period, skipped when powered on again, deleted when past it). Marked as checked.

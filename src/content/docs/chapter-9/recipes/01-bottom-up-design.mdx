@@ -45,7 +45,7 @@ The example is one most teams need: **decommissioning a VM**. Someone asks for a
 
 <Figure n="9.1" added="2026-12-01" caption="The decommissioning solution, layer by layer."
   src="screenshots/ch09/fig-9-1.svg"
-  alt="Four layers. Entry workflows: VCFG - VM - Decommission VM, started by people or a ticket tool, and VCFG - VM - Delete Retired VMs, started by a daily schedule; the configuration element VCFG_Decommission_Lab gives both the retire folder and the grace period. Library workflows: VCFG - LIB - Retire VM, called by Decommission VM, and VCFG - LIB - Delete VM, called by Delete Retired VMs once for each VM past the grace period. Actions in com.vcfguide.vm: powerOffVm, markVmRetired and moveVmToFolder under Retire VM, deleteVm under Delete VM. Shared: waitForTask in com.vcfguide.core.vc, used by all four actions." />
+  alt="Four layers. Entry workflows: VCFG - VM - Decommission VM, started by people or a ticket tool, and VCFG - VM - Delete Retired VMs, started by a daily schedule; the configuration element VCFG_Decommission gives both the retire folder and the grace period. Library workflows: VCFG - LIB - Retire VM, called by Decommission VM, and VCFG - LIB - Delete VM, called by Delete Retired VMs once for each VM past the grace period. Actions in com.vcfguide.vm: powerOffVm, markVmRetired and moveVmToFolder under Retire VM, deleteVm under Delete VM. Shared: waitForTask in com.vcfguide.core.vc, used by all four actions." />
 
 #### B. Build the bottom: one action per job
 
@@ -138,7 +138,7 @@ return name;
 
 #### C. The middle: one library workflow for the use case
 
-8. Create the configuration element `VCFG_Decommission_Lab` in the folder **VCFG/VM** (recipe 4.7), with `retireFolder` (`VC:VmFolder`) set to `vcfguide-retired`, and `graceDays` (`number`) set to `7`.
+8. Create the configuration element `VCFG_Decommission` in the folder **VCFG/VM** (recipe 4.7), with `retireFolder` (`VC:VmFolder`) set to `vcfguide-retired`, and `graceDays` (`number`) set to `7`. Set the values by hand for now; recipe 9.4 sets them with a workflow, so that the element can travel in a package without them.
 
 9. In **VCF Orchestrator Guide/Chapter 9/04 Library/VM**, create the workflow **VCFG - LIB - Retire VM**, with the inputs `vm` (`VC:VirtualMachine`), `ticketId` (`string`), `requestedBy` (`string`) and `retireFolder` (`VC:VmFolder`), and the output `retiredNote` (`string`). Its schema is a scriptable task, `Check inputs`, then three **Action** elements in a row, `powerOffVm`, `markVmRetired` and `moveVmToFolder`, bound to those inputs, with the variable `timeoutSec` = `300`. It has no form: it's called by other workflows, not by people. The first task checks every input before anything touches the VM:
 
@@ -179,7 +179,7 @@ Callers decide which VMs to delete; this workflow doesn't check notes or dates.
 
 #### D. The top: thin entry workflows
 
-13. In **VCF Orchestrator Guide/Chapter 9/01 Catalog/VM**, create **VCFG - VM - Decommission VM**, with the inputs `vm` and `ticketId`, and the variable `retireFolder`, bound to `VCFG_Decommission_Lab` (**Bind to configuration**, as in recipe 4.7). Add a scriptable task, `Who asked`, that sets the variable `requestedBy`:
+13. In **VCF Orchestrator Guide/Chapter 9/01 Catalog/VM**, create **VCFG - VM - Decommission VM**, with the inputs `vm` and `ticketId`, and the variable `retireFolder`, bound to `VCFG_Decommission` (**Bind to configuration**, as in recipe 4.7). Add a scriptable task, `Who asked`, that sets the variable `requestedBy`:
 
 ```javascript title="VCFG - VM - Decommission VM — Who asked"
 requestedBy = Server.getRunningUser();   // a string on 9.1.1, not a user object
@@ -190,7 +190,7 @@ if (!/^[A-Z]+-\d+$/.test(ticketId)) {
 
    Then a **Workflow** element that calls **VCFG - LIB - Retire VM**. Give the form a VM picker and a ticket field, and nothing else: the folder comes from configuration, the requester from the login.
 
-14. In **05 Utilities**, create **VCFG - VM - Delete Retired VMs**, with no inputs, the output `deletedCount` (`number`), and the variables `retireFolder` and `graceDays`, both bound to `VCFG_Decommission_Lab`. One scriptable task reads the last `RETIRED` line of each VM in the folder and, for each VM older than the grace period, runs **VCFG - LIB - Delete VM**. Copy the ID of **VCFG - LIB - Delete VM** from its **General** tab into the first line:
+14. In **05 Utilities**, create **VCFG - VM - Delete Retired VMs**, with no inputs, the output `deletedCount` (`number`), and the variables `retireFolder` and `graceDays`, both bound to `VCFG_Decommission`. One scriptable task reads the last `RETIRED` line of each VM in the folder and, for each VM older than the grace period, runs **VCFG - LIB - Delete VM**. Copy the ID of **VCFG - LIB - Delete VM** from its **General** tab into the first line:
 
 ```javascript title="VCFG - VM - Delete Retired VMs — Delete old ones"
 // Finds VMs in retireFolder retired more than graceDays ago and deletes each one
@@ -201,7 +201,7 @@ if (!deleteVmWorkflow) {
     throw "[VCFG][Delete Retired VMs] library workflow not found: " + DELETE_VM_ID;
 }
 if (!retireFolder || !(graceDays >= 0)) {
-    throw "[VCFG][Delete Retired VMs] retireFolder and graceDays must be set in VCFG_Decommission_Lab";
+    throw "[VCFG][Delete Retired VMs] retireFolder and graceDays must be set in VCFG_Decommission";
 }
 var cutoff = new Date().getTime() - graceDays * 24 * 3600 * 1000;
 
