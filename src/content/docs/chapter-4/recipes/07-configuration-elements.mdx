@@ -4,6 +4,7 @@ description: Recipe 4.7 — keep settings and credentials out of your code in co
 sidebar:
   label: 4.7 Configuration elements in code
   order: 7
+updated: 2026-12-01
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -40,11 +41,11 @@ In this recipe you create two configuration elements, one for general settings a
 
 **Create an element for the vCenter account**
 
-5. Inside **Chapter 4**, create the folder **vCenters**. In it, create a configuration element named `vc01.vmw.lab`, after the vCenter it describes.
+5. Inside **Chapter 4**, create the folder **vCenters**. In it, create a configuration element named `vc01`, the short name of the vCenter it describes. The client refuses `vc01.vmw.lab`: *Configuration name cannot contain special characters*, and the dots count.
 6. On its **Variables** tab, add `user` of type `string` with the value `svc-vcfguide-ro@vsphere.local`, and `password` of type `SecureString` with the account's password. Save the element.
 
 <Figure n="4.19" caption="A configuration element that holds a vCenter account, in its own folder."
-  capture="<b>Assets</b> > <b>Configurations</b>, folder tree <b>VCF Orchestrator Guide</b> > <b>Chapter 4</b> > <b>vCenters</b> open on the left, element <code>vc01.vmw.lab</code> selected, <b>Variables</b> tab with <code>user</code> (<code>string</code>) and <code>password</code> (<code>SecureString</code>, value hidden)." />
+  capture="<b>Assets</b> > <b>Configurations</b>, folder tree <b>VCF Orchestrator Guide</b> > <b>Chapter 4</b> > <b>vCenters</b> open on the left, element <code>vc01</code> selected, <b>Variables</b> tab with <code>user</code> (<code>string</code>) and <code>password</code> (<code>SecureString</code>, value hidden)." />
 
 <Verify>On 9.1.1, check how folders are created under <b>Assets</b> > <b>Configurations</b> (a <b>New Folder</b> button, or a folder field on the element's <b>General</b> tab), the labels <b>New Configuration</b>, <b>Variables</b>, and <b>New</b>, and whether each variable has its own <b>Save</b> button.</Verify>
 
@@ -99,9 +100,11 @@ var chapter4 = System.getModule("com.vcfguide.chapter4");
 var settingsFolder = "VCF Orchestrator Guide/Chapter 4";
 var vcenterFolder = settingsFolder + "/vCenters";
 
-// The vCenter's name picks the element that holds its account
-var user = chapter4.getConfigValue(vcenterFolder, vcenterName, "user");
-var password = chapter4.getConfigValue(vcenterFolder, vcenterName, "password");
+// The vCenter's short name (vc01 for vc01.vmw.lab) picks the element that holds its account.
+// Element names can't contain dots, so the full host name can't be used.
+var elementName = vcenterName.split(".")[0];
+var user = chapter4.getConfigValue(vcenterFolder, elementName, "user");
+var password = chapter4.getConfigValue(vcenterFolder, elementName, "password");
 System.log("Reading snapshots on " + vcenterName + " as " + user);
 
 var result = chapter4.getSnapshotReport(vcenterName, user, password, maxAgeDays);
