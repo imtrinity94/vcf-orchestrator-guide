@@ -123,7 +123,9 @@ The objects with a history are the ones you write yourself: workflows, actions, 
 
 **History is stored like Git.** Under the client, Orchestrator keeps its content in an internal Git repository on the server. Each save is a commit, the **Version History** tab is that object's log, and **Administration** > **Git History** shows the commits for the whole server. That's why the same history can be pushed to an external Git server in recipe 6.3, and why Broadcom's articles on Git problems talk about Orchestrator's "local repository". It also explains the limits: history lives in Orchestrator's database, so it's as safe as your backup of the appliance (recipe 2.6), and only as long-lived as the server.
 
-<Verify>The description of the internal repository is drawn from Broadcom KB 314887 and KB 446735, which refer to Orchestrator's internal local Git repository and to Git-backed content storage. Confirm on 9.1.1 that <b>Administration</b> > <b>Git History</b> is present and lists local commits even when no external repository is connected.</Verify>
+The 9.1.1 lab bears this out: the versions REST call in There's more returns Git commit IDs, commits that were never pushed carry the tag `@local-only`, and an error from that call names `org.eclipse.jgit`, the Java Git library inside Orchestrator.
+
+<Verify>Confirm on 9.1.1 that <b>Administration</b> > <b>Git History</b> is present and lists local commits even when no external repository is connected.</Verify>
 
 **Deleting marks, it doesn't erase.** A deleted workflow is marked as deleted and moved out of sight, and its version history is kept. Restoring it clears the mark, so it comes back with every earlier version.
 
@@ -147,7 +149,24 @@ The objects with a history are the ones you write yourself: workflows, actions, 
 
 **Version history from the REST API.** The 9.1 API lists a workflow's versions with `GET /vco/api/workflows/{id}/versions`, so a report or a pipeline can see who changed what without opening the client.
 
-<Verify>Call <code>GET /vco/api/workflows/&#123;id&#125;/versions</code> for <b>Report powered-on VMs</b> on 9.1.1 (seen in a comparison of the 9.x API definitions, not in the reference pages) and record the fields of each entry.</Verify>
+On 9.1.1 the answer is a `commits` list, newest first. Each entry is a Git commit of the object:
+
+```json title="One entry from GET /vco/api/workflows/{id}/versions (9.1.1)"
+{
+  "commit": {
+    "authorName": "svc-vcfguide",
+    "authorEmail": "unknown@mail.com",
+    "commitDate": "2026-11-30T17:57:28.000+00:00",
+    "message": "Workflow updated\n@version 1.0.2\n@local-only\n@orchestrator-object-id eaba7b60-…\n",
+    "objectId": "394793656599f1fe44cff9c695aece8f906ddd27",
+    "parentId": "24cd1fbbf1324beeeb41121e65111fb459d46d0b"
+  }
+}
+```
+
+`objectId` and `parentId` are Git commit IDs. The message says what kind of save it was (`Workflow updated`, or `Created input form` for a change made in the form designer, which is a commit of its own) and carries tags: the version number at that save, `@local-only` for a commit that was never pushed to an external repository, and the object's ID. `GET /vco/api/workflows/{id}/versions/{objectId}` (operation `getWorkflowForCommit`) is the call for the workflow as it was at one commit.
+
+<Verify>In the lab, <code>getWorkflowForCommit</code> failed with a JGit <i>No space left on device</i> error from the appliance. Run it on a healthy 9.1.1 server and record what it returns.</Verify>
 
 **Folders have no history.** A folder that still has content can only be deleted with **Force delete**, which deletes everything inside it as well. If a folder vanished with its content, look for the workflows in **Deleted Items**.
 
