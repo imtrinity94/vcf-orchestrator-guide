@@ -27,7 +27,7 @@ The Orchestrator Client is a web page that calls a REST API, and that API is ope
 
 **A. Open the reference**
 
-1. Browse to `https://vco01.vmw.lab/vco/api/docs`. The API's reference opens as a Swagger UI page, grouped into services such as **Workflow Service**, **Workflow Run Service**, **Packages Service**, and **Policy Service**.
+1. Browse to `https://vco01.vmw.lab/vco/api/docs`. The API's reference opens as a Swagger UI page, grouped into services such as **Workflow Service**, **Workflow Run Service**, **Packages Service**, and **Policy Service**. The same reference is on Broadcom's developer portal, at [VCF Operations Orchestrator API (latest)](https://developer.broadcom.com/xapis/vcf-operations-orchestrator-api/latest/), when you're away from the server.
 2. Click **Authorize**, enter `svc-vcfguide@vsphere.local` and its password under basic authentication, and close the dialog.
 3. Expand **Workflow Service**, open `GET /workflows`, and click **Try it out**, then **Execute**. Below the button, the page shows the `curl` command it sent, the response code `200`, and a JSON list of workflows.
 
@@ -209,6 +209,8 @@ On a standalone appliance with vSphere authentication, Basic authentication alwa
 
 **Don't reach for `-k`.** Many examples on the internet call Orchestrator with `curl -k`, which skips certificate checks. That also skips the only thing that tells your script it's talking to the real server before it sends a password. Keep the CA certificate next to your scripts and pass it with `--cacert`.
 
+**The reference on the developer portal.** Broadcom publishes the same API reference at [developer.broadcom.com/xapis/vcf-operations-orchestrator-api/latest](https://developer.broadcom.com/xapis/vcf-operations-orchestrator-api/latest/). It's the one to bookmark: `latest` always opens the newest release (9.1.2 as this is written), and a version picker on the page opens 9.1 or 9.0 when your server is older. Every service from the Swagger UI in step 1 has its own page there, and each call has an example body and response. The links in this book's *See also* lists point to it.
+
 **Read the change log before an upgrade.** The API reference on the Broadcom developer portal has an **API ChangeLog** page per release. Check it before you upgrade an Orchestrator that scripts and pipelines depend on.
 
 **PowerShell.** On Windows, `Invoke-RestMethod` does everything `curl` and `jq` do here, and returns objects you can filter with `Where-Object`. Recipe 7.2 shows it.
@@ -220,7 +222,7 @@ On a standalone appliance with vSphere authentication, Basic authentication alwa
 - [1.3 Choosing an authentication provider](../../../chapter-1/recipes/03-choosing-authentication/), which decides how the API authenticates you.
 - [6.4 Promoting content from development to production](../../../chapter-6/recipes/04-promoting-content/) and [6.5 Signing and trusting packages](../../../chapter-6/recipes/05-signing-and-trust/), which use the API for packages.
 - [7.2 Starting workflows from scripts](../02-starting-workflows/), which uses `vro-env.sh` to run a workflow and read its result.
-- Broadcom developer documentation: [VCF Operations Orchestrator API 9.1](https://developer.broadcom.com/xapis/vcf-operations-orchestrator-api/9.1), its [API security schema](https://developer.broadcom.com/xapis/vcf-operations-orchestrator-api/9.1/api-security-schema/), and the [Automation Orchestrator Gateway API 9.1](https://developer.broadcom.com/xapis/vm-apps-org-orchestrator-gateway/9.1/).
+- Broadcom developer documentation: [VCF Operations Orchestrator API reference](https://developer.broadcom.com/xapis/vcf-operations-orchestrator-api/latest/), its [API security schema](https://developer.broadcom.com/xapis/vcf-operations-orchestrator-api/latest/api-security-schema/), and the [Automation Orchestrator Gateway API 9.1](https://developer.broadcom.com/xapis/vm-apps-org-orchestrator-gateway/9.1/).
 - Broadcom TechDocs (VCF 9.0): [Generating API tokens for the service provider account](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/administration-sdks-cli-and-tools/about-the-vcf-automation-api/service-provider-portal/generating-provider-management-api-tokens.html), for the API token and its exchange.
 - Broadcom KB [440608](https://knowledge.broadcom.com/external/article/440608/aria-orchestrator-basic-authentication-p.html): the Basic authentication property doesn't apply to standalone instances.
 - Broadcom community: [Swagger for the Orchestrator API in VCF 9.0](https://community.broadcom.com/vmware-cloud-foundation/discussion/what-is-the-way-to-get-access-to-swagger-orchestrator-api-via-api-help-center-in-vcf-90-in-all-apps-org).
