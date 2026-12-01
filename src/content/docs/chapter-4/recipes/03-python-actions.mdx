@@ -10,6 +10,7 @@ import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
+import New from '../../../../components/New.astro';
 
 JavaScript is Orchestrator's native language, but it isn't the only one. An action or a scriptable task can also run **Python**, **Node.js**, **PowerShell**, or **PowerCLI**. Each runs outside the Rhino engine, in its own container, and can use the libraries of that language. That's the reason to choose one: a Python package that parses certificates, talks to a vendor's API, or reads a spreadsheet saves you writing the same thing in ES5.
 
@@ -158,6 +159,14 @@ On the lab's Orchestrator 9.1.1, `GET /vco/api/server-configuration/polyglot-run
 </Recipe>
 
 <Recipe type="more">
+
+**9.1.2: type hints for inputs** <New since="2026-12-01" />. From 9.1.2, the editor understands Python type hints for input parameters and checks references to them while you type. The release notes don't show the syntax.
+
+<Verify>From the 9.1.2 release notes; not yet tried in the lab, which runs 9.1.1. On 9.1.2, find out where the hints go (on the <code>handler</code> signature, or on <code>inputs</code>), how a typo in an input name is reported, and whether the hints change anything at run time.</Verify>
+
+**9.1.2: one page for every repository** <New since="2026-12-01" />. From 9.1.2, the package repositories of step 5 and the Git repositories of recipe 6.3 are managed together under **Administration** > **Repositories**, where an administrator can search, filter, edit and delete them. Broadcom's point is control: environments can only take packages from repositories an administrator approved. On 9.1.1 and earlier, use **System Settings** > **Performance and Features** > **Environment Repositories** as in step 5.
+
+<Verify>From the 9.1.2 release notes; not yet tried in the lab, which runs 9.1.1. On 9.1.2, record whether <b>Environment Repositories</b> under <b>Performance and Features</b> is gone or redirects to <b>Administration</b> > <b>Repositories</b>, and the labels for adding a PyPI or npm mirror there.</Verify>
 
 **Keep the loop inside Python.** Every call to a Python action starts a runtime, which costs seconds rather than milliseconds. Checking 50 certificates with 50 calls from a JavaScript loop is slow. Pass the list of hosts in one call, as an `Array/string` input, and loop in Python.
 

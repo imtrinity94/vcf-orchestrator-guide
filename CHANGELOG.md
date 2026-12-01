@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 0.8.2 — 2026-12-01
+
+- Orchestrator 9.1.2, from its release notes (not yet tested in the 9.1.1 lab, each marked with a Verify note):
+  - Recipe 2.4: the appliance's integrated load balancer for a three-node cluster.
+  - Recipe 4.3: Python type hints for inputs in the editor, and the combined **Administration** > **Repositories** page for package and Git repositories.
+  - Recipe 6.3: Git repositories move to the same page.
+
 ## 0.8.1 — 2026-12-01
 
 - 71 links to cloudblogger.co.in posts, each in the *See also* list of the recipe that covers the same task (34 recipes), and the blog's topic index on the Learning path page.

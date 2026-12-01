@@ -9,6 +9,7 @@ import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
+import New from '../../../../components/New.astro';
 
 A single appliance is a single point of failure. If its host dies, or you patch it, every workflow stops. A cluster of three appliances behind a load balancer keeps Orchestrator running when any one node is down, and picks up the interrupted workflows on the nodes that are left. This recipe turns the appliance from chapter 1 into the first node of such a cluster.
 
@@ -149,6 +150,10 @@ Setting the load balancer and the advertised FQDN matters because Orchestrator b
 </Recipe>
 
 <Recipe type="more">
+
+**9.1.2: a load balancer inside the appliance** <New since="2026-12-01" />. From 9.1.2, the appliance has an integrated load-balancing service. A three-node cluster can spread traffic with Kubernetes-native routing, so step 1's external load balancer is no longer required. On 9.1.1 and earlier, keep the external one. Broadcom documents the setup in [Configuring VCF Operations Orchestrator Load Balancing](https://techdocs.broadcom.com/bin/gethidpage?ux-context-string=vcfa_165&appid=vcf-9-1&language=&format=rendered).
+
+<Verify>From the 9.1.2 release notes; not yet tried in the lab, which runs 9.1.1. On 9.1.2, record how the integrated load balancer is turned on, which address clients use instead of <code>vco.vmw.lab</code> on an external load balancer, whether step 2 (advertising the load balancer's name to the authentication provider) still applies, and whether the health check on port 8008 is still needed.</Verify>
 
 **Removing a node is a one-way trip.** To shrink the cluster, run `vracli cluster leave` on the node you want to remove, then check from a remaining node with `kubectl -n prelude get nodes`. A node that has left can't be joined again. Delete the VM and deploy a new one if you need it back.
 
