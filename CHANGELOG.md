@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.20.5 — 2026-12-02
+
+- Recipe 1.4: figure 1.9 taken in the vSphere Client 9.1, and step 2 now uses its labels: **Create Group**, **Group Name**, **Add a member**, **Done**.
+
 ## 0.20.4 — 2026-12-02
 
 - Recipe 1.1: the provider portal path in part A checked on 9.1.1 (**Organizations** > **Provider Consumption Org** > **Launch Organization Portal**, or the **Open In Tenant Portal** icon in the list). Figure 1.2 stays a placeholder: in the lab the Provider Consumption Org is disabled and its **Orchestrate** tab returns *403, OK*.

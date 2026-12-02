@@ -4,7 +4,7 @@ description: Recipe 1.4 — use vCenter Single Sign-On as Orchestrator's authent
 sidebar:
   label: 1.4 vSphere authentication
   order: 4
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
@@ -22,10 +22,11 @@ vSphere authentication is the classic setup: infrastructure teams log in to Orch
 <Recipe type="how">
 
 1. In the vSphere Client, go to **Menu** > **Administration** > **Single Sign On** > **Users and Groups** and open the **Groups** tab.
-2. Click **Add**, enter a group name such as `OrchestratorAdmins`, keep the domain `vsphere.local`, add yourself under **Add Members**, and click **Add**. Using the built-in `Administrators` group also works, but a dedicated group is easier to audit.
+2. Click **Create Group**. Enter the **Group Name** `OrchestratorAdmins`, keep the domain `vsphere.local` under **Add a member**, search for and add yourself, and click **Done**. Using the built-in `Administrators` group also works, but a dedicated group is easier to audit.
 
 <Figure n="1.9" caption="Creating a dedicated SSO group for Orchestrator administrators."
-  capture="vSphere Client 9, <b>Administration > Single Sign On > Users and Groups > Groups > Add</b> with the group name <code>OrchestratorAdmins</code> and one member." />
+  src="screenshots/ch01/fig-1-9.png"
+  alt="vSphere Client 9.1, Administration, Single Sign On, Users and Groups, Groups tab, Create Group dialog: Group Name, an optional Description, Add a member with the domain vsphere.local and a search box, Current members, and the Cancel and Done buttons." />
 
 3. SSH in as `vmware-system-user` and switch to `root` with `sudo su -` (recipe 2.1), and set vSphere as the provider. You'll be asked for the SSO administrator's password and to accept vCenter's certificate:
 
