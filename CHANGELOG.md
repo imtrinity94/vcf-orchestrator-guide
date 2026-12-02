@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.21.4 — 2026-12-02
+
+- Recipe 4.1: Orchestrator 9.0 also runs Rhino **1.9.1**, the same as 9.1.1, read on a 9.0 server with the same call. The version table now has one row for 9.0 and 9.1.1, and the open lab note is closed. The earlier community report of 1.7.15 for 9.0 doesn't match it.
+
 ## 0.21.3 — 2026-12-02
 
 - The visit counter moved from the top bar to the bottom of the home page, and now counts visits to the home page only.
