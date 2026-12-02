@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.21.8 — 2026-12-02
+
+- Recipe 6.1: the lab evidence that version history is stored in Git is now three plain sentences, and the history is said to live on the appliance rather than in Orchestrator's database.
+
 ## 0.21.7 — 2026-12-02
 
 - Recipe 4.1: the Rhino version table now has one row per release: 7.x and 8.x run 1.7R4 (ES5), 9.0.x runs 1.7.15 (`let`/`const`, arrow functions, template literals, `Map`/`Set`), 9.1 runs 1.8.0, and 9.1.1 runs 1.9.1 (destructuring, default parameters, optional chaining, nullish coalescing). This replaces the 9.0 values given in 0.21.4 and 0.21.5.
