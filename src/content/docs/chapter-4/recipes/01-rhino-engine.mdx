@@ -104,11 +104,12 @@ Which JavaScript that is depends on the Rhino version inside Orchestrator. Broad
 | Orchestrator | Rhino | What Rhino supports |
 |---|---|---|
 | 7.x and 8.x | 1.7R4 (reported) | ECMAScript 5.1 with a few extras such as `let` |
-| 9.0 and 9.1.1 | **1.9.1** (read on both) | Adds arrow functions, template literals, `Array.prototype.includes`, default parameters, `for...of` and destructuring, among others |
+| 9.0 | **1.8.0** (read on a 9.0 server) | Adds arrow functions, template literals, `Array.prototype.includes`, and more |
+| 9.1.1 | **1.9.1** (measured in the lab) | Adds default parameters, `for...of` and destructuring, among others |
 
 On the 9.1.1 lab, a test action logged `Packages.org.mozilla.javascript.Context.getCurrentContext().getImplementationVersion()` as `Rhino 1.9.1`, and `getLanguageVersion()` as `200`, Rhino's ES6 mode. The lab's class shutter allowed the call; on a server with a stricter shutter (recipe 2.8), allow `org.mozilla.javascript.Context` first.
 
-The same call on a 9.0 server also reported `Rhino 1.9.1`: the engine didn't change between 9.0 and 9.1.1. Earlier community reports of 1.7.15 for 9.0 don't match it.
+The same call on a 9.0 server reported `Rhino 1.8.0`, so the engine moved up again between 9.0 and 9.1.1. Earlier community reports of 1.7.15 for 9.0 don't match it.
 
 This book keeps every JavaScript sample to plain ES5.1: `var`, `function`, string concatenation, and loops with an index. Content often moves between Orchestrator versions, in packages, in Git, or in a VCF Automation upgrade, and an action that uses an arrow function works on one server and fails to compile on the next. ES5.1 runs everywhere.
 
