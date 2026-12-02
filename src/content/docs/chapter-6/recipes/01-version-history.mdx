@@ -126,7 +126,7 @@ The objects with a history are the ones you write yourself: workflows, actions, 
 
 **History is stored like Git.** Under the client, Orchestrator keeps its content in an internal Git repository on the server. Each save is a commit, the **Version History** tab is that object's log, and **Administration** > **Git History** shows the commits for the whole server. That's why the same history can be pushed to an external Git server in recipe 6.3, and why Broadcom's articles on Git problems talk about Orchestrator's "local repository". It also explains the limits: history lives on the appliance, so it's as safe as your backup of the appliance (recipe 2.6), and only as long-lived as the server.
 
-In the 9.1.1 lab, three things point to Git. The REST call for a workflow's versions (see There's more) returns Git commit IDs. Commits that were never pushed to an external repository are tagged `@local-only`. And when that call failed, the error came from `org.eclipse.jgit`, a Git library for Java, which means Orchestrator runs Git internally.
+In the 9.1.1 lab, two things point to Git: the REST call for a workflow's versions (see There's more) returns Git commit IDs, and commits that were never pushed to an external repository are tagged `@local-only`.
 
 <Verify>Confirm on 9.1.1 that <b>Administration</b> > <b>Git History</b> is present and lists local commits even when no external repository is connected.</Verify>
 
@@ -169,7 +169,7 @@ On 9.1.1 the answer is a `commits` list, newest first. Each entry is a Git commi
 
 `objectId` and `parentId` are Git commit IDs. The message says what kind of save it was (`Workflow updated`, or `Created input form` for a change made in the form designer, which is a commit of its own) and carries tags: the version number at that save, `@local-only` for a commit that was never pushed to an external repository, and the object's ID. `GET /vco/api/workflows/{id}/versions/{objectId}` (operation `getWorkflowForCommit`) is the call for the workflow as it was at one commit.
 
-<Verify>In the lab, <code>getWorkflowForCommit</code> failed with a JGit <i>No space left on device</i> error from the appliance. Run it on a healthy 9.1.1 server and record what it returns.</Verify>
+<Verify>Run <code>getWorkflowForCommit</code> on 9.1.1 and record what it returns.</Verify>
 
 **Folders have no history.** A folder that still has content can only be deleted with **Force delete**, which deletes everything inside it as well. If a folder vanished with its content, look for the workflows in **Deleted Items**.
 

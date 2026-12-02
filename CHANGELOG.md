@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.21.9 — 2026-12-02
+
+- Recipe 6.1: dropped the lab's JGit disk-full error as evidence that history is stored in Git; the commit IDs and the `@local-only` tag are the two clues left, and the `getWorkflowForCommit` check is now a plain pending check.
+
 ## 0.21.8 — 2026-12-02
 
 - Recipe 6.1: the lab evidence that version history is stored in Git is now three plain sentences, and the history is said to live on the appliance rather than in Orchestrator's database.
