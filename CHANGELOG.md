@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.20.4 — 2026-12-02
+
+- Recipe 1.1: the provider portal path in part A checked on 9.1.1 (**Organizations** > **Provider Consumption Org** > **Launch Organization Portal**, or the **Open In Tenant Portal** icon in the list). Figure 1.2 stays a placeholder: in the lab the Provider Consumption Org is disabled and its **Orchestrate** tab returns *403, OK*.
+
 ## 0.20.3 — 2026-12-02
 
 - Recipe 1.6: figure 1.17 taken in VCF Operations 9.1, and the steps now follow the real screens: **Manage** > **Fleet Management** > **Identity & Access**, the **Other Components** tab, **Add Component** (Name, Identity Broker, Redirect URIs, Post Logout Redirect URIs, **Generate OIDC Client**). Checked in the lab that the identity broker's issuer is `https://<broker>/acs/t/CUSTOMER/`, which settles the tenant segment in the `vracli` example.
