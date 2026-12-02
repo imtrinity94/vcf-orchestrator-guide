@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.20.1 — 2026-12-02
+
+- *Hello World* now has its seven screenshots, taken in the lab on 9.1.1, and its steps use the exact labels on screen: **Select Folder** on the Summary tab, the **Details** section and **Runtime Environment** in the properties pane, **Show Inputs** and **Add New Input** in the action editor, and the run opening on its **Logs** tab. The action's input is now `personName`, because the script editor shows `name` struck through.
+
 ## 0.20.0 — 2026-12-02
 
 - **New page, *Hello World***, in *Start here*: your first two workflows, click by click. Open the Orchestrator Client, create a workflow, drag in a scriptable task, log *Hello World, this is vRO!* and run it; then write the action `com.vcfguide.hello/sayHello`, run it on its own, and call it from a second workflow. Both workflows and the action were run on 9.1.1. The home page now starts with *Start with Hello World*, and the Learning path points to it.

@@ -27,32 +27,32 @@ Never opened Orchestrator before? Start here. In about fifteen minutes you build
 1. Open the Orchestrator Client:
    - **Embedded in VCF Automation:** log in to VCF Automation, open your organization portal, and select the **Orchestrator** tab at the top (in the provider organization it's called **Orchestrate**). Recipe 1.1 has the details.
    - **Standalone appliance:** browse to the appliance, for example `https://vco01.vmw.lab`, and log in.
-2. The client opens on the **Dashboard**. The menu on the left has four groups: **Library**, **Activity**, **Assets** and **Administration**. Workflows live in **Library**.
+2. The client opens on the **Dashboard**. The menu on the left has four groups: **Library**, **Activity**, **Assets** and **Administration**. Workflows live in **Library**. The Dashboard also lists the most recent runs, so it's a good place to come back to.
 
-<Figure n="H.1" caption="The Orchestrator Client, with the menu on the left."
-  capture="Orchestrator Client <b>Dashboard</b>, with the left-hand menu expanded: <b>Library</b> (Workflows, Actions, Policies), <b>Activity</b>, <b>Assets</b>, <b>Administration</b>. Highlight <b>Library</b> > <b>Workflows</b>." />
+<Figure n="H.1" caption="The Orchestrator Client in VCF Automation, on the Dashboard, with the menu on the left."
+  src="screenshots/hello/fig-h-1.png" />
 
 **Create the workflow**
 
 3. Go to **Library** > **Workflows** and click **New Workflow**.
 4. Enter the name `Hello World` and click **Create**. The workflow editor opens on the **Summary** tab.
-5. On **Summary**, set the **Version** to `1.0.0` and the **Description** to `My first workflow.` If you want to keep it tidy, pick a folder too, such as **VCF Orchestrator Guide/Hello World**. Click **Save**.
+5. On **Summary**, set the **Version** to `1.0.0` and the **Description** to `My first workflow.` To keep things tidy, click **Select Folder** and pick or create a folder, such as **VCF Orchestrator Guide/Hello World**. Click **Save** at the bottom of the editor.
 
-<Figure n="H.2" caption="A new workflow's Summary tab."
-  capture="Workflow editor for <b>Hello World</b> on the <b>Summary</b> tab: name, version <code>1.0.0</code>, folder, description; the tabs <b>Summary</b>, <b>Variables</b>, <b>Inputs/Outputs</b>, <b>Schema</b>, <b>Input Form</b>, <b>Version History</b>, <b>Auditing</b> across the top." />
+<Figure n="H.2" caption="A workflow's Summary tab: name, version, folder and description."
+  src="screenshots/hello/fig-h-2.png" />
 
 **Add a scriptable task**
 
 6. Open the **Schema** tab. The canvas shows a green start element and an end element, joined by an arrow. On the left is the palette of elements you can add.
 7. In the palette, find **Scriptable task** (in the **Generic** group) and drag it onto the arrow between start and end. Drop it when the arrow is highlighted, so it's connected on both sides.
-8. Click the new element. A properties pane opens on the right. On its **General** tab, change the **Name** to `Say hello`.
+8. Click the new element. A properties pane opens on the right, with the tabs **General**, **Scripting** and **API Explorer**. On **General**, under **Details**, change the **Name** to `Say hello`.
 
-<Figure n="H.3" caption="A scriptable task dropped between the start and end elements."
-  capture="<b>Schema</b> tab of <b>Hello World</b>: the palette on the left with <b>Scriptable task</b> under <b>Generic</b>; on the canvas Start, <b>Say hello</b>, End joined by arrows; properties pane on the right on the <b>General</b> tab with Name <code>Say hello</code>." />
+<Figure n="H.3" caption="A scriptable task between the start and end elements, with its properties pane open."
+  src="screenshots/hello/fig-h-3.png" />
 
 **Write the script**
 
-9. In the properties pane, open the **Scripting** tab and enter one line:
+9. In the properties pane, open the **Scripting** tab. Leave **Runtime Environment** at **JavaScript**, and enter one line:
 
 ```javascript title="Hello World — Say hello"
 System.log("Hello World, this is vRO!");
@@ -62,16 +62,16 @@ System.log("Hello World, this is vRO!");
 
 10. Click **Save** at the bottom of the editor.
 
-<Figure n="H.4" caption="The script of the scriptable task."
-  capture="Properties pane of <b>Say hello</b> on the <b>Scripting</b> tab, with the line <code>System.log(&quot;Hello World, this is vRO!&quot;);</code> in the editor." />
+<Figure n="H.4" caption="The Scripting tab of the scriptable task."
+  src="screenshots/hello/fig-h-4.png" />
 
 **Run it**
 
-11. Click **Run** at the top of the editor. The workflow has no inputs, so it starts at once.
-12. When it finishes, the run shows **Completed**. Open its **Logs** tab: there's one line, *Hello World, this is vRO!*
+11. Click **Run** at the top of the editor. The workflow has no inputs, so it starts at once, and the client switches to the run.
+12. When it finishes, the run shows **Completed** next to its name, and the **Logs** tab under the schema has one line: *Hello World, this is vRO!*
 
-<Figure n="H.5" caption="The first run and its log."
-  capture="Run of <b>Hello World</b> with state <b>Completed</b>, <b>Logs</b> tab with the line <i>Hello World, this is vRO!</i>" />
+<Figure n="H.5" caption="The first run: Completed, and its log."
+  src="screenshots/hello/fig-h-5.png" />
 
 That's a workflow: a schema of steps, run by the Orchestrator server, with everything it does written to a log you can read afterwards. Every run is also kept under **Activity** > **Workflow Runs**.
 
@@ -84,18 +84,18 @@ A script inside a scriptable task belongs to that one workflow. An **action** is
 13. Go to **Library** > **Actions** and click **New Action**.
 14. Enter the name `sayHello` and the module `com.vcfguide.hello`. A module is a folder for actions, named like a Java package. Click **Create**.
 15. On the **General** tab, set the **Version** to `1.0.0`.
-16. On the **Script** tab, add an input `name` of type `string`, set the **Return type** to `string`, enter this script, and click **Save**:
+16. On the **Script** tab, leave **Runtime Environment** at **JavaScript** and click **Show Inputs**. Under **Properties**, set **Return type** to `string`. Under **Inputs**, click **Add New Input** and name it `personName`, of type `string`. Then enter this script in the editor and click **Save**:
 
 ```javascript title="com.vcfguide.hello/sayHello"
 // Returns a greeting and writes it to the log.
-var who = name ? name : "World";
+var who = personName ? personName : "World";
 var greeting = "Hello " + who + ", this is vRO!";
 System.log(greeting);
 return greeting;
 ```
 
-<Figure n="H.6" caption="An action with one input and a return type."
-  capture="Action editor for <code>com.vcfguide.hello/sayHello</code>, <b>Script</b> tab: input <code>name</code> (string), return type <code>string</code>, and the script." />
+<Figure n="H.6" caption="The action's Script tab, with Show Inputs open: the input and the return type."
+  src="screenshots/hello/fig-h-6.png" />
 
 **Try the action on its own**
 
@@ -105,13 +105,14 @@ return greeting;
 
 18. Go back to **Library** > **Workflows**, click **New Workflow**, and create `Hello World with an action`, with the version `1.0.0`.
 19. Open the **Schema** tab. In the palette on the left, type `sayHello` in the search box, and drag **sayHello** onto the arrow between start and end. Orchestrator wraps it in an **action element**.
-20. A banner at the top of the canvas says the element's inputs and outputs aren't bound yet. Click **Promote**. In the dialog, set `name` to **Input** and `actionResult`, the action's return value, to **Output**, and click **Promote**. Orchestrator creates the workflow input and output and binds them for you. On the **Inputs/Outputs** tab, rename the output from `actionResult` to `greeting`; its binding follows the new name.
-21. Click **Save**, then **Run**. Enter `World` and run it. The log shows *Hello World, this is vRO!*, and the run's **Variables** tab shows the output `greeting` with the same text.
+20. A banner at the top of the canvas says the element's inputs and outputs aren't bound yet. Click **Promote**. In the dialog, set `personName` to **Input** and `actionResult`, the action's return value, to **Output**, and click **Promote**. Orchestrator creates the workflow input and output and binds them for you. On the **Inputs/Outputs** tab, rename the output from `actionResult` to `greeting`; its binding follows the new name.
+21. Click the element to check the result: on its **General** tab, **Inputs** shows `personName` bound to the workflow input `personName`, and **Outputs** shows `actionResult` bound to `greeting`.
+22. Click **Save**, then **Run**. Enter `World` and run it. The log shows *Hello World, this is vRO!*, and the run's **Variables** tab shows the output `greeting` with the same text.
 
-<Figure n="H.7" caption="A workflow that calls an action."
-  capture="<b>Schema</b> tab of <b>Hello World with an action</b>: Start, the action element <b>sayHello</b>, End; properties pane on <b>Inputs/Outputs</b> with the action's <code>name</code> bound to the workflow input <code>name</code> and its result bound to the output <code>greeting</code>." />
+<Figure n="H.7" caption="A workflow that calls an action: the action element's input and output bindings."
+  src="screenshots/hello/fig-h-7.png" />
 
-<Checked where="embedded" version="9.1.1" date="2026-12-02">Both workflows and the action, as they are in the lab: <b>Hello World</b> logged <i>Hello World, this is vRO!</i>, and <b>Hello World with an action</b> with <code>World</code> returned <code>greeting</code> = <i>Hello World, this is vRO!</i></Checked>
+<Checked where="embedded" version="9.1.1" date="2026-12-02">Both workflows and the action, as they are in the lab: <b>Hello World</b> logged <i>Hello World, this is vRO!</i>, and <b>Hello World with an action</b> with <code>World</code> returned <code>greeting</code> = <i>Hello World, this is vRO!</i> Every figure on this page is from that lab.</Checked>
 
 </Recipe>
 
@@ -128,6 +129,8 @@ return greeting;
 <Recipe type="more">
 
 **What next?** Follow the [Learning path](../learning-path/) for the rest of the building blocks in learning order, or go to [3.1 Workflow basics](../chapter-3/recipes/01-workflow-basics/) for inputs, outputs and variables in depth, and [4.2 Writing and reusing actions](../chapter-4/recipes/02-actions/) for actions.
+
+**Why `personName` and not `name`?** An input called `name` works, but the script editor shows it struck through, the way it marks deprecated names. The action runs fine either way; a more specific name just avoids the confusion.
 
 **Where things went.** Everything you made is ordinary Orchestrator content: the workflows in **Library** > **Workflows**, the action in **Library** > **Actions** under `com.vcfguide.hello`, and the two runs in **Activity** > **Workflow Runs**. Delete them when you're done, or keep them as a reference.
 
