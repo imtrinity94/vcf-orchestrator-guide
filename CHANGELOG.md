@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.20.0 — 2026-12-02
+
+- **New page, *Hello World***, in *Start here*: your first two workflows, click by click. Open the Orchestrator Client, create a workflow, drag in a scriptable task, log *Hello World, this is vRO!* and run it; then write the action `com.vcfguide.hello/sayHello`, run it on its own, and call it from a second workflow. Both workflows and the action were run on 9.1.1. The home page now starts with *Start with Hello World*, and the Learning path points to it.
+- The home page's chapter map now shows all nine chapters, with chapter 9, *Designing solutions*.
+
 ## 0.19.3 — 2026-12-01
 
 - One style for every code block: shell commands without a file name now use the same white editor box as the titled scripts, instead of a grey terminal window with dots. Dark mode keeps its dark boxes.

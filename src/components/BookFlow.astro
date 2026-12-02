@@ -10,6 +10,7 @@ const chapters = [
   { n: 6, title: 'Content lifecycle', note: 'Packages, Git, version history', ready: true },
   { n: 7, title: 'Advanced operations', note: 'REST API, policies, tags, locks', ready: true },
   { n: 8, title: 'Orchestrator in VCF', note: 'vCenter, NSX, VCF Automation', ready: true },
+  { n: 9, title: 'Designing solutions', note: 'Design, naming, packaging, testing', ready: true },
 ];
 ---
 <div class="bf not-content">
@@ -47,7 +48,7 @@ const chapters = [
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem 1.6rem;
   }
   .bf-task { position: relative; }
-  .bf-task:not(:nth-child(4n))::after {
+  .bf-task:not(:nth-child(4n)):not(:last-child)::after {
     content: ''; position: absolute; top: 50%; right: -1.6rem; width: 1.6rem; height: 2px; background: var(--sl-color-gray-4);
   }
   .bf-task a {
