@@ -314,3 +314,19 @@ html.ob-lb-open { overflow: hidden; }
   .ob-lb-stage { padding: 0 0.5rem; }
   .ob-lb-nav { top: auto; bottom: 3.2rem; transform: none; }
 }
+
+/* ---------- Code for this recipe ---------- */
+.ob-code {
+  border: 1px solid var(--sl-color-gray-5);
+  border-left: 3px solid var(--sl-color-accent);
+  background: var(--sl-color-gray-7, var(--sl-color-black));
+  padding: 0.6rem 0.9rem;
+  font-family: var(--sl-font);
+  font-size: 0.88rem;
+  border-radius: 0 4px 4px 0;
+  margin: 1rem 0 1.25rem;
+}
+.ob-code-head { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; justify-content: space-between; }
+.ob-code ul { list-style: none; padding: 0; margin: 0.45rem 0 0; display: grid; gap: 0.15rem; }
+.ob-code-kind { display: inline-block; min-width: 6.5rem; color: var(--sl-color-gray-3); font-size: 0.8rem; }
+.ob-code a { color: var(--sl-color-text-accent); }

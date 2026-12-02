@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<workflow xmlns="http://vmware.com/vco/workflow" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://vmware.com/vco/workflow http://vmware.com/vco/workflow/Workflow-v4.xsd" root-name="item1" object-name="workflow:name=generic" id="41caa905-c33e-4471-b6a5-5210ad5053b2" version="1.0.0" api-version="6.0.0" allowed-operations="vef" editor-version="2.0" restartMode="1" resumeFromFailedMode="0">
+  <display-name><![CDATA[Hello World]]></display-name>
+  <description><![CDATA[The first workflow: one scriptable task that writes Hello World, this is vRO! to the log. Sample for the Hello World page of the VCF Orchestrator Guide.]]></description>
+  <position y="50.0" x="100.0"/>
+  <workflow-item name="item0" type="end" end-mode="0">
+    <in-binding/>
+    <position y="70.0" x="340.0"/>
+  </workflow-item>
+  <workflow-item name="item1" out-name="item0" type="task">
+    <display-name><![CDATA[Say hello]]></display-name>
+    <script encoded="false"><![CDATA[System.log("Hello World, this is vRO!");
+]]></script>
+    <in-binding/>
+    <out-binding/>
+    <position y="80.0" x="140.0"/>
+  </workflow-item>
+  <presentation/>
+</workflow>

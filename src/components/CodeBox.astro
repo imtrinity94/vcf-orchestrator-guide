@@ -1,0 +1,65 @@
+---
+// "Code for this recipe": links to the chapter's package and to the readable source
+// of the workflows, actions and elements a recipe uses, in the repo's /code folder.
+// Usage: <CodeBox folder="chapter-5" items={["com.vcfguide.chapter5/getDatabase", "Record VM facts"]} />
+// Without `items` it lists everything in the folder.
+import { readdirSync, statSync } from 'node:fs';
+import { join, relative, basename, extname, sep } from 'node:path';
+
+interface Props { folder: string; items?: string[] }
+const { folder, items } = Astro.props;
+const repo = 'https://github.com/imtrinity94/vcf-orchestrator-guide';
+const root = join(process.cwd(), 'code', folder);
+
+function walk(dir: string): string[] {
+  let out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) out = out.concat(walk(p));
+    else out.push(p);
+  }
+  return out;
+}
+
+let pkg = '';
+let found: { kind: string; label: string; key: string; href: string }[] = [];
+try {
+  pkg = readdirSync(root).find((f) => f.endsWith('.package')) ?? '';
+  const kinds: Record<string, string> = { workflows: 'Workflow', actions: 'Action', configurations: 'Configuration', resources: 'Resource' };
+  for (const file of walk(join(root, 'src'))) {
+    const rel = relative(join(root, 'src'), file).split(sep);
+    const kind = kinds[rel[0]];
+    if (!kind) continue;
+    const name = basename(file, extname(file));
+    const key = kind === 'Action' ? `${rel[1]}/${name}` : name;
+    const label = kind === 'Action' ? `${rel[1]}/${name}` : name;
+    const path = relative(process.cwd(), file).split(sep).map(encodeURIComponent).join('/');
+    found.push({ kind, label, key, href: `${repo}/blob/main/${path}` });
+  }
+} catch { /* folder not exported yet */ }
+
+if (items && items.length) {
+  found = items.map((i) => found.find((f) => f.key === i)).filter(Boolean) as typeof found;
+}
+const order = ['Workflow', 'Action', 'Configuration', 'Resource'];
+found.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.label.localeCompare(b.label));
+const pkgHref = pkg ? `${repo}/raw/main/code/${folder}/${encodeURIComponent(pkg)}` : '';
+const folderHref = `${repo}/tree/main/code/${folder}`;
+---
+{pkg && (
+  <aside class="ob-code not-content" aria-label="Code for this recipe">
+    <div class="ob-code-head">
+      <b>Code for this recipe</b>
+      <span>
+        <a href={pkgHref}>Download {pkg}</a> · <a href={folderHref}>Browse on GitHub</a>
+      </span>
+    </div>
+    {found.length > 0 && (
+      <ul>
+        {found.map((f) => (
+          <li><span class="ob-code-kind">{f.kind}</span> <a href={f.href}>{f.label}</a></li>
+        ))}
+      </ul>
+    )}
+  </aside>
+)}

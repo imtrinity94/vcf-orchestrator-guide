@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.21.0 — 2026-12-02
+
+- **The book's code is now downloadable.** A new `code/` folder in the repository holds each chapter's Orchestrator package and the same content as readable files (workflow XML, action scripts), added chapter by chapter. First: `code/hello-world`, the package `com.vcfguide.hello` with both Hello World workflows and the action `sayHello`.
+- New *Code for this recipe* box at the start of a recipe: a download link for the package, a link to the folder on GitHub, and a link to each workflow and action the recipe uses. Shown on the Hello World page first.
+
 ## 0.20.5 — 2026-12-02
 
 - Recipe 1.4: figure 1.9 taken in the vSphere Client 9.1, and step 2 now uses its labels: **Create Group**, **Group Name**, **Add a member**, **Done**.

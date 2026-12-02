@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<workflow xmlns="http://vmware.com/vco/workflow" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://vmware.com/vco/workflow http://vmware.com/vco/workflow/Workflow-v4.xsd" root-name="item1" object-name="workflow:name=generic" id="78b39538-2bc6-4e84-9e28-9a032da9dfdd" version="1.0.1" api-version="6.0.0" allowed-operations="vef" editor-version="2.0" restartMode="1" resumeFromFailedMode="0">
+  <display-name><![CDATA[Hello World with an action]]></display-name>
+  <description><![CDATA[The second workflow: asks for a name, calls the action com.vcfguide.hello/sayHello, and returns its greeting. Sample for the Hello World page of the VCF Orchestrator Guide.]]></description>
+  <position y="50.0" x="100.0"/>
+  <input>
+    <param name="personName" type="string">
+      <description><![CDATA[Who to greet]]></description>
+    </param>
+  </input>
+  <output>
+    <param name="greeting" type="string">
+      <description><![CDATA[The greeting the action returned]]></description>
+    </param>
+  </output>
+  <workflow-item name="item0" type="end" end-mode="0">
+    <in-binding/>
+    <position y="70.0" x="340.0"/>
+  </workflow-item>
+  <workflow-item name="item1" out-name="item0" type="task" script-module="com.vcfguide.hello/sayHello">
+    <display-name><![CDATA[sayHello]]></display-name>
+    <script encoded="false"><![CDATA[actionResult = System.getModule("com.vcfguide.hello").sayHello(personName);]]></script>
+    <in-binding>
+      <bind name="personName" type="string" export-name="personName"/>
+    </in-binding>
+    <out-binding>
+      <bind name="actionResult" type="string" export-name="greeting"/>
+    </out-binding>
+    <position y="80.0" x="140.0"/>
+  </workflow-item>
+  <presentation/>
+</workflow>
