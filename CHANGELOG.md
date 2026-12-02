@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.21.2 — 2026-12-02
+
+- A **Beta** pill next to the book's title in the top bar, in light and dark mode and on phones.
+
 ## 0.21.1 — 2026-12-02
 
 - A small page-view counter in the top bar, next to the GitHub link (hits.sh). It's hidden on narrow screens.
