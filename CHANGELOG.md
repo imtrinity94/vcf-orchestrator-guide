@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.20.3 — 2026-12-02
+
+- Recipe 1.6: figure 1.17 taken in VCF Operations 9.1, and the steps now follow the real screens: **Manage** > **Fleet Management** > **Identity & Access**, the **Other Components** tab, **Add Component** (Name, Identity Broker, Redirect URIs, Post Logout Redirect URIs, **Generate OIDC Client**). Checked in the lab that the identity broker's issuer is `https://<broker>/acs/t/CUSTOMER/`, which settles the tenant segment in the `vracli` example.
+
 ## 0.20.2 — 2026-12-02
 
 - Recipe 1.1: checked on 9.1.1 that `/vco/api/about` and `/vco/api/healthstatus` answer without any login. The remaining note asks only for the provider portal menu path.

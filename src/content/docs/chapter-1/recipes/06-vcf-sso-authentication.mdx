@@ -4,9 +4,10 @@ description: Recipe 1.6 — use the VCF Identity Broker so Orchestrator shares s
 sidebar:
   label: 1.6 VCF SSO authentication
   order: 6
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 import Recipe from '../../../../components/Recipe.astro';
+import Checked from '../../../../components/Checked.astro';
 import Figure from '../../../../components/Figure.astro';
 import Verify from '../../../../components/Verify.astro';
 
@@ -22,17 +23,18 @@ VCF 9 introduced **VCF SSO**: one identity broker in front of vCenter, NSX, VCF 
 
 <Recipe type="how">
 
-1. Log in to VCF Operations as an administrator and go to **Fleet Management** > **Identity & Access** > **VCF Other Components**.
-2. Create an OIDC client for Orchestrator: give it a name, choose the identity broker and VCF instance, leave both redirect URLs empty, generate the client, and click **Save**. Copy the **client ID** and **client secret**.
+1. Log in to VCF Operations as an administrator and go to **Manage** > **Fleet Management** > **Identity & Access**. On **VCF SSO Overview**, open the **Other Components** tab and click **Add Component**.
+2. The **Add Component** page adds a component as a client to VCF SSO. Enter a **Name** such as `vco01`, pick the **Identity Broker**, leave **Redirect URIs** and **Post Logout Redirect URIs** empty, click **Generate OIDC Client**, and click **Save**. Copy the **client ID** and **client secret** it shows.
 
-<Figure n="1.17" caption="Creating an OIDC client for Orchestrator in VCF Operations."
-  capture="VCF Operations 9.1, <b>Fleet Management > Identity & Access > VCF Other Components</b>, new OIDC client form. Mask the secret." />
+<Figure n="1.17" caption="Adding Orchestrator as a component of VCF SSO in VCF Operations."
+  src="screenshots/ch01/fig-1-17.png"
+  alt="VCF Operations 9.1, Manage, Fleet Management, Identity and Access, Add Component: the fields Name, Identity Broker, Redirect URIs and Post Logout Redirect URIs, and the buttons Generate OIDC Client, Cancel and Save." />
 
 3. SSH in as `vmware-system-user` and switch to `root` with `sudo su -` (recipe 2.1), and set VCF SSO as the provider. The hostname is the identity broker's URL, including the `/acs/t/<tenant>` path:
 
 ```bash title="root@vco01"
 vracli vro authentication set -p vidb \
-  --hostname https://idb.vmw.lab/acs/t/CUSTOMER \
+  --hostname https://vcf-idb.vmw.lab/acs/t/CUSTOMER \
   --client-id 'CLIENT_ID' \
   --client-secret 'CLIENT_SECRET' \
   --admin-group OrchestratorAdmins@vmw.lab
@@ -41,7 +43,7 @@ vracli vro authentication set -p vidb \
 4. Check the values with `vracli vro authentication`, then run `/opt/scripts/deploy.sh`.
 5. Browse to `https://vco01.vmw.lab`. You're redirected to the VCF SSO sign-in page. Sign in as a member of the admin group.
 
-<Verify>Confirm the identity broker hostname format and the tenant segment in the URL against the 9.1 lab.</Verify>
+<Checked where="embedded" version="9.1.1" date="2026-12-02">In VCF Operations 9.1, the page is <b>Manage</b> > <b>Fleet Management</b> > <b>Identity & Access</b> > <b>VCF SSO Overview</b>, tab <b>Other Components</b>; the form has no field for the VCF instance. The lab's identity broker publishes its OpenID configuration at <code>https://vcf-idb.vmw.lab/acs/t/CUSTOMER/.well-known/openid-configuration</code>, with the issuer <code>https://vcf-idb.vmw.lab/acs/t/CUSTOMER/</code>: the tenant segment is <code>CUSTOMER</code>, and the lowercase <code>customer</code> works too. The <code>vracli</code> steps themselves need a standalone appliance and weren't run.</Checked>
 
 </Recipe>
 
