@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.21.1 — 2026-12-02
+
+- A small page-view counter in the top bar, next to the GitHub link (hits.sh). It's hidden on narrow screens.
+
 ## 0.21.0 — 2026-12-02
 
 - **The book's code is now downloadable.** A new `code/` folder in the repository holds each chapter's Orchestrator package and the same content as readable files (workflow XML, action scripts), added chapter by chapter. First: `code/hello-world`, the package `com.vcfguide.hello` with both Hello World workflows and the action `sayHello`.

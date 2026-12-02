@@ -1,0 +1,17 @@
+---
+// Header social links, with a page-view counter before them.
+// The counter is an image from hits.sh: each page load adds one view to the site total.
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+const counter =
+  'https://hits.sh/imtrinity94.github.io/vcf-orchestrator-guide.svg?style=flat-square&label=views&color=b84a12&labelColor=4b5563';
+---
+<a class="ob-views" href="https://hits.sh/imtrinity94.github.io/vcf-orchestrator-guide/" title="Page views of this book">
+  <img src={counter} alt="Page views" height="20" loading="eager" />
+</a>
+<Default />
+
+<style>
+  .ob-views { display: inline-flex; align-items: center; margin-inline-end: 0.5rem; }
+  .ob-views img { display: block; height: 20px; width: auto; }
+  @media (max-width: 50rem) { .ob-views { display: none; } }
+</style>
