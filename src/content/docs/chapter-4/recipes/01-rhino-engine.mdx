@@ -99,17 +99,18 @@ The **Run** button runs an action with no inputs straight away, without a dialog
 
 Rhino reads your script, compiles it, and runs it inside the `vco-app` server's Java virtual machine. Before it runs, Orchestrator puts three kinds of name into the script's scope: the bound inputs and outputs of the element (recipe 3.1), the built-in scripting objects such as `System`, `Server`, and `Properties`, and the objects of each plug-in, such as `VcPlugin`. Everything else is standard JavaScript: `Math`, `Date`, `JSON`, `RegExp`, arrays, and objects.
 
-Which JavaScript that is depends on the Rhino version inside Orchestrator. Broadcom doesn't publish it. Community reports give the version for older releases, the 9.x versions were read on running servers, and Rhino's own compatibility table says what each one supports in general:
+Which JavaScript that is depends on the Rhino version inside Orchestrator. Broadcom doesn't publish it. The versions below come from running servers and community reports, and Rhino's own compatibility table says what each one supports in general:
 
-| Orchestrator | Rhino | What Rhino supports |
+| Orchestrator | Rhino | What it adds |
 |---|---|---|
-| 7.x and 8.x | 1.7R4 (reported) | ECMAScript 5.1. No `let`; `const` works only in some cases |
-| 9.0 | **1.8.0** (read on a 9.0 server) | Adds arrow functions, template literals, `Array.prototype.includes`, and more |
-| 9.1.1 | **1.9.1** (measured in the lab) | Adds default parameters, `for...of` and destructuring, among others |
+| 7.x and 8.x | 1.7R4 | ECMAScript 5.1. No `let`; `const` works only in some cases |
+| 9.0.x | 1.7.15 | Moves beyond ES5: `let` and `const`, arrow functions, template literals, `Map` and `Set` |
+| 9.1 | 1.8.0 | More of ES2015 and later; see Rhino's compatibility table |
+| 9.1.1 | **1.9.1** (measured in the lab) | Destructuring, default parameters, optional chaining (`?.`) and nullish coalescing (`??`), among others |
 
 On the 9.1.1 lab, a test action logged `Packages.org.mozilla.javascript.Context.getCurrentContext().getImplementationVersion()` as `Rhino 1.9.1`, and `getLanguageVersion()` as `200`, Rhino's ES6 mode. The lab's class shutter allowed the call; on a server with a stricter shutter (recipe 2.8), allow `org.mozilla.javascript.Context` first.
 
-The same call on a 9.0 server reported `Rhino 1.8.0`, so the engine moved up again between 9.0 and 9.1.1. Earlier community reports of 1.7.15 for 9.0 don't match it.
+The engine has moved up in every 9.x release so far, so the same script can compile on one server and fail on another: check the version on yours with the call above rather than assume it.
 
 This book keeps every JavaScript sample to plain ES5.1: `var`, `function`, string concatenation, and loops with an index. Content often moves between Orchestrator versions, in packages, in Git, or in a VCF Automation upgrade, and an action that uses an arrow function works on one server and fails to compile on the next. ES5.1 runs everywhere.
 
