@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.21.3 — 2026-12-02
+
+- The visit counter moved from the top bar to the bottom of the home page, and now counts visits to the home page only.
+
 ## 0.21.2 — 2026-12-02
 
 - A **Beta** pill next to the book's title in the top bar, in light and dark mode and on phones.
