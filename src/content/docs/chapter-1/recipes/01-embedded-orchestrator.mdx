@@ -7,6 +7,7 @@ sidebar:
 ---
 import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
+import Checked from '../../../../components/Checked.astro';
 import Verify from '../../../../components/Verify.astro';
 
 If you already have VCF Automation, you already have Orchestrator. There's nothing to deploy or configure, so this is the quickest way to start learning. You can be building workflows in five minutes.
@@ -79,7 +80,9 @@ In our lab they returned:
 
 `"state": "RUNNING"` with health `OK` means the server is up and ready to run workflows.
 
-<Verify>Confirm both endpoints answer without a login on a fresh 9.1 deployment, and confirm the provider portal menu path in step A.</Verify>
+<Checked where="embedded" version="9.1.1" date="2026-12-02">Both addresses answered <code>200</code> to a request with no credentials at all, <code>about</code> with the version and build, <code>healthstatus</code> with <code>RUNNING</code> and <code>OK</code>.</Checked>
+
+<Verify>Confirm the provider portal menu path in part A (<b>Infrastructure</b> > <b>Organizations</b>, <b>Launch Organization Portal</b>, the <b>Orchestrate</b> tab) with a provider login.</Verify>
 
 </Recipe>
 
