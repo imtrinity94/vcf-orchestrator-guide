@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.22.1 — 2026-12-09
+
+- Hello World: both scripts can now be run in the page: the scriptable task's `System.log` line, and the `sayHello` action with a `personName` input.
+
 ## 0.22.0 — 2026-12-09
 
 - **Runnable samples.** Code samples marked with the new `Runnable` component get a version picker (9.1.1 first), **Run** and **Open in editor ↗**. Run opens Cloudblogger Editor's runner under the sample: real Rhino engines with mock Orchestrator classes, labelled *Simulated*. Pilot samples: `probeLanguage` (recipe 4.1), `countPoweredOnVms` (recipe 6.1), and `describeVcenters` and `findVmByName` with a `vmName` input (recipe 8.1).

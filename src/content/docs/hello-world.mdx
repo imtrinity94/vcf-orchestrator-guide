@@ -2,13 +2,14 @@
 title: Hello World
 description: Your first two workflows in VCF Operations Orchestrator, click by click. Open the client, build a workflow with one scriptable task that logs Hello World, then do the same with an action.
 added: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-09
 ---
 import Recipe from '../../components/Recipe.astro';
 import Figure from '../../components/Figure.astro';
 import Checked from '../../components/Checked.astro';
 import New from '../../components/New.astro';
 import CodeBox from '../../components/CodeBox.astro';
+import Runnable from '../../components/Runnable.astro';
 
 Never opened Orchestrator before? Start here. In about fifteen minutes you build two small workflows. The first writes one line to the log. The second gets the same line from an **action**, a reusable piece of script. Every other recipe in this book builds on these few clicks. <New since="2026-12-02" />
 
@@ -57,9 +58,13 @@ Never opened Orchestrator before? Start here. In about fifteen minutes you build
 
 9. In the properties pane, open the **Scripting** tab. Leave **Runtime Environment** at **JavaScript**, and enter one line:
 
+<Runnable title="Hello World: Say hello">
+
 ```javascript title="Hello World — Say hello"
 System.log("Hello World, this is vRO!");
 ```
+
+</Runnable>
 
 `System.log` writes a line to the run's log. It's the line you'll use most in this book.
 
@@ -89,6 +94,8 @@ A script inside a scriptable task belongs to that one workflow. An **action** is
 15. On the **General** tab, set the **Version** to `1.0.0`.
 16. On the **Script** tab, leave **Runtime Environment** at **JavaScript** and click **Show Inputs**. Under **Properties**, set **Return type** to `string`. Under **Inputs**, click **Add New Input** and name it `personName`, of type `string`. Then enter this script in the editor and click **Save**:
 
+<Runnable title="Hello World: sayHello" inputs={[{ name: 'personName', value: 'World', type: 'string' }]}>
+
 ```javascript title="com.vcfguide.hello/sayHello"
 // Returns a greeting and writes it to the log.
 var who = personName ? personName : "World";
@@ -96,6 +103,8 @@ var greeting = "Hello " + who + ", this is vRO!";
 System.log(greeting);
 return greeting;
 ```
+
+</Runnable>
 
 <Figure n="H.6" caption="The action's Script tab, with Show Inputs open: the input and the return type."
   src="screenshots/hello/fig-h-6.png" />
