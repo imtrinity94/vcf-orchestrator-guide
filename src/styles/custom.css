@@ -343,10 +343,7 @@ html.ob-lb-open { overflow: hidden; }
   background: var(--sl-color-black); border: 1px solid var(--sl-color-gray-5); border-radius: 0.25rem;
   padding: 0.15rem 0.4rem; margin-left: 0.4rem; width: 10rem;
 }
-.cbe-vsel {
-  font: inherit; color: var(--sl-color-white); background: var(--sl-color-black);
-  border: 1px solid var(--sl-color-gray-5); border-radius: 0.25rem; padding: 0.25rem 0.4rem;
-}
+.cbe-engine { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
 .cbe-run {
   font: 600 var(--sl-text-sm) var(--sl-font); color: var(--sl-color-black); background: var(--sl-color-accent);
   border: 0; border-radius: 0.25rem; padding: 0.3rem 0.8rem; cursor: pointer;
@@ -358,7 +355,7 @@ html.ob-lb-open { overflow: hidden; }
   margin-left: auto; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3);
   border: 1px solid var(--sl-color-gray-5); border-radius: 999px; padding: 0.05rem 0.5rem;
 }
-.cbe-slot { display: none; height: 30rem; margin-top: 0.5rem; }
+.cbe-slot { display: none; height: 38rem; margin-top: 0.5rem; }
 .cbe-slot.cbe-open { display: block; }
 .cbe-runner-host { position: relative; height: 0; }
 .cbe-runner-host iframe {

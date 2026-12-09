@@ -2,7 +2,7 @@
 // The client router (Head.astro) keeps #cbe-runner-host across pages, so the runner frame,
 // and the Rhino engine loaded in it, survive navigation where the browser supports
 // Element.moveBefore (Chrome and Edge 133+). Elsewhere the frame reloads on each page.
-// Protocol (Cloudblogger Editor 2.4.0+ embed mode): we send { type: 'cbe-run', code, v, inputs, title };
+// Protocol (Cloudblogger Editor 3.x embed mode): we send { type: 'cbe-run', code, inputs, title };
 // the runner answers 'cbe-ready' when its engine is loaded and 'cbe-done' after each run.
 
 const ORIGIN = 'https://cloudblogger-editor.vercel.app';
@@ -24,7 +24,6 @@ function codeOf(sample: HTMLElement) {
   if (btn) return (btn.dataset.code || '').replace(/\u007f/g, '\n');
   return sample.querySelector('pre')?.textContent || '';
 }
-const versionOf = (sample: HTMLElement) => sample.querySelector<HTMLSelectElement>('.cbe-vsel')!.value;
 // Input boxes hold strings; the editor takes JavaScript expressions, so each is sent as a JSON string.
 function inputsOf(sample: HTMLElement) {
   return Array.from(sample.querySelectorAll<HTMLInputElement>('.cbe-input')).map((i) => ({
@@ -33,7 +32,7 @@ function inputsOf(sample: HTMLElement) {
 }
 function linkFor(sample: HTMLElement, embed: boolean) {
   const ins = inputsOf(sample);
-  return BASE + '#v=' + versionOf(sample) + (embed ? '&embed=1' : '&run=1') +
+  return BASE + '#' + (embed ? 'embed=1' : 'run=1') +
     '&title=' + encodeURIComponent(sample.dataset.title || '') + '&code=' + b64url(codeOf(sample)) +
     (ins.length ? '&in=' + b64url(JSON.stringify(ins)) : '');
 }
@@ -60,7 +59,7 @@ function hide() {
 }
 function send(sample: HTMLElement) {
   frame!.contentWindow!.postMessage({
-    type: 'cbe-run', v: versionOf(sample), code: codeOf(sample), inputs: inputsOf(sample), title: sample.dataset.title,
+    type: 'cbe-run', code: codeOf(sample), inputs: inputsOf(sample), title: sample.dataset.title,
   }, ORIGIN);
 }
 function run(sample: HTMLElement) {
@@ -106,7 +105,6 @@ document.addEventListener('astro:page-load', () => {
     const open = sample.querySelector<HTMLAnchorElement>('.cbe-open')!;
     const refresh = () => (open.href = linkFor(sample, false));
     refresh();
-    sample.querySelector('.cbe-vsel')!.addEventListener('change', refresh);
     sample.querySelectorAll('.cbe-input').forEach((i) => i.addEventListener('input', refresh));
     sample.querySelector('.cbe-run')!.addEventListener('click', () => run(sample));
   });

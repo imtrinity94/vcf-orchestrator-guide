@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 0.22.2 — 2026-12-09
+
+- Runnable samples follow Cloudblogger Editor 3.x, which runs Orchestrator 9.1 (Rhino 1.9.1) only: the 9.0 and 8.x choices are gone (the editor ignored them), and each sample now says *Orchestrator 9.1 · Rhino 1.9.1* next to **Run**.
+- The runner under a sample is taller (38rem), so the editor's new layout leaves room for the log.
+
 ## 0.22.1 — 2026-12-09
 
 - Hello World: both scripts can now be run in the page: the scriptable task's `System.log` line, and the `sayHello` action with a `personName` input.
