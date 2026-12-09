@@ -1,0 +1,20 @@
+---
+// Starlight's head plus Astro's client router, so guide links swap the page in place.
+// That lets one code runner (src/scripts/runner.ts) live for the whole browser tab.
+import Default from '@astrojs/starlight/components/Head.astro';
+import { ClientRouter } from 'astro:transitions';
+---
+<Default />
+<ClientRouter fallback="swap" />
+<script is:inline>
+  // Keep the reader's theme when the router swaps in a page rendered with the default theme.
+  document.addEventListener('astro:after-swap', function () {
+    var t = null;
+    try { t = localStorage.getItem('starlight-theme'); } catch (e) {}
+    var theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+  });
+</script>
+<script>
+  import '../scripts/runner.ts';
+</script>

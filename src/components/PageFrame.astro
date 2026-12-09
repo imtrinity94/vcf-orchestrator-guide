@@ -1,0 +1,11 @@
+---
+// Starlight's page frame plus the host for the code runner. transition:persist keeps the
+// host, and the runner frame inside it, when the client router swaps to another page.
+import Default from '@astrojs/starlight/components/PageFrame.astro';
+---
+<Default>
+  <slot name="header" slot="header" />
+  <slot name="sidebar" slot="sidebar" />
+  <slot />
+</Default>
+<div id="cbe-runner-host" class="cbe-runner-host" transition:persist="cbe-runner"></div>

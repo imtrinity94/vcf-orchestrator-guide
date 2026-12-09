@@ -10,6 +10,7 @@ import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
+import Runnable from '../../../../components/Runnable.astro';
 
 Every JavaScript script you write in Orchestrator runs in **Rhino**, a JavaScript engine written in Java by the Mozilla project. That includes scriptable tasks, actions, scripted decisions, and the actions behind input forms. Rhino runs inside the Orchestrator server's Java process, so your scripts can call Java objects as if they were JavaScript, and plug-ins can hand you objects such as a vCenter VM without any translation layer.
 
@@ -29,6 +30,8 @@ It also means the JavaScript you know from browsers and Node.js only partly appl
 1. Go to **Library** > **Actions** and click **New Action**. Enter the name `probeLanguage` and the module `com.vcfguide.chapter4`, and click **Create**.
 2. On the **Script** tab, leave the inputs empty and set the **Return type** to `Properties`.
 3. Enter this script and click **Save**. Each test is compiled separately by `eval` inside `try`, so a feature the engine doesn't know fails only its own test:
+
+<Runnable title="Recipe 4.1: probeLanguage">
 
 ```javascript title="com.vcfguide.chapter4/probeLanguage"
 // Reports which newer JavaScript features this Orchestrator's Rhino engine accepts.
@@ -61,6 +64,7 @@ for (var i = 0; i < tests.length; i++) {
 }
 return result;
 ```
+</Runnable>
 
 4. Click **Run**. The action has no inputs, so it starts at once, with no dialog. Open the **Logs** tab under the script: each feature has a `yes` line or a `no` warning with the error the engine gave. The result shows the same answers as a `Properties` object.
 

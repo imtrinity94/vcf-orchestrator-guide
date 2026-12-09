@@ -9,6 +9,7 @@ import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
+import Runnable from '../../../../components/Runnable.astro';
 
 Before content leaves a server, it has a history on that server. Orchestrator keeps a record of every saved version of a workflow, action, policy, configuration element, resource element, and package. You can see what changed between two saves, and go back to any of them. Deleting an object doesn't throw that history away either: deleted objects wait under **Deleted Items** until you restore them.
 
@@ -52,6 +53,8 @@ System.log(reportPrefix + ": " + vms.length + " VMs in the vSphere inventory");
 
 7. In **Library** > **Actions**, create the action `countPoweredOnVms` in a new module, `com.vcfguide.chapter6`. It has no inputs and the **Return type** `number`:
 
+<Runnable title="Recipe 6.1: countPoweredOnVms">
+
 ```javascript title="com.vcfguide.chapter6/countPoweredOnVms"
 // Returns the number of powered-on VMs across every registered vCenter.
 var vms = VcPlugin.getAllVirtualMachines();
@@ -63,6 +66,7 @@ for (var i = 0; i < vms.length; i++) {
 }
 return count;
 ```
+</Runnable>
 
 8. Open **Report powered-on VMs** again. Replace the script of **Count VMs** with:
 

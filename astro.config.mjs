@@ -22,7 +22,7 @@ export default defineConfig({
         { icon: 'github', label: 'GitHub', href: 'https://github.com/imtrinity94/vcf-orchestrator-guide' },
       ],
       customCss: ['./src/styles/custom.css'],
-      components: { PageTitle: './src/components/PageTitle.astro', SiteTitle: './src/components/SiteTitle.astro' },
+      components: { PageTitle: './src/components/PageTitle.astro', SiteTitle: './src/components/SiteTitle.astro', Head: './src/components/Head.astro', PageFrame: './src/components/PageFrame.astro' },
       routeMiddleware: './src/routeData.ts',
       head: [
         { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },

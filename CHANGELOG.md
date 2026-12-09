@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 0.22.0 — 2026-12-09
+
+- **Runnable samples.** Code samples marked with the new `Runnable` component get a version picker (9.1.1 first), **Run** and **Open in editor ↗**. Run opens Cloudblogger Editor's runner under the sample: real Rhino engines with mock Orchestrator classes, labelled *Simulated*. Pilot samples: `probeLanguage` (recipe 4.1), `countPoweredOnVms` (recipe 6.1), and `describeVcenters` and `findVmByName` with a `vmName` input (recipe 8.1).
+- **One runner per browser tab.** Guide links now swap pages in place (Astro's client router, added through a `Head` override), and a `PageFrame` override keeps the runner across pages, so its engine starts once. Chrome and Edge 133+ keep it; in Firefox and Safari it restarts on each page. No page-change animation.
+- Figure viewer and recipe step anchors now set themselves up after every page swap, and the theme a reader picked holds across pages.
+
 ## 0.21.9 — 2026-12-02
 
 - Recipe 6.1: dropped the lab's JGit disk-full error as evidence that history is stored in Git; the commit IDs and the `@local-only` tag are the two clues left, and the `getWorkflowForCommit` check is now a plain pending check.

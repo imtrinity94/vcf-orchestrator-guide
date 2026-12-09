@@ -54,6 +54,6 @@ const meta = {
     });
     if (location.hash.startsWith('#step-')) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stepIds);
-  else stepIds();
+  // astro:page-load fires on the first load and after every client-router page swap.
+  document.addEventListener('astro:page-load', stepIds);
 </script>

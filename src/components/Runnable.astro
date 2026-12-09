@@ -1,0 +1,38 @@
+---
+// A code sample readers can run in Cloudblogger Editor's runner, under the sample.
+// Wrap one fenced code block:
+//   <Runnable title="Recipe 4.1: probeLanguage">
+//   ```javascript ...```
+//   </Runnable>
+// inputs: [{ name: 'vmName', value: 'web-01', type: 'string' }] shows an input box per entry.
+interface Input { name: string; value: string; type?: string }
+interface Props { title: string; inputs?: Input[]; version?: '91x' | '9x' | '8x' }
+const { title, inputs = [], version = '91x' } = Astro.props;
+const versions = [
+  { v: '91x', label: '9.1.1 · Rhino 1.9.1 (latest)' },
+  { v: '9x', label: '9.0 · Rhino 1.7.15' },
+  { v: '8x', label: '8.x · Rhino 1.7R4' },
+];
+---
+<div class="cbe-sample" data-title={title}>
+  <slot />
+  {inputs.length > 0 && (
+    <div class="cbe-inputs not-content">
+      {inputs.map((i) => (
+        <label>Input <code>{i.name}</code>{i.type ? ` (${i.type})` : ''}
+          <input class="cbe-input" data-name={i.name} value={i.value} spellcheck="false" />
+        </label>
+      ))}
+    </div>
+  )}
+  <div class="cbe-foot not-content">
+    <select class="cbe-vsel" aria-label="Orchestrator version">
+      {versions.map((o) => <option value={o.v} selected={o.v === version}>{o.label}</option>)}
+    </select>
+    <button class="cbe-run" type="button">▶ Run</button>
+    <a class="cbe-open" target="_blank" rel="noopener">Open in editor ↗</a>
+    <span class="cbe-state" aria-live="polite"></span>
+    <span class="cbe-badge" title="Real Rhino engines with mock Orchestrator classes, in your browser. Not a real Orchestrator server.">Simulated</span>
+  </div>
+  <div class="cbe-slot not-content"></div>
+</div>

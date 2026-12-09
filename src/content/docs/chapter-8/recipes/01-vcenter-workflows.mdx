@@ -9,6 +9,7 @@ import Recipe from '../../../../components/Recipe.astro';
 import Figure from '../../../../components/Figure.astro';
 import ThenNow from '../../../../components/ThenNow.astro';
 import Verify from '../../../../components/Verify.astro';
+import Runnable from '../../../../components/Runnable.astro';
 
 Recipe 1.9 registered `vc01.vmw.lab`, and many recipes since then have read VMs from it. This recipe looks at the vSphere plug-in more closely, because every other recipe in the chapter depends on it. You run one of the workflows it ships with, see how its scripting objects map to the vSphere API, find a single VM by name without reading the whole inventory, and start a vCenter task and wait for it to finish.
 
@@ -43,6 +44,8 @@ On 9.1.1 the folder holds **Create a snapshot**, **Create snapshots of all virtu
 4. In the API Explorer, search for `VcPlugin`. It's the plug-in's entry point. `allSdkConnections` returns one `VC:SdkConnection` for each registered vCenter, and the `getAll…` methods return every object of one type across all of them.
 5. Create the action `describeVcenters` in `com.vcfguide.chapter8`, with no inputs and the return type `Array/string`:
 
+<Runnable title="Recipe 8.1: describeVcenters">
+
 ```javascript title="com.vcfguide.chapter8/describeVcenters"
 var lines = [];
 var connections = VcPlugin.allSdkConnections;
@@ -59,6 +62,7 @@ if (lines.length === 0) {
 }
 return lines;
 ```
+</Runnable>
 
 6. Run it. The log has one line for `vc01.vmw.lab`, with its version and build.
 
@@ -70,6 +74,8 @@ In the 9.1.1 lab the line reads `vc01.example.com: VMware vCenter Server 9.1.1.0
 **Find one VM by name**
 
 7. Chapter 3's `findVmsByName` reads every VM and tests each name. That's fine in a lab, and slow with thousands of VMs. When you know the exact name, let the plug-in filter for you. Create the action `findVmByName` in `com.vcfguide.chapter8`, with the input `vmName` (`string`) and the return type `VC:VirtualMachine`:
+
+<Runnable title="Recipe 8.1: findVmByName" inputs={[{ name: 'vmName', value: 'web-01', type: 'string' }]}>
 
 ```javascript title="com.vcfguide.chapter8/findVmByName"
 if (!vmName) {
@@ -96,6 +102,7 @@ if (vms.length > 1) {
 System.log("Found " + vmName + " in " + vms[0].sdkConnection.id + " (" + vms[0].id + ")");
 return vms[0];
 ```
+</Runnable>
 
 8. Run it with `vcfguide-test-01`, then with a name that doesn't exist. The first run returns the VM. The second fails with *No VM called …*.
 

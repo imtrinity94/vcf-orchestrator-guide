@@ -330,3 +330,41 @@ html.ob-lb-open { overflow: hidden; }
 .ob-code ul { list-style: none; padding: 0; margin: 0.45rem 0 0; display: grid; gap: 0.15rem; }
 .ob-code-kind { display: inline-block; min-width: 6.5rem; color: var(--sl-color-gray-3); font-size: 0.8rem; }
 .ob-code a { color: var(--sl-color-text-accent); }
+
+/* Runnable samples (src/components/Runnable.astro, src/scripts/runner.ts) */
+.cbe-sample { margin-top: 1.5rem; }
+.cbe-sample > .expressive-code { margin-top: 0; }
+.cbe-foot, .cbe-inputs {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  margin-top: 0.5rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3);
+}
+.cbe-inputs input {
+  font: var(--sl-text-sm) var(--__sl-font-mono, monospace); color: var(--sl-color-white);
+  background: var(--sl-color-black); border: 1px solid var(--sl-color-gray-5); border-radius: 0.25rem;
+  padding: 0.15rem 0.4rem; margin-left: 0.4rem; width: 10rem;
+}
+.cbe-vsel {
+  font: inherit; color: var(--sl-color-white); background: var(--sl-color-black);
+  border: 1px solid var(--sl-color-gray-5); border-radius: 0.25rem; padding: 0.25rem 0.4rem;
+}
+.cbe-run {
+  font: 600 var(--sl-text-sm) var(--sl-font); color: var(--sl-color-black); background: var(--sl-color-accent);
+  border: 0; border-radius: 0.25rem; padding: 0.3rem 0.8rem; cursor: pointer;
+}
+.cbe-run:hover { background: var(--sl-color-accent-high); }
+.cbe-open { color: var(--sl-color-accent-high); text-decoration: none; }
+.cbe-open:hover { text-decoration: underline; }
+.cbe-badge {
+  margin-left: auto; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3);
+  border: 1px solid var(--sl-color-gray-5); border-radius: 999px; padding: 0.05rem 0.5rem;
+}
+.cbe-slot { display: none; height: 30rem; margin-top: 0.5rem; }
+.cbe-slot.cbe-open { display: block; }
+.cbe-runner-host { position: relative; height: 0; }
+.cbe-runner-host iframe {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.25rem; visibility: hidden;
+}
+.cbe-runner-host iframe.cbe-shown { visibility: visible; }
+/* No page-change animation from the client router. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
