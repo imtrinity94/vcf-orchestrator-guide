@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 0.22.3 — 2026-12-11
+
+- Runnable samples now say *Orchestrator 9.1.1 · Rhino 1.9.1* next to **Run**. Rhino 1.9.1 is what recipe 4.1 measured on 9.1.1; its table gives 9.1 as Rhino 1.8.0, so the old *Orchestrator 9.1* label disagreed with it.
+- See also: 14 old docs.vmware.com links now point to their VCF 9.0 pages on Broadcom TechDocs (recipes 3.2, 3.4, 4.2, 5.7, 5.8, 6.1, 6.3, 6.5 and 8.1). In 3.2 and 3.4, the 8.x link was dropped where the 9.0 page was already listed. The other 17 old links stay until a 9.x page is confirmed: 2.6, 2.8 (two), 3.1, 3.2 (*Promote input and output parameters*), 3.3, 4.1, 4.6 (two), 4.7, 6.1 (*the Orchestrator Client pages*), 8.1 (*vCenter plug-in workflow library*), 8.2 (three) and 8.5 (two).
+- New `LICENSE` file for the split the README already states: text under CC BY-SA 4.0, code under MIT.
+- README: the status table lists chapter 8 as 8.1–8.10 and adds chapter 9.
+- The package is named `vcf-orchestrator-guide` (was `orchestrator-cookbook`), and the base path example in `astro.config.mjs` matches the site.
+- Lab addresses in recipe 1.6 (`vcf-idb.vmw.lab`) and recipe 2.4 (`vco02.vmw.lab`) are shown as code again instead of becoming links readers can't open.
+
 ## 0.22.2 — 2026-12-09
 
 - Runnable samples follow Cloudblogger Editor 3.x, which runs Orchestrator 9.1 (Rhino 1.9.1) only: the 9.0 and 8.x choices are gone (the editor ignored them), and each sample now says *Orchestrator 9.1 · Rhino 1.9.1* next to **Run**.

@@ -5,7 +5,7 @@
 //   ```javascript ...```
 //   </Runnable>
 // inputs: [{ name: 'vmName', value: 'web-01', type: 'string' }] shows an input box per entry.
-// The runner (Cloudblogger Editor 3.x) has one engine: Orchestrator 9.1, Rhino 1.9.1.
+// The runner (Cloudblogger Editor 3.x) has one engine: Rhino 1.9.1, the engine measured on Orchestrator 9.1.1 (recipe 4.1).
 interface Input { name: string; value: string; type?: string }
 interface Props { title: string; inputs?: Input[] }
 const { title, inputs = [] } = Astro.props;
@@ -23,7 +23,7 @@ const { title, inputs = [] } = Astro.props;
   )}
   <div class="cbe-foot not-content">
     <button class="cbe-run" type="button">▶ Run</button>
-    <span class="cbe-engine">Orchestrator 9.1 · Rhino 1.9.1</span>
+    <span class="cbe-engine">Orchestrator 9.1.1 · Rhino 1.9.1</span>
     <a class="cbe-open" target="_blank" rel="noopener">Open in editor ↗</a>
     <span class="cbe-state" aria-live="polite"></span>
     <span class="cbe-badge" title="Real Rhino engines with mock Orchestrator classes, in your browser. Not a real Orchestrator server.">Simulated</span>

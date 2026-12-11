@@ -15,7 +15,8 @@ A free, open cookbook for **VCF Operations Orchestrator 9.x**, written by Mayank
 | 5. Working with plug-ins | Draft, in review |
 | 6. Content lifecycle | Draft, in review |
 | 7. Advanced operations | Draft, in review |
-| 8. Orchestrator in VCF | Draft in progress (8.1–8.6) |
+| 8. Orchestrator in VCF | Draft, in review (8.1–8.10) |
+| 9. Designing solutions that last | Draft, in review (9.1–9.6) |
 
 ## Working on the book
 
@@ -60,4 +61,4 @@ Give every new page an `added:` date in its frontmatter (`added: 2026-11-30`). F
 
 ## Licence
 
-Text: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Code samples: MIT. Not affiliated with or endorsed by Broadcom.
+Text: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Code samples: MIT. See [LICENSE](LICENSE). Not affiliated with or endorsed by Broadcom.

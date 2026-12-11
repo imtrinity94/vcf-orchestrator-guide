@@ -130,7 +130,7 @@ kubectl -n prelude get nodes
 
 <Verify>Steps 2 to 9 follow the Aria Automation Orchestrator 8.14 and 8.16 cluster procedures, adapted for the removal of Control Center. The 9.1 page <i>Configure a VCF Operations Orchestrator Cluster</i> exists but couldn't be read for this draft. Run the whole recipe in the lab and correct the order, especially whether step 2 (re-registering authentication with <code>--fqdn</code>) is the right replacement for the old Control Center <b>Host Settings</b> page, and whether 9.x still needs <code>deploy.sh --onlyClean</code> in step 3.</Verify>
 
-<Verify>The load balancer settings in step 1, including <code>GET /health</code> on port 8008, come from the vRealize Automation 8.11 load balancing guide's entries for external Orchestrator. Confirm the health URL and port on 9.1.1 with <code>curl -k http://vco02.vmw.lab:8008/health</code>, and record what it returns.</Verify>
+<Verify>The load balancer settings in step 1, including <code>GET /health</code> on port 8008, come from the vRealize Automation 8.11 load balancing guide's entries for external Orchestrator. Confirm the health URL and port on 9.1.1 with <code>{'curl -k http://vco02.vmw.lab:8008/health'}</code>, and record what it returns.</Verify>
 
 <Verify>Time steps 6, 7, and 9 in the lab. The 10 to 15 minutes per join is based on a community report from vRO 8.2.</Verify>
 

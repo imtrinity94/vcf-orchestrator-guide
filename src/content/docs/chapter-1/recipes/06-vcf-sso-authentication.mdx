@@ -43,7 +43,7 @@ vracli vro authentication set -p vidb \
 4. Check the values with `vracli vro authentication`, then run `/opt/scripts/deploy.sh`.
 5. Browse to `https://vco01.vmw.lab`. You're redirected to the VCF SSO sign-in page. Sign in as a member of the admin group.
 
-<Checked where="embedded" version="9.1.1" date="2026-12-02">In VCF Operations 9.1, the page is <b>Manage</b> > <b>Fleet Management</b> > <b>Identity & Access</b> > <b>VCF SSO Overview</b>, tab <b>Other Components</b>; the form has no field for the VCF instance. The lab's identity broker publishes its OpenID configuration at <code>https://vcf-idb.vmw.lab/acs/t/CUSTOMER/.well-known/openid-configuration</code>, with the issuer <code>https://vcf-idb.vmw.lab/acs/t/CUSTOMER/</code>: the tenant segment is <code>CUSTOMER</code>, and the lowercase <code>customer</code> works too. The <code>vracli</code> steps themselves need a standalone appliance and weren't run.</Checked>
+<Checked where="embedded" version="9.1.1" date="2026-12-02">In VCF Operations 9.1, the page is <b>Manage</b> > <b>Fleet Management</b> > <b>Identity & Access</b> > <b>VCF SSO Overview</b>, tab <b>Other Components</b>; the form has no field for the VCF instance. The lab's identity broker publishes its OpenID configuration at <code>{'https://vcf-idb.vmw.lab/acs/t/CUSTOMER/.well-known/openid-configuration'}</code>, with the issuer <code>{'https://vcf-idb.vmw.lab/acs/t/CUSTOMER/'}</code>: the tenant segment is <code>CUSTOMER</code>, and the lowercase <code>customer</code> works too. The <code>vracli</code> steps themselves need a standalone appliance and weren't run.</Checked>
 
 </Recipe>
 

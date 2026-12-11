@@ -1,7 +1,7 @@
 {
-  "name": "orchestrator-cookbook",
+  "name": "vcf-orchestrator-guide",
   "type": "module",
-  "version": "0.22.2",
+  "version": "0.22.3",
   "private": true,
   "scripts": {
     "dev": "astro dev",

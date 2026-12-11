@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 // GitHub Pages: set SITE_URL and BASE_PATH in the deploy workflow
-// e.g. SITE_URL=https://imtrinity94.github.io  BASE_PATH=/orchestrator-cookbook
+// e.g. SITE_URL=https://imtrinity94.github.io  BASE_PATH=/vcf-orchestrator-guide
 const site = process.env.SITE_URL || 'https://imtrinity94.github.io';
 const base = process.env.BASE_PATH || '/';
 
