@@ -5,12 +5,16 @@
 //   ```javascript ...```
 //   </Runnable>
 // inputs: [{ name: 'vmName', value: 'web-01', type: 'string' }] shows an input box per entry.
-// The runner (Cloudblogger Editor 3.x) has one engine: Orchestrator 9.1, Rhino 1.9.1.
+// The runner (Cloudblogger Editor 3.3+) runs Orchestrator 9.1, Rhino 1.9.1, on two pages: the main
+// editor (TeaVM, ready in about a second, no Java classes or E4X) and the Java engine page (CheerpJ,
+// slower to start, runs everything). Add `java` to a sample that uses Java classes (java.*, Packages,
+// JavaImporter) or E4X, so it runs on the Java engine page with Java access on. runner.ts also
+// detects such code by itself, as a safety net.
 interface Input { name: string; value: string; type?: string }
-interface Props { title: string; inputs?: Input[] }
-const { title, inputs = [] } = Astro.props;
+interface Props { title: string; inputs?: Input[]; java?: boolean }
+const { title, inputs = [], java = false } = Astro.props;
 ---
-<div class="cbe-sample" data-title={title}>
+<div class="cbe-sample" data-title={title} data-java={java ? '1' : undefined}>
   <slot />
   {inputs.length > 0 && (
     <div class="cbe-inputs not-content">
@@ -23,7 +27,7 @@ const { title, inputs = [] } = Astro.props;
   )}
   <div class="cbe-foot not-content">
     <button class="cbe-run" type="button">▶ Run</button>
-    <span class="cbe-engine">Orchestrator 9.1 · Rhino 1.9.1</span>
+    <span class="cbe-engine">Orchestrator 9.1 · Rhino 1.9.1{java ? ' · Java engine' : ''}</span>
     <a class="cbe-open" target="_blank" rel="noopener">Open in editor ↗</a>
     <span class="cbe-state" aria-live="polite"></span>
     <span class="cbe-badge" title="Real Rhino engines with mock Orchestrator classes, in your browser. Not a real Orchestrator server.">Simulated</span>

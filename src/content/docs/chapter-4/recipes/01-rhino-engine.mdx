@@ -114,6 +114,19 @@ Which JavaScript that is depends on the Rhino version inside Orchestrator. Broad
 
 On the 9.1.1 lab, a test action logged `Packages.org.mozilla.javascript.Context.getCurrentContext().getImplementationVersion()` as `Rhino 1.9.1`, and `getLanguageVersion()` as `200`, Rhino's ES6 mode. The lab's class shutter allowed the call; on a server with a stricter shutter (recipe 2.8), allow `org.mozilla.javascript.Context` first.
 
+<Runnable title="Recipe 4.1: checkRhinoVersion" java>
+
+```javascript title="com.vcfguide.chapter4/checkRhinoVersion"
+// Uses a Java class: the class shutter must allow org.mozilla.javascript.Context
+var cx = Packages.org.mozilla.javascript.Context.getCurrentContext();
+System.log("Engine: " + cx.getImplementationVersion());
+System.log("Language version: " + cx.getLanguageVersion());
+return String(cx.getImplementationVersion());
+```
+</Runnable>
+
+This sample uses a Java class, so **Run** opens it on Cloudblogger Editor's Java engine page, with Java access on. That engine takes longer to start than the one the other samples use.
+
 The engine has moved up in every 9.x release so far, so the same script can compile on one server and fail on another: check the version on yours with the call above rather than assume it.
 
 This book keeps every JavaScript sample to plain ES5.1: `var`, `function`, string concatenation, and loops with an index. Content often moves between Orchestrator versions, in packages, in Git, or in a VCF Automation upgrade, and an action that uses an arrow function works on one server and fails to compile on the next. ES5.1 runs everywhere.

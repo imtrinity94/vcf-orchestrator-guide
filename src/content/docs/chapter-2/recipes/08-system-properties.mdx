@@ -107,6 +107,8 @@ return address.getHostAddress();
 <Figure n="2.15" caption="An action using a Java class that the class shutter file allows."
   capture="Orchestrator Client, run of the action <code>com.vcfguide.chapter2/resolveHost</code> with <code>hostName</code> = <code>vc01.vmw.lab</code>, <b>Logs</b> tab showing the resolved IP address." />
 
+**Trying Java classes without a server.** Cloudblogger Editor's [Java engine page](https://cloudblogger-editor.vercel.app/cheerpj.html) runs real Rhino 1.9.1 with mock Orchestrator classes; tick **Java access** there to let scripts use Java classes. It is a simulator, not a server, so it can't tell you what your own class shutter file allows.
+
 <Verify>Steps 3 and 4 adapt the 8.16 procedure, which set the property in Control Center. Confirm on 9.1.1 that the file must be under <code>/data/vco/usr/lib/vco</code>, that the value <code>/usr/lib/vco/vcfguide/class-shutter.txt</code> is the path the server sees, and whether the value should name the file or its folder (the 8.x wording is ambiguous).</Verify>
 
 On the embedded 9.1.1 lab, without the property, `new Command("df -h /var/run/vco")` fails at `execute` with *This method is disabled for security reasons. 'Command' is deprecated and will be removed in future release*. Take the second half seriously: don't build anything new on `Command`. For an operating system command, run it on another host over SSH (recipe 5.3), or in a polyglot action.
