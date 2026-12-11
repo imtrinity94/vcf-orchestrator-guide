@@ -8,7 +8,8 @@
 // A sample goes to the Java engine page when it has data-java="1" (Runnable's `java` prop) or its
 // code uses Java classes or E4X.
 // Protocol (embed mode): we send { type: 'cbe-run', code, inputs, title, java };
-// the runner answers 'cbe-ready' when its engine is loaded and 'cbe-done' after each run.
+// the runner answers 'cbe-ready' when its engine is loaded and 'cbe-done' after each run; the Java
+// engine page also sends 'cbe-retry' when it reloads after a stall and 'cbe-error' when it gives up.
 
 const ORIGIN = 'https://cloudblogger-editor.vercel.app';
 const PAGES = { main: ORIGIN + '/', java: ORIGIN + '/cheerpj.html' } as const;
@@ -127,6 +128,19 @@ window.addEventListener('message', (e) => {
     const q = queued[engine];
     if (q && q === active) setState(null, '');
     if (q && q.isConnected) send(engine, q);
+    queued[engine] = null;
+  } else if (e.data && e.data.type === 'cbe-retry') {
+    // The Java engine page reloads itself once when its Java runtime download stalls.
+    ready[engine] = false;
+    if (active && engineOf(active) === engine) setState(active, 'The Java runtime download stalled, retrying…');
+  } else if (e.data && e.data.type === 'cbe-error') {
+    ready[engine] = false;
+    if (active && engineOf(active) === engine) {
+      setState(active, "The Java engine couldn't start (its Java runtime download stalled). Try Open in editor ↗ later.");
+    }
+    // Start afresh on the next Run.
+    frameFor(engine)?.remove();
+    delete frames[engine];
     queued[engine] = null;
   }
 });

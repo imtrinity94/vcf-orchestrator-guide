@@ -5,6 +5,7 @@ Newest first.
 ## 0.23.0 — 2026-12-11
 
 - Runnable samples follow Cloudblogger Editor 3.3. Samples now run on its main editor, which is ready in about a second (Rhino compiled to JavaScript, with nothing to download from a Java runtime CDN). A sample that uses Java classes or E4X runs on the editor's Java engine page instead, with Java access on: mark it with `<Runnable java>`, and the runner also spots `java.`, `Packages.`, `JavaImporter` and XML literals in the code. Its foot says *Java engine*. The tab keeps one runner per engine page.
+- If the Java engine can't start (its Java runtime comes from CheerpJ's CDN, which can stall), the sample says so instead of waiting forever, and the next **Run** starts afresh.
 - Recipe 4.1: new runnable sample `checkRhinoVersion`, which reads the engine version through `Packages.org.mozilla.javascript.Context`, on the Java engine page.
 - Recipe 2.8: points to the editor's Java engine page for trying Java classes without a server.
 
