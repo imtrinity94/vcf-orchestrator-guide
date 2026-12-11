@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 0.23.1 — 2026-12-11
+
+- Runnable samples: a **✕ Close** button appears next to **Run** while the editor is open. It hides the editor and puts the page back as it was; the engine stays loaded, so the next **Run** is quick.
+
 ## 0.23.0 — 2026-12-11
 
 - Runnable samples follow Cloudblogger Editor 3.3. Samples now run on its main editor, which is ready in about a second (Rhino compiled to JavaScript, with nothing to download from a Java runtime CDN). A sample that uses Java classes or E4X runs on the editor's Java engine page instead, with Java access on: mark it with `<Runnable java>`, and the runner also spots `java.`, `Packages.`, `JavaImporter` and XML literals in the code. Its foot says *Java engine*. The tab keeps one runner per engine page.

@@ -27,6 +27,7 @@ const { title, inputs = [], java = false } = Astro.props;
   )}
   <div class="cbe-foot not-content">
     <button class="cbe-run" type="button">▶ Run</button>
+    <button class="cbe-close" type="button" title="Hide the editor and go back to the sample. The engine stays loaded, so the next Run is quick." hidden>✕ Close</button>
     <span class="cbe-engine">Orchestrator 9.1 · Rhino 1.9.1{java ? ' · Java engine' : ''}</span>
     <a class="cbe-open" target="_blank" rel="noopener">Open in editor ↗</a>
     <span class="cbe-state" aria-live="polite"></span>

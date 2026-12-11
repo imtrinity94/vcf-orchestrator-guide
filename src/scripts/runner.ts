@@ -79,9 +79,16 @@ function place() {
 function hideFrames() {
   host()?.querySelectorAll('iframe').forEach((f) => f.classList.remove('cbe-shown'));
 }
+function showClose(sample: HTMLElement | null) {
+  document.querySelectorAll<HTMLElement>('.cbe-close').forEach((b) => (b.hidden = true));
+  if (sample) sample.querySelector<HTMLElement>('.cbe-close')!.hidden = false;
+}
+// Close: hide the editor and give the page back its normal layout. The frames stay loaded (hidden),
+// so the next Run on any sample starts straight away.
 function hide() {
   hideFrames();
   document.querySelectorAll('.cbe-slot.cbe-open').forEach((s) => s.classList.remove('cbe-open'));
+  showClose(null);
   active = null;
 }
 function send(engine: Engine, sample: HTMLElement) {
@@ -94,6 +101,7 @@ function run(sample: HTMLElement) {
   if (active && active !== sample) active.querySelector('.cbe-slot')!.classList.remove('cbe-open');
   active = sample;
   sample.querySelector('.cbe-slot')!.classList.add('cbe-open');
+  showClose(sample);
   const h = host();
   if (!h) return;
   const engine = engineOf(sample);
@@ -160,5 +168,14 @@ document.addEventListener('astro:page-load', () => {
     refresh();
     sample.querySelectorAll('.cbe-input').forEach((i) => i.addEventListener('input', refresh));
     sample.querySelector('.cbe-run')!.addEventListener('click', () => run(sample));
+    sample.querySelector('.cbe-close')!.addEventListener('click', () => {
+      if (active === sample) {
+        // A queued run for this sample is dropped; the engine keeps loading in the background.
+        if (queued.main === sample) queued.main = null;
+        if (queued.java === sample) queued.java = null;
+        setState(null, '');
+        hide();
+      }
+    });
   });
 });
